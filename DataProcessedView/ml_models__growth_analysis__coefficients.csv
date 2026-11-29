@@ -1,0 +1,10 @@
+﻿feature,coefficient,ci_low,ci_high,sign_stability
+revenue_growth_yoy,0.023159,0.006352,0.035127,1.0
+capex_intensity,0.006328,0.0,0.013445,0.571
+rd_growth_yoy,0.002537,0.0,0.009422,0.0
+capex_growth_yoy,0.001517,0.0,0.008812,0.571
+fcf_margin,-0.0,-0.002541,0.0,1.0
+operating_margin,-0.0,0.0,0.0,1.0
+rd_intensity,0.0,0.0,0.0,0.286
+stock_return_quarter,0.0,-0.0,0.005143,0.857
+ticker_googl,0.0,-0.0,0.0,1.0

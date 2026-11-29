@@ -1,0 +1,19 @@
+﻿ticker,id,title,published_date,category,matched,matched_date,window_trading_days
+MSFT,msft-openai-partnership-extended,Microsoft and OpenAI extend partnership,2023-01-23,partnership,True,2023-01-20,1
+GOOGL,googl-bard-announced,Google AI updates: Bard and new AI features in Search,2023-02-06,model_launch,True,2023-02-07,1
+MSFT,msft-microsoft-365-copilot,Introducing Microsoft 365 Copilot - your copilot for work,2023-03-16,product_launch,True,2023-03-16,1
+GOOGL,googl-gemini-1-0,Introducing Gemini: Google's most capable AI model yet,2023-12-06,model_launch,True,2023-12-07,1
+GOOGL,googl-gemini-1-5,"Introducing Gemini 1.5, Google's next-generation AI model",2024-02-15,model_launch,False,,1
+MSFT,msft-copilot-plus-pcs,Introducing Copilot+ PCs,2024-05-20,product_launch,False,,1
+GOOGL,googl-gemini-2-0,Google introduces Gemini 2.0: A new AI model for the agentic era,2024-12-11,model_launch,True,2024-12-10,1
+GOOGL,googl-gemini-2-5-pro-update,"Gemini 2.5 Pro update: Coding, web apps with Gemini",2025-05-06,model_launch,True,2025-05-07,1
+MSFT,msft-build-2025-agentic-web,Microsoft Build 2025: The age of AI agents and building the open agentic web,2025-05-19,platform_launch,False,,1
+MSFT,msft-openai-next-chapter,The next chapter of the Microsoft-OpenAI partnership,2025-10-28,partnership,False,,1
+GOOGL,googl-gemini-3,Gemini 3: Introducing the latest Gemini AI model from Google,2025-11-18,model_launch,False,,1
+MSFT,msft-maia-200,Maia 200: The AI accelerator built for inference,2026-01-26,infrastructure,False,,1
+GOOGL,googl-gemini-3-5,Gemini 3.5: frontier intelligence with action,2026-05-19,model_launch,False,,1
+GOOGL,googl-io-2026-gemini-3-5-flash,100 things we announced at Google I/O 2026,2026-05-20,model_launch,False,,1
+MSFT,msft-pecos-datacenter,Powering the next wave of AI: Expanding capacity with our new datacenter in Pecos,2026-06-22,infrastructure,False,,1
+MSFT,msft-azure-amd-infrastructure,Microsoft expands Azure AI and HPC infrastructure with AMD,2026-07-20,infrastructure,False,,1
+GOOGL,googl-gemini-3-7-flash,Gemini 3.7 Flash: our most intelligent workhorse model,2026-08-13,model_launch,False,,1
+GOOGL,googl-gemini-3-8-live,Gemini 3.8 Live & Gemini 3.8 Live Extended Thinking,2026-09-15,model_launch,False,,1
