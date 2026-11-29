@@ -186,3 +186,33 @@ def test_segment_clusters_keep_each_segment_whole():
 def test_missing_snapshot_files_raise_before_running_models(tmp_path: Path):
     with pytest.raises(FileNotFoundError):
         build_ml_payload_from_snapshot(tmp_path, FAST_CONFIG)
+
+
+def test_ml_runtime_dependencies_are_declared() -> None:
+    """Every third-party module imported by the ML layer must be installable in CI.
+
+    ``scikit-learn`` was imported by ``pipeline/ml`` while ``requirements.txt``
+    only listed numpy/pandas, so the CI job failed on a clean checkout even
+    though local runs passed with a globally installed scikit-learn.
+    """
+    import re
+
+    modules = {
+        "sklearn": "scikit-learn",
+        "pandas": "pandas",
+        "numpy": "numpy",
+    }
+    requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")
+    declared = {
+        re.split(r"[=<>!]", line.strip())[0].lower()
+        for line in requirements.splitlines()
+        if line.strip() and not line.strip().startswith("#")
+    }
+    imported: set[str] = set()
+    for path in sorted((ROOT / "pipeline" / "ml").glob("*.py")):
+        for name in re.findall(r"^(?:from|import)\s+([A-Za-z_][\w]*)", path.read_text(encoding="utf-8"), re.MULTILINE):
+            imported.add(name)
+    for module, package in modules.items():
+        if module not in imported:
+            continue
+        assert package in declared, f"{package} is imported by pipeline/ml but missing from requirements.txt"
