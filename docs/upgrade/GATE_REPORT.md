@@ -103,5 +103,24 @@ Bottleneck còn lại (chưa xử lý được trong repo):
   Lần chạy local này không có token ⇒ **chưa xác minh adjusted close**.
 - **Acceptance local**: `scripts.acceptance_check` trả exit 2 vì thiếu `SEC_USER_AGENT`, nên các check
   live SEC/Yahoo chỉ chạy được trên CI (nơi secret đã cấu hình).
-- **Vercel deploy**: không có `vercel` CLI/token trong môi trường này ⇒ chưa thể deploy và chưa có
-  bằng chứng production cho bản này.
+- **Vercel deploy**: `https://7-final-dafbe.vercel.app` (homepage của repo) trả
+  `404 DEPLOYMENT_NOT_FOUND`; không có `vercel` CLI/token và không có `VERCEL_*` trong môi trường ⇒
+  **chưa thể deploy**, và bản đang công bố trước đó cũng không còn phục vụ.
+
+## 6. Xác minh end-to-end sau khi push (2026-11-29)
+
+| Bước | Bằng chứng thật | Kết quả |
+|---|---|---|
+| Commit lên main | `9544f7b..1afa4ee`, sau đó `..a46434e` | OK |
+| CI (gồm job `web` mới) | run 46237312909 trên `a46434e` | **success**: npm ci → typecheck → vitest → build |
+| Lần đầu sau push | run 46236945904 (CI) và 46236945867 (crawl) | **failure**: `Run unit tests` — thiếu `scikit-learn` trong `requirements.txt` |
+| Sửa gốc | thêm `scikit-learn==1.8.0` + test guard | CI xanh, crawl chạy tiếp |
+| Bot crawl | run 46237312895, 07:17:29Z → 07:29:54Z | **success**, ≈12,4 phút (vẫn dưới ngưỡng 30 phút của NFR-03) |
+| Bot commit dữ liệu | `ef37b64 chore(data): refresh snapshot v20261127.6` | `ml_models.json` + 18 CSV ML có trên `origin/main`; manifest `ml_forecasts=2`, `ml_anomaly_days=150`, có checksum `ml_models.json` |
+| Backend/static API phục vụ version mới | `web/public/data/*` trên `main` | OK (Vercel không phục vụ được — xem dưới) |
+| Vercel deployment | `https://7-final-dafbe.vercel.app` | **404 DEPLOYMENT_NOT_FOUND** |
+| Browser sync hiển thị version mới | không kiểm chứng được vì không có deployment sống | **chưa xác minh** |
+
+Bài học vận hành: ML code được port nhưng thiếu khai báo dependency đã làm **cả** CI và crawl fail
+ngay lần push đầu; chỉ lộ ra ở runner sạch. Test `test_ml_runtime_dependencies_are_declared` giờ chặn
+đúng lớp lỗi này. Tỉ lệ cron thực tế 5,5–10 giờ/lần vẫn là giới hạn của GitHub, không phải của code.

@@ -38,3 +38,12 @@ npm run test:e2e
 
 Ghi chú: khối insight dùng baseline `growth_persistence` cho điểm publish vì Ridge/Lasso không vượt
 baseline; `/data/overview.json` và mọi con số hiển thị vẫn lấy từ snapshot, không suy diễn.
+
+### Xác minh sau push (2026-11-29)
+
+- CI (kèm job `web`) trên `a46434e`: **success**.
+- Bot crawl `46237312895`: **success** ≈12,4 phút, commit `ef37b64` snapshot **v20261127.6** có
+  `ml_models.json` + 18 CSV ML và checksum trong manifest.
+- Lần push đầu fail vì `requirements.txt` thiếu `scikit-learn`; đã sửa và thêm test guard.
+- Vercel: `7-final-dafbe.vercel.app` trả `404 DEPLOYMENT_NOT_FOUND`; chưa có CLI/token ⇒ production
+  **chưa xác minh**.
