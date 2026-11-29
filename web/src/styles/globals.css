@@ -239,14 +239,17 @@ button, a, input {
   }
 }
 
-.ui-button:not(:disabled):hover,
-.ui-chip:hover {
-  background-color: var(--surface-hover) !important;
+.ui-button:not(:disabled):hover {
+  background-color: var(--surface-hover);
 }
 
 .ui-icon-button:not(:disabled):hover {
-  background-color: var(--surface-hover) !important;
-  color: var(--text) !important;
+  background-color: var(--surface-hover);
+  color: var(--text);
+}
+
+.ui-chip:hover {
+  background-color: var(--surface-hover);
 }
 
 @keyframes skeletonShimmer {
