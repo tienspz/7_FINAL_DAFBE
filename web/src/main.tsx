@@ -2,6 +2,10 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { App } from './App';
 import './styles/globals.css';
+import './styles/shell.css';
+import './styles/ui.css';
+import './styles/kit.css';
+import './styles/investor.css';
 
 // Ensure default theme from localStorage or system preference
 try {

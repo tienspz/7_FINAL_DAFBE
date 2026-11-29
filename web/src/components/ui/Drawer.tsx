@@ -63,29 +63,13 @@ export const Drawer: React.FC<DrawerProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 2000,
-        display: 'flex',
-      }}
-    >
+    <div className="ui-drawer">
       {/* Scrim */}
       <button
         type="button"
         aria-label="Đóng menu điều hướng"
         onClick={onClose}
-        style={{
-          position: 'fixed',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          backgroundColor: 'rgba(0, 0, 0, 0.65)',
-          backdropFilter: 'blur(2px)',
-          animation: 'fadeIn var(--duration-drawer) var(--ease-spring)',
-          cursor: 'default',
-        }}
+        className="ui-drawer__scrim"
       />
 
       {/* Drawer content */}
@@ -94,20 +78,7 @@ export const Drawer: React.FC<DrawerProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label="Menu điều hướng"
-        style={{
-          position: 'relative',
-          width: '280px',
-          maxWidth: '85vw',
-          height: '100%',
-          overscrollBehavior: 'contain',
-          backgroundColor: 'var(--surface-1)',
-          borderRight: '1px solid var(--line)',
-          display: 'flex',
-          flexDirection: 'column',
-          zIndex: 2001,
-          boxShadow: '4px 0 24px rgba(0, 0, 0, 0.4)',
-          animation: 'slideInLeft var(--duration-drawer) var(--ease-spring)',
-        }}
+        className="ui-drawer__panel"
       >
         {children}
       </div>

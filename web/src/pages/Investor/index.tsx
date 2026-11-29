@@ -334,33 +334,27 @@ export const InvestorPage: React.FC = () => {
   return (
     <Layout
       pageTitle={i18n.nav.investor}
+      pageKicker="Lợi suất cổ đông"
+      pageSubtitle="Mô phỏng một khoản đầu tư và so sánh lợi suất thực tế của MSFT, GOOGL với SPY và QQQ."
       dataErrors={[investorError, pricesError, benchmarkError]}
       showBenchmarkFilter
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+      <div className="inv-stack">
         
         {/* Section 1: Stock Investment Calculator (F1, FR-01..FR-10) */}
-        <section
-          aria-labelledby="calculator-heading"
-          style={{
-            backgroundColor: 'var(--surface-1)',
-            border: '1px solid var(--line)',
-            borderRadius: 'var(--radius-md)',
-            padding: '24px',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
+        <section aria-labelledby="calculator-heading" className="inv-section">
+          <div className="inv-section__head">
             <div role="group" aria-label="Cổ phiếu tính toán">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h2 id="calculator-heading" style={{ fontSize: '16px', fontWeight: 600 }}>Máy tính đầu tư cổ phiếu</h2>
+              <div className="inv-title-row">
+                <h2 id="calculator-heading" className="inv-title">Máy tính đầu tư cổ phiếu</h2>
                 <Badge tone="muted">{i18n.labels.illustration_tag}</Badge>
               </div>
-              <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+              <p className="inv-sub">
                 Tính toán giá trị nắm giữ dựa trên giá đóng cửa thực tế và cổ tức nhận được
               </p>
             </div>
 
-            <div style={{ display: 'flex', gap: '8px' }}>
+            <div className="inv-actions">
               <Button size="sm" variant="outline" onClick={handleExportCSV} icon={<Download size={14} />}>
                 {i18n.labels.export_csv}
               </Button>
@@ -371,10 +365,10 @@ export const InvestorPage: React.FC = () => {
           </div>
 
           {/* Calculator Inputs Grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px', marginBottom: '20px' }}>
+          <div className="inv-grid">
             {/* Ticker */}
             <div>
-              <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '6px' }}>Cổ phiếu</label>
+              <label className="inv-field">Cổ phiếu</label>
               <Segmented
                 ariaLabel="Cổ phiếu tính toán"
                 options={[
@@ -389,7 +383,7 @@ export const InvestorPage: React.FC = () => {
 
             {/* Capital */}
             <div>
-              <label htmlFor="capital-input" style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '6px' }}>
+              <label htmlFor="capital-input" className="inv-field">
                 Vốn đầu tư (USD)
               </label>
               <input
@@ -400,22 +394,13 @@ export const InvestorPage: React.FC = () => {
                 autoComplete="off"
                 value={capital}
                 onChange={(e) => setCapital(Number(e.target.value))}
-                style={{
-                  width: '100%',
-                  padding: '6px 10px',
-                  backgroundColor: 'var(--surface-2)',
-                  border: '1px solid var(--line)',
-                  borderRadius: 'var(--radius-sm)',
-                  fontSize: '13px',
-                  fontFamily: 'var(--font-mono)',
-                  color: 'var(--text)',
-                }}
+                className="inv-input"
               />
             </div>
 
             {/* Date Buy */}
             <div>
-              <label htmlFor="date-buy" style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '6px' }}>
+              <label htmlFor="date-buy" className="inv-field">
                 Ngày mua
               </label>
               <input
@@ -425,22 +410,13 @@ export const InvestorPage: React.FC = () => {
                 autoComplete="off"
                 value={dateBuy}
                 onChange={(e) => setDateBuy(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '6px 10px',
-                  backgroundColor: 'var(--surface-2)',
-                  border: '1px solid var(--line)',
-                  borderRadius: 'var(--radius-sm)',
-                  fontSize: '13px',
-                  fontFamily: 'var(--font-mono)',
-                  color: 'var(--text)',
-                }}
+                className="inv-input"
               />
             </div>
 
             {/* Date Eval */}
             <div>
-              <label htmlFor="date-eval" style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '6px' }}>
+              <label htmlFor="date-eval" className="inv-field">
                 Ngày đánh giá
               </label>
               <input
@@ -450,22 +426,13 @@ export const InvestorPage: React.FC = () => {
                 autoComplete="off"
                 value={dateEval}
                 onChange={(e) => setDateEval(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '6px 10px',
-                  backgroundColor: 'var(--surface-2)',
-                  border: '1px solid var(--line)',
-                  borderRadius: 'var(--radius-sm)',
-                  fontSize: '13px',
-                  fontFamily: 'var(--font-mono)',
-                  color: 'var(--text)',
-                }}
+                className="inv-input"
               />
             </div>
 
             {/* Fees */}
             <div>
-              <label htmlFor="fees-input" style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '6px' }}>
+              <label htmlFor="fees-input" className="inv-field">
                 Phí giao dịch (USD)
               </label>
               <input
@@ -476,104 +443,83 @@ export const InvestorPage: React.FC = () => {
                 autoComplete="off"
                 value={fees}
                 onChange={(e) => setFees(Number(e.target.value))}
-                style={{
-                  width: '100%',
-                  padding: '6px 10px',
-                  backgroundColor: 'var(--surface-2)',
-                  border: '1px solid var(--line)',
-                  borderRadius: 'var(--radius-sm)',
-                  fontSize: '13px',
-                  fontFamily: 'var(--font-mono)',
-                  color: 'var(--text)',
-                }}
+                className="inv-input"
               />
             </div>
           </div>
 
           {/* Validation Error Message */}
           {calcError && (
-            <div role="alert" aria-live="polite" style={{ color: 'var(--neg)', fontSize: '12px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <div role="alert" aria-live="polite" className="inv-error">
               <AlertTriangle size={14} aria-hidden="true" /> {calcError}
             </div>
           )}
 
           {/* Calculator Results */}
           {calcResult && (
-            <div
-              style={{
-                backgroundColor: 'var(--surface-2)',
-                border: '1px solid var(--line)',
-                borderRadius: 'var(--radius-md)',
-                padding: '16px 20px',
-              }}
-            >
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '16px' }}>
+            <div className="inv-result">
+              <div className="inv-result__grid">
                 <div>
-                  <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Giá trị cuối (Vt)</span>
-                  <div style={{ fontSize: '24px', fontWeight: 600, fontFamily: 'var(--font-mono)', color: 'var(--text)' }}>
+                  <span className="inv-stat__label">Giá trị cuối (Vt)</span>
+                  <div className="inv-stat__value inv-stat__value--lg">
                     {formatCurrency(calcResult.finalValue)}
                   </div>
                 </div>
 
                 <div>
-                  <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Lợi nhuận ròng</span>
+                  <span className="inv-stat__label">Lợi nhuận ròng</span>
                   <div
-                    style={{
-                      fontSize: '20px',
-                      fontWeight: 600,
-                      fontFamily: 'var(--font-mono)',
-                      color: calcResult.profit >= 0 ? 'var(--pos)' : 'var(--neg)',
-                    }}
+                    className="inv-stat__value"
+                    data-tone={calcResult.profit >= 0 ? 'pos' : 'neg'}
                   >
                     {calcResult.profit >= 0 ? '+' : ''}{formatCurrency(calcResult.profit)}
                   </div>
                 </div>
 
                 <div>
-                  <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Tỷ suất sinh lời (ROI)</span>
+                  <span className="inv-stat__label">Tỷ suất sinh lời (ROI)</span>
                   <div
-                    style={{
-                      fontSize: '20px',
-                      fontWeight: 600,
-                      fontFamily: 'var(--font-mono)',
-                      color: calcResult.roi >= 0 ? 'var(--pos)' : 'var(--neg)',
-                    }}
+                    className="inv-stat__value"
+                    data-tone={calcResult.roi >= 0 ? 'pos' : 'neg'}
                   >
                     {formatPercent(calcResult.roi)}
                   </div>
                 </div>
 
                 <div>
-                  <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Lợi suất quy năm</span>
-                  <div style={{ fontSize: '20px', fontWeight: 600, fontFamily: 'var(--font-mono)', color: 'var(--text)' }}>
+                  <span className="inv-stat__label">Lợi suất quy năm</span>
+                  <div className="inv-stat__value">
                     {formatPercent(calcResult.annualizedRoi)}
                   </div>
                 </div>
 
                 <div>
-                  <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>So với {selectedBenchmark}</span>
-                  <div style={{ fontSize: '20px', fontWeight: 600, fontFamily: 'var(--font-mono)', color: benchmarkComparison?.roi !== null && benchmarkComparison?.roi !== undefined && calcResult.roi >= benchmarkComparison.roi ? 'var(--pos)' : 'var(--neg)' }}>
+                  <span className="inv-stat__label">So với {selectedBenchmark}</span>
+                  <div
+                    className="inv-stat__value"
+                    data-tone={benchmarkComparison?.roi !== null && benchmarkComparison?.roi !== undefined && calcResult.roi >= benchmarkComparison.roi ? 'pos' : 'neg'}
+                  >
                     {benchmarkComparison?.roi === null || benchmarkComparison?.roi === undefined
                       ? '—'
                       : formatPercent(calcResult.roi - benchmarkComparison.roi)}
                   </div>
                   {benchmarkComparison?.error && (
-                    <span role="status" style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
+                    <span role="status" className="inv-stat__hint">
                       {benchmarkComparison.error}
                     </span>
                   )}
                 </div>
 
                 <div>
-                  <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Số cổ phiếu / Cổ tức</span>
-                  <div style={{ fontSize: '14px', fontFamily: 'var(--font-mono)', color: 'var(--text)', marginTop: '4px' }}>
+                  <span className="inv-stat__label">Số cổ phiếu / Cổ tức</span>
+                  <div className="inv-stat__value inv-stat__value--plain">
                     {calcResult.shares.toFixed(2)} CP · {formatCurrency(calcResult.totalDividends)}
                   </div>
                 </div>
               </div>
 
               {calcResult.notes.length > 0 && (
-                <div style={{ borderTop: '1px solid var(--line)', marginTop: '12px', paddingTop: '8px', fontSize: '11px', color: 'var(--neu)' }}>
+                <div className="inv-notes">
                   {calcResult.notes.map((n, idx) => (
                     <div key={idx}>ℹ {n}</div>
                   ))}
@@ -585,37 +531,19 @@ export const InvestorPage: React.FC = () => {
 
         {/* Section 2: Saved Scenarios Comparison (F10, FR-58..60) */}
         {scenarios.length > 0 && (
-          <section
-            style={{
-              backgroundColor: 'var(--surface-1)',
-              border: '1px solid var(--line)',
-              borderRadius: 'var(--radius-md)',
-              padding: '20px',
-            }}
-          >
-            <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '12px' }}>
+          <section className="inv-card">
+            <h3 className="inv-title inv-title--sm inv-title--spaced">
               Kịch bản đầu tư đã lưu · So sánh ({scenarios.length})
             </h3>
             {storageError && (
-              <p role="status" aria-live="polite" style={{ color: 'var(--neg)', fontSize: '12px', marginBottom: '10px' }}>
+              <p role="status" aria-live="polite" className="inv-error inv-error--inline">
                 Không thể lưu kịch bản trên thiết bị này.
               </p>
             )}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
+            <div className="inv-scenarios">
               {scenarios.map((sc) => (
-                <div
-                  key={sc.id}
-                  style={{
-                    backgroundColor: 'var(--surface-2)',
-                    border: '1px solid var(--line)',
-                    borderRadius: 'var(--radius-sm)',
-                    padding: '12px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                <div key={sc.id} className="inv-scenario">
+                  <div className="inv-scenario__top">
                     <Badge tone={sc.ticker === 'MSFT' ? 'msft' : 'googl'}>{sc.ticker}</Badge>
                     <input
                       aria-label={`Tên kịch bản ${sc.ticker}`}
@@ -623,32 +551,23 @@ export const InvestorPage: React.FC = () => {
                       autoComplete="off"
                       value={sc.name}
                       onChange={(event) => handleRenameScenario(sc.id, event.target.value)}
-                      style={{
-                        flex: 1,
-                        minWidth: 0,
-                        padding: '4px 6px',
-                        color: 'var(--text)',
-                        background: 'transparent',
-                        border: '1px solid var(--line)',
-                        borderRadius: 'var(--radius-sm)',
-                        fontSize: '11px',
-                      }}
+                      className="inv-scenario__name"
                     />
                     <button
                       onClick={() => handleDeleteScenario(sc.id)}
-                      style={{ color: 'var(--text-dim)', cursor: 'pointer' }}
+                      className="inv-scenario__delete"
                       title="Xóa kịch bản"
                       aria-label={`Xóa kịch bản ${sc.name}`}
                     >
                       <Trash2 size={13} />
                     </button>
                   </div>
-                  <div style={{ marginTop: '8px', fontSize: '12px', color: 'var(--text-muted)' }}>
-                    {formatDate(sc.dateBuy)} <ArrowRight size={11} style={{ display: 'inline' }} /> {formatDate(sc.dateEval)}
+                  <div className="inv-scenario__dates">
+                    {formatDate(sc.dateBuy)} <ArrowRight size={11} /> {formatDate(sc.dateEval)}
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px', alignItems: 'baseline' }}>
-                    <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Vốn: {formatCurrency(sc.capital)}</span>
-                    <span style={{ fontSize: '14px', fontWeight: 600, fontFamily: 'var(--font-mono)', color: sc.profit >= 0 ? 'var(--pos)' : 'var(--neg)' }}>
+                  <div className="inv-scenario__bottom">
+                    <span className="inv-scenario__capital">Vốn: {formatCurrency(sc.capital)}</span>
+                    <span className="inv-scenario__value" data-tone={sc.profit >= 0 ? 'pos' : 'neg'}>
                       {formatCurrency(sc.finalValue)} ({formatPercent(sc.roi)})
                     </span>
                   </div>
@@ -659,20 +578,13 @@ export const InvestorPage: React.FC = () => {
         )}
 
         {/* Section 3: Historical Prices Chart (UI-10) */}
-        <section
-          style={{
-            backgroundColor: 'var(--surface-1)',
-            border: '1px solid var(--line)',
-            borderRadius: 'var(--radius-md)',
-            padding: '20px',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
+        <section className="inv-card">
+          <div className="inv-section__head">
             <div>
-              <h3 style={{ fontSize: '14px', fontWeight: 600 }}>Biểu đồ giá lịch sử & Lợi suất tích lũy</h3>
-              <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Dữ liệu giá điều chỉnh từ 2020 đến 2026</p>
+              <h3 className="inv-title inv-title--sm">Biểu đồ giá lịch sử & Lợi suất tích lũy</h3>
+              <p className="inv-sub">Dữ liệu giá điều chỉnh từ 2020 đến 2026</p>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <div className="inv-actions inv-actions--wrap">
               <Segmented
                 ariaLabel="Chế độ hiển thị giá"
                 options={[
@@ -693,7 +605,6 @@ export const InvestorPage: React.FC = () => {
           ) : pricesData?.rows?.length ? (
             <EChart
               option={priceChartOption}
-              style={{ height: '360px', width: '100%' }}
               ariaLabel={`Giá lịch sử ${calcTicker}${priceMode === 'normalized' ? ` và ${selectedBenchmark} chuẩn hóa` : ''}`}
               onChartReady={(chart) => {
                 chartInstance.current = chart;
@@ -703,16 +614,9 @@ export const InvestorPage: React.FC = () => {
           ) : <EmptyState>Chưa có dữ liệu giá cho cổ phiếu đã chọn.</EmptyState>}
         </section>
 
-        <section
-          style={{
-            backgroundColor: 'var(--surface-1)',
-            border: '1px solid var(--line)',
-            borderRadius: 'var(--radius-md)',
-            padding: '20px',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '12px' }}>
-            <h3 style={{ fontSize: '14px', fontWeight: 600 }}>Lợi suất theo kỳ</h3>
+        <section className="inv-card">
+          <div className="inv-section__head inv-section__head--tight">
+            <h3 className="inv-title inv-title--sm">Lợi suất theo kỳ</h3>
             <Segmented
               ariaLabel="Kỳ lợi suất"
               options={[
@@ -729,7 +633,7 @@ export const InvestorPage: React.FC = () => {
           ) : investorData ? (
             <EChart
               option={returnsChartOption}
-              style={{ height: '320px', width: '100%' }}
+              className="chart-320"
               ariaLabel={`Lợi suất ${returnPeriod === 'monthly' ? 'theo tháng' : 'theo quý'} của ${calcTicker} và ${selectedBenchmark}`}
             />
           ) : (
@@ -739,34 +643,17 @@ export const InvestorPage: React.FC = () => {
 
         {/* Section 4: ROI Windows & Hypothesis BT1 */}
         {investorData && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '16px' }}>
+          <div className="inv-split">
             {/* ROI Windows */}
-            <div
-              style={{
-                backgroundColor: 'var(--surface-1)',
-                border: '1px solid var(--line)',
-                borderRadius: 'var(--radius-md)',
-                padding: '20px',
-              }}
-            >
-              <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '12px' }}>Cửa sổ lợi suất & Rủi ro</h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div className="inv-card">
+              <h3 className="inv-title inv-title--sm inv-title--spaced">Cửa sổ lợi suất & Rủi ro</h3>
+              <div className="inv-windows">
                 {(['MSFT', 'GOOGL'] as const).map((t) => {
                   const win = investorData.roi_windows[t];
                   return (
-                    <div
-                      key={t}
-                      style={{
-                        padding: '10px 12px',
-                        backgroundColor: 'var(--surface-2)',
-                        borderRadius: 'var(--radius-sm)',
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))',
-                        gap: '8px',
-                      }}
-                    >
+                    <div key={t} className="inv-window">
                       <Badge tone={t === 'MSFT' ? 'msft' : 'googl'}>{t}</Badge>
-                      <div style={{ display: 'contents', fontSize: '12px', fontFamily: 'var(--font-mono)' }}>
+                      <div className="inv-window__metrics">
                         <span>1Y: <strong>{formatPercent(win?.roi_1y)}</strong></span>
                         <span>3Y: <strong>{formatPercent(win?.roi_3y)}</strong></span>
                         <span>5Y: <strong>{formatPercent(win?.roi_5y)}</strong></span>
@@ -781,33 +668,26 @@ export const InvestorPage: React.FC = () => {
 
             {/* Hypothesis BT1 Card (FR-50) */}
             {bt1 && (
-              <div
-                style={{
-                  backgroundColor: 'var(--surface-1)',
-                  border: '1px solid var(--line)',
-                  borderRadius: 'var(--radius-md)',
-                  padding: '20px',
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                  <h3 style={{ fontSize: '14px', fontWeight: 600 }}>Kiểm định BT1: Excess Return</h3>
+              <div className="inv-card">
+                <div className="inv-bt1__head">
+                  <h3 className="inv-title inv-title--sm">Kiểm định BT1: Excess Return</h3>
                   <Badge tone="muted">H0: μ = 0</Badge>
                 </div>
-                <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '12px' }}>
+                <p className="inv-bt1__lead">
                   {bt1.conclusion}
                 </p>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', fontSize: '12px', fontFamily: 'var(--font-mono)' }}>
-                  <div style={{ padding: '8px', backgroundColor: 'var(--surface-2)', borderRadius: '4px' }}>
-                    <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>t-statistic</div>
-                    <div style={{ fontWeight: 600 }}>{bt1.statistic.toFixed(2)}</div>
+                <div className="inv-bt1__grid">
+                  <div className="inv-bt1__cell">
+                    <div className="inv-bt1__cell-label">t-statistic</div>
+                    <div className="inv-bt1__cell-value">{bt1.statistic.toFixed(2)}</div>
                   </div>
-                  <div style={{ padding: '8px', backgroundColor: 'var(--surface-2)', borderRadius: '4px' }}>
-                    <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>p-value</div>
-                    <div style={{ fontWeight: 600 }}>{formatPValue(bt1.p_value)}</div>
+                  <div className="inv-bt1__cell">
+                    <div className="inv-bt1__cell-label">p-value</div>
+                    <div className="inv-bt1__cell-value">{formatPValue(bt1.p_value)}</div>
                   </div>
-                  <div style={{ padding: '8px', backgroundColor: 'var(--surface-2)', borderRadius: '4px' }}>
-                    <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>Số mẫu (n)</div>
-                    <div style={{ fontWeight: 600 }}>{bt1.n}</div>
+                  <div className="inv-bt1__cell">
+                    <div className="inv-bt1__cell-label">Số mẫu (n)</div>
+                    <div className="inv-bt1__cell-value">{bt1.n}</div>
                   </div>
                 </div>
               </div>

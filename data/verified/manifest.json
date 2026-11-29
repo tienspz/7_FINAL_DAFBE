@@ -19,7 +19,8 @@
     "prices/GOOGL": "prices/GOOGL.json",
     "prices/MSFT": "prices/MSFT.json",
     "prices/QQQ": "prices/QQQ.json",
-    "prices/SPY": "prices/SPY.json"
+    "prices/SPY": "prices/SPY.json",
+    "ml_models": "ml_models.json"
   },
   "row_counts": {
     "filings": 48,
@@ -27,7 +28,9 @@
     "prices": 6020,
     "segments": 461,
     "financial_quarters": 38,
-    "ai_events": 18
+    "ai_events": 18,
+    "ml_forecasts": 2,
+    "ml_anomaly_days": 150
   },
   "source_versions": {
     "yfinance": "1.7.0",
@@ -67,7 +70,8 @@
     "prices/GOOGL.json": "sha256:19b6dae2e6459a3b36fb9f59cdbbace9b613e9b6c9855e1f6a9f5ed71d4d818e",
     "prices/MSFT.json": "sha256:b686de183486877ab5da060cefb3d71c2d54538bd9d9827660ea6d0cdb900649",
     "prices/QQQ.json": "sha256:2ce7c48e0247cb3d94ad157f665bcaf865489c3c59d7ea7b6ede97058526c892",
-    "prices/SPY.json": "sha256:160e599f60a9ce69a5b1769c891e7d58c2d1e985122e04ca11b5840a17793d3f"
+    "prices/SPY.json": "sha256:160e599f60a9ce69a5b1769c891e7d58c2d1e985122e04ca11b5840a17793d3f",
+    "ml_models.json": "sha256:fc8886a19e282789356cb72bd0e3f47f305b46a01935ea833579bacd1e20b902"
   },
   "run_id": "run_20261129T053307Z_fa21ab88"
 }

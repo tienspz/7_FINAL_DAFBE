@@ -1,39 +1,41 @@
 :root {
-  /* Default to Dark Theme (Instrument Panel) */
-  --bg: #07090C;
-  --surface-1: #0D1116;
-  --surface-2: #141A21;
-  --surface-hover: #1C242E;
-  --line: #1F2933;
-  --line-strong: #2D3A47;
-  
-  --text: #E8EDF2;
-  --text-muted: #8A97A6; /* >= 4.5:1 on #07090C */
-  --text-dim: #778494;
+  /* Default: dark, low-chroma "editorial terminal" surface */
+  --bg: #0B0C0E;
+  --surface-1: #121417;
+  --surface-2: #181B1F;
+  --surface-hover: #20242A;
+  --line: #242830;
+  --line-strong: #333944;
 
-  /* Data Identity Colors (Neon in dark mode) */
-  --msft: #22E5FF; /* Neon Cyan */
-  --msft-dim: rgba(34, 229, 255, 0.15);
-  --googl: #FFB020; /* Neon Amber */
-  --googl-dim: rgba(255, 176, 32, 0.15);
-  --bench: #7C8794; /* Dotted gray */
-  --bench-dim: rgba(124, 135, 148, 0.15);
+  --text: #E9ECF0;
+  --text-muted: #9AA3AE; /* >= 4.5:1 on #0B0C0E */
+  --text-dim: #79828E;
 
-  /* Status Colors */
-  --pos: #34F5A0; /* Positive green */
-  --pos-bg: rgba(52, 245, 160, 0.12);
-  --neu: #FFD166; /* Neutral amber */
-  --neu-bg: rgba(255, 209, 102, 0.12);
-  --neg: #FF6B6B; /* Negative red */
-  --neg-bg: rgba(255, 107, 107, 0.12);
+  /* Data identity: muted enough to read as data, not decoration */
+  --msft: #4FB8D4;
+  --msft-dim: rgba(79, 184, 212, 0.14);
+  --googl: #D9A03F;
+  --googl-dim: rgba(217, 160, 63, 0.14);
+  --bench: #6E7681;
+  --bench-dim: rgba(110, 118, 129, 0.14);
 
-  --focus-ring: #22E5FF;
+  /* Status */
+  --pos: #45C48A;
+  --pos-bg: rgba(69, 196, 138, 0.12);
+  --neu: #D9B75A;
+  --neu-bg: rgba(217, 183, 90, 0.12);
+  --neg: #E47070;
+  --neg-bg: rgba(228, 112, 112, 0.12);
 
-  /* Fonts */
-  --font-sans: "Geist Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "Geist Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --focus-ring: #4FB8D4;
+  --accent: var(--msft);
 
-  /* Spacing Scale (4px grid) */
+  /* Fonts: UI sans, numeric sans with tabular figures, monospace for IDs */
+  --font-sans: "Atkinson Hyperlegible Next", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-numeric: "Atkinson Hyperlegible Next", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", "Cascadia Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Spacing scale (4px grid) */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -44,14 +46,20 @@
   --space-10: 40px;
   --space-12: 48px;
 
-  /* Hairline and Radii */
-  --hairline: 1px solid var(--line);
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  /* Layout */
+  --header-h: 56px;
+  --container-max: 1240px;
+  --gutter: 20px;
 
-  /* Emil Kowalski Motion Tokens */
+  /* Hairline and radii */
+  --hairline: 1px solid var(--line);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Motion */
   --ease-spring: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --duration-fast: 140ms;
   --duration-normal: 200ms;
   --duration-drawer: 280ms;
@@ -59,33 +67,32 @@
 }
 
 [data-theme="light"] {
-  --bg: #F6F5F1;
+  --bg: #F7F6F2;
   --surface-1: #FFFFFF;
-  --surface-2: #EFEDE6;
-  --surface-hover: #E4E1D8;
-  --line: #DAD7CC;
-  --line-strong: #C4C0B3;
+  --surface-2: #F1EFE9;
+  --surface-hover: #E7E4DB;
+  --line: #DDD9CF;
+  --line-strong: #C7C2B4;
 
-  --text: #0E1116;
-  --text-muted: #566070; /* >= 4.5:1 on #F6F5F1 */
-  --text-dim: #566070;
+  --text: #101216;
+  --text-muted: #525A66; /* >= 4.5:1 on #F7F6F2 */
+  --text-dim: #5E6672;
 
-  /* Deep tones for AA compliance in Light Mode */
-  --msft: #007C91;
-  --msft-dim: rgba(0, 124, 145, 0.12);
-  --googl: #975800;
-  --googl-dim: rgba(151, 88, 0, 0.12);
+  --msft: #0E6F85;
+  --msft-dim: rgba(14, 111, 133, 0.12);
+  --googl: #8A5A12;
+  --googl-dim: rgba(138, 90, 18, 0.12);
   --bench: #6B7480;
   --bench-dim: rgba(107, 116, 128, 0.12);
 
-  --pos: #0A8754;
-  --pos-bg: rgba(10, 135, 84, 0.1);
-  --neu: #946300;
-  --neu-bg: rgba(148, 99, 0, 0.1);
-  --neg: #D32F2F;
-  --neg-bg: rgba(211, 47, 47, 0.1);
+  --pos: #0A7A4E;
+  --pos-bg: rgba(10, 122, 78, 0.1);
+  --neu: #8A6410;
+  --neu-bg: rgba(138, 100, 16, 0.1);
+  --neg: #B3352F;
+  --neg-bg: rgba(179, 51, 47, 0.1);
 
-  --focus-ring: #007C91;
+  --focus-ring: #0E6F85;
 }
 
 @media (prefers-reduced-motion: reduce) {

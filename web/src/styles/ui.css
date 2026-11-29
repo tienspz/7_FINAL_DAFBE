@@ -1,0 +1,467 @@
+/* UI primitives and page-level composition classes built from former inline styles. */
+
+.ui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--duration-fast) var(--ease-spring),
+    background-color var(--duration-fast) var(--ease-spring),
+    border-color var(--duration-fast) var(--ease-spring),
+    transform var(--duration-fast) var(--ease-spring);
+}
+
+.ui-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.ui-button:not(:disabled):hover {
+  background-color: var(--surface-hover);
+}
+
+.ui-button--sm {
+  padding: 4px 10px;
+  font-size: 13px;
+  min-height: 28px;
+}
+
+.ui-button--md {
+  padding: 6px 14px;
+  font-size: 14px;
+  min-height: 34px;
+}
+
+.ui-button--lg {
+  padding: 8px 18px;
+  font-size: 15px;
+  min-height: 40px;
+}
+
+.ui-button--primary {
+  background-color: var(--text);
+  color: var(--bg);
+  border: 1px solid transparent;
+}
+
+.ui-button--secondary {
+  background-color: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+.ui-button--outline {
+  background-color: transparent;
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+.ui-button--ghost {
+  background-color: transparent;
+  color: var(--text-muted);
+  border: 1px solid transparent;
+}
+
+.ui-button__icon,
+.ui-chip__icon,
+.ui-badge__icon,
+.segmented-option__icon {
+  display: inline-flex;
+}
+
+.ui-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-spring),
+    background-color var(--duration-fast) var(--ease-spring),
+    border-color var(--duration-fast) var(--ease-spring),
+    transform var(--duration-fast) var(--ease-spring);
+}
+
+.ui-icon-button:disabled {
+  cursor: not-allowed;
+}
+
+.ui-icon-button:not(:disabled):hover {
+  background-color: var(--surface-hover);
+  color: var(--text);
+}
+
+.ui-icon-button--sm {
+  width: 28px;
+  height: 28px;
+  font-size: 15px;
+}
+
+.ui-icon-button--md {
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+}
+
+.ui-icon-button--lg {
+  width: 44px;
+  height: 44px;
+  font-size: 18px;
+}
+
+.ui-icon-button--ghost {
+  background-color: transparent;
+  color: var(--text-muted);
+  border: none;
+}
+
+.ui-icon-button--secondary {
+  background-color: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+.ui-icon-button--outline {
+  background-color: transparent;
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+.ui-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--font-sans);
+  line-height: 1.4;
+}
+
+.ui-badge--positive {
+  background-color: var(--pos-bg);
+  color: var(--pos);
+  border: 1px solid var(--pos);
+}
+
+.ui-badge--neutral {
+  background-color: var(--neu-bg);
+  color: var(--neu);
+  border: 1px solid var(--neu);
+}
+
+.ui-badge--caution {
+  background-color: var(--neg-bg);
+  color: var(--neg);
+  border: 1px solid var(--neg);
+}
+
+.ui-badge--msft {
+  background-color: var(--msft-dim);
+  color: var(--msft);
+  border: 1px solid var(--msft);
+}
+
+.ui-badge--googl {
+  background-color: var(--googl-dim);
+  color: var(--googl);
+  border: 1px solid var(--googl);
+}
+
+.ui-badge--muted {
+  background-color: var(--surface-2);
+  color: var(--text-muted);
+  border: 1px solid var(--line);
+}
+
+.ui-badge__icon {
+  font-size: 13px;
+}
+
+.ui-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  background-color: var(--surface-1);
+  color: var(--text-muted);
+  border: 1px solid var(--line);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--duration-fast) var(--ease-spring),
+    background-color var(--duration-fast) var(--ease-spring),
+    border-color var(--duration-fast) var(--ease-spring),
+    transform var(--duration-fast) var(--ease-spring);
+}
+
+.ui-chip:hover {
+  background-color: var(--surface-hover);
+}
+
+.ui-chip--active {
+  font-weight: 600;
+  background-color: var(--surface-hover);
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+
+.ui-skeleton {
+  background-color: var(--surface-2);
+  background-image: linear-gradient(
+    90deg,
+    var(--surface-2) 0%,
+    var(--surface-hover) 50%,
+    var(--surface-2) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.6s infinite ease-in-out;
+}
+
+.ui-empty-state {
+  padding: 24px 12px;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* --- Segmented control ------------------------------------------------ */
+
+.segmented-control {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  background-color: var(--surface-2);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  gap: 2px;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.segmented-option {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  background-color: transparent;
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-spring);
+}
+
+.segmented-option--sm {
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+.segmented-option--md {
+  padding: 5px 12px;
+  font-size: 12px;
+}
+
+.segmented-option[aria-pressed="true"] {
+  font-weight: 600;
+  background-color: var(--surface-1);
+  color: var(--text);
+  border-color: var(--line);
+}
+
+/* --- Popover ---------------------------------------------------------- */
+
+.ui-popover {
+  position: relative;
+  display: inline-block;
+}
+
+.ui-popover__trigger {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ui-popover__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1000;
+  width: 280px;
+  background-color: var(--surface-1);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  animation: fadeIn var(--duration-fast) var(--ease-spring);
+  transform-origin: top right;
+  overscroll-behavior: contain;
+}
+
+.ui-popover__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ui-popover__body {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* --- Drawer ----------------------------------------------------------- */
+
+.ui-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+}
+
+.ui-drawer__scrim {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.65);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  animation: fadeIn var(--duration-drawer) var(--ease-spring);
+  cursor: default;
+}
+
+.ui-drawer__panel {
+  position: relative;
+  width: 280px;
+  max-width: 85vw;
+  height: 100%;
+  overscroll-behavior: contain;
+  background-color: var(--surface-1);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  z-index: 2001;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
+  animation: slideInLeft var(--duration-drawer) var(--ease-spring);
+}
+
+/* --- Tooltip ---------------------------------------------------------- */
+
+.ui-tooltip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.ui-tooltip__bubble {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  padding: 4px 8px;
+  background-color: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-family: var(--font-sans);
+  white-space: nowrap;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.ui-tooltip__bubble[data-position="bottom"] {
+  top: calc(100% + 6px);
+  bottom: auto;
+}
+
+/* --- Charts ----------------------------------------------------------- */
+
+.echarts-container {
+  position: relative;
+  height: 360px;
+  width: 100%;
+}
+
+.chart-320 {
+  height: 320px !important;
+}
+
+.echart-error {
+  display: block;
+  padding: 16px;
+  color: var(--neg);
+  font-size: 13px;
+}
+
+/* --- ML brief (compact insight block reused on product pages) ---------- */
+
+.ml-brief__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
+
+.ml-brief__item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-1);
+}
+
+.ml-brief__label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.ml-brief__value {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.ml-brief__note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.ml-brief__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}

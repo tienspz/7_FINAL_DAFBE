@@ -65,6 +65,38 @@ stats:
   min_n_after_exclusion: 8
   bt1_start: "2022-01-01"
 
+ml:
+  version: "2.0"
+  # Every model is seeded so an artifact rebuild is byte-stable.
+  seed: 20261108
+  forecast:
+    min_train_quarters: 8
+    test_quarters: 6
+    gap: 1
+    interval_level: 0.80
+    bootstrap_iterations: 1000
+    ridge_alphas: [0.01, 0.1, 1.0, 3.0, 10.0]
+    lasso_alphas: [0.0005, 0.001, 0.005, 0.01]
+  growth:
+    min_train_quarters: 6
+    test_quarters: 7
+    gap: 1
+    bootstrap_iterations: 1000
+    ridge_alphas: [0.1, 1.0, 3.0, 10.0]
+    lasso_alphas: [0.001, 0.005, 0.01]
+  anomaly:
+    contamination: 0.05
+    n_estimators: 200
+    window_trading_days: 1
+    permutation_iterations: 10000
+  clustering:
+    k_min: 2
+    k_max: 4
+    min_cluster_size: 5
+    n_init: 20
+    stability_iterations: 200
+
+
 snapshot:
   version_prefix: "v"
 

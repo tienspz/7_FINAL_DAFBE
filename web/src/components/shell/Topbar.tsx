@@ -91,25 +91,9 @@ export const Topbar: React.FC<TopbarProps> = ({
       : 'var(--neu)';
 
   return (
-    <header
-      className="topbar-header"
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        height: '56px',
-        backgroundColor: 'var(--surface-1)',
-        borderBottom: '1px solid var(--line)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '0 16px',
-        zIndex: 1000,
-      }}
-    >
+    <header className="topbar-header">
       {/* Left: Hamburger & Page Title */}
-      <div className="topbar-left" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+      <div className="topbar-left">
         <IconButton
           ref={triggerRef}
           aria-label="Mở menu điều hướng"
@@ -121,38 +105,22 @@ export const Topbar: React.FC<TopbarProps> = ({
           <Menu size={20} />
         </IconButton>
 
-        <div className="topbar-branding" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span className="topbar-brand" style={{ fontWeight: 700, fontSize: '15px', letterSpacing: '0.04em' }}>AICOR</span>
-          <span className="topbar-separator" style={{ color: 'var(--line-strong)' }}>/</span>
-          <span className="topbar-page-title" style={{ fontSize: '13px', color: 'var(--text-muted)', fontWeight: 500 }}>
-            {pageTitle}
-          </span>
+        <div className="topbar-branding">
+          <span className="topbar-brand">AICOR</span>
+          <span className="topbar-separator">/</span>
+          <span className="topbar-page-title">{pageTitle}</span>
         </div>
       </div>
 
       {/* Center: Global filter chips */}
       {(showCompanyFilter || showBenchmarkFilter) && (
-        <div
-          className="topbar-filters"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-          }}
-        >
+        <div className="topbar-filters">
           {showCompanyFilter && (
             <>
               <div
-                className="topbar-company-filter"
+                className="topbar-filter-group topbar-company-filter"
                 role="group"
                 aria-label="Bộ lọc doanh nghiệp"
-                style={{
-                  display: 'flex',
-                  backgroundColor: 'var(--surface-2)',
-                  borderRadius: 'var(--radius-sm)',
-                  border: '1px solid var(--line)',
-                  padding: '2px',
-                }}
               >
                 {(['BOTH', 'MSFT', 'GOOGL'] as const).map((comp) => {
                   const isSelected = currentCompany === comp;
@@ -162,19 +130,8 @@ export const Topbar: React.FC<TopbarProps> = ({
                       key={comp}
                       className="topbar-filter-option"
                       aria-pressed={isSelected}
+                      data-company={comp}
                       onClick={() => handleCompanyChange(comp)}
-                      style={{
-                        fontSize: '11px',
-                        fontFamily: 'var(--font-sans)',
-                        fontWeight: isSelected ? 600 : 400,
-                        padding: '2px 8px',
-                        borderRadius: '2px',
-                        backgroundColor: isSelected ? 'var(--surface-1)' : 'transparent',
-                        color: isSelected ? (comp === 'MSFT' ? 'var(--msft)' : comp === 'GOOGL' ? 'var(--googl)' : 'var(--text)') : 'var(--text-muted)',
-                        border: isSelected ? '1px solid var(--line)' : '1px solid transparent',
-                        cursor: 'pointer',
-                        transition: 'color var(--duration-fast) var(--ease-spring), background-color var(--duration-fast) var(--ease-spring), border-color var(--duration-fast) var(--ease-spring)',
-                      }}
                     >
                       {label}
                     </button>
@@ -197,16 +154,9 @@ export const Topbar: React.FC<TopbarProps> = ({
           {showBenchmarkFilter && (
             <>
               <div
-                className="topbar-benchmark-filter"
+                className="topbar-filter-group topbar-benchmark-filter"
                 role="group"
                 aria-label="Bộ lọc Benchmark"
-                style={{
-                  display: 'flex',
-                  backgroundColor: 'var(--surface-2)',
-                  borderRadius: 'var(--radius-sm)',
-                  border: '1px solid var(--line)',
-                  padding: '2px',
-                }}
               >
                 {(['SPY', 'QQQ'] as const).map((b) => {
                   const isSelected = currentBenchmark === b;
@@ -216,18 +166,6 @@ export const Topbar: React.FC<TopbarProps> = ({
                       className="topbar-filter-option"
                       aria-pressed={isSelected}
                       onClick={() => handleBenchChange(b)}
-                      style={{
-                        fontSize: '11px',
-                        fontFamily: 'var(--font-sans)',
-                        fontWeight: isSelected ? 600 : 400,
-                        padding: '2px 8px',
-                        borderRadius: '2px',
-                        backgroundColor: isSelected ? 'var(--surface-1)' : 'transparent',
-                        color: isSelected ? 'var(--text)' : 'var(--text-muted)',
-                        border: isSelected ? '1px solid var(--line)' : '1px solid transparent',
-                        cursor: 'pointer',
-                        transition: 'color var(--duration-fast) var(--ease-spring), background-color var(--duration-fast) var(--ease-spring), border-color var(--duration-fast) var(--ease-spring)',
-                      }}
                     >
                       {b}
                     </button>
@@ -249,26 +187,20 @@ export const Topbar: React.FC<TopbarProps> = ({
       )}
 
       {/* Right: Sync Status & Theme Switch */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+      <div className="topbar-actions">
         {reloadFeedback && (
           <span
             role={reloadFeedback.type === 'error' ? 'alert' : 'status'}
             aria-live={reloadFeedback.type === 'error' ? 'assertive' : 'polite'}
             title={reloadFeedback.message}
-            style={{
-              maxWidth: '220px',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              fontSize: '11px',
-              color: reloadFeedback.type === 'error' ? 'var(--neg)' : 'var(--pos)',
-            }}
+            className="topbar-feedback"
+            data-tone={reloadFeedback.type}
           >
             {reloadFeedback.message}
           </span>
         )}
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+        <div className="topbar-reload">
           <IconButton
             aria-label={hasNewData ? 'Có dữ liệu mới' : isReloading ? 'Đang cập nhật dữ liệu' : 'Tải lại dữ liệu'}
             aria-busy={isReloading}
@@ -281,10 +213,7 @@ export const Topbar: React.FC<TopbarProps> = ({
             <RefreshCw size={16} aria-hidden="true" />
           </IconButton>
           {hasNewData && (
-            <span
-              role="status"
-              style={{ fontSize: '11px', color: 'var(--pos)', whiteSpace: 'nowrap' }}
-            >
+            <span role="status" className="topbar-new-data">
               Có dữ liệu mới
             </span>
           )}
@@ -298,24 +227,12 @@ export const Topbar: React.FC<TopbarProps> = ({
             role="status"
             aria-label={`Trạng thái dữ liệu: ${ageLabel}`}
             tabIndex={0}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              fontSize: '12px',
-              color: 'var(--text-muted)',
-              cursor: 'default',
-            }}
           >
             <span
-              style={{
-                width: '7px',
-                height: '7px',
-                borderRadius: '50%',
-                backgroundColor: statusColor,
-              }}
+              className="topbar-dot"
+              style={{ backgroundColor: statusColor }}
             />
-            <span className="topbar-age" style={{ display: 'inline-block' }}>{ageLabel}</span>
+            <span className="topbar-age">{ageLabel}</span>
           </div>
         </Tooltip>
 

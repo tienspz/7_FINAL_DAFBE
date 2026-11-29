@@ -1,10 +1,10 @@
 import React, { useState, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Layout } from '../../components/shell/Layout';
-import { useAIAnalysis } from '../../data/hooks';
+import { useAIAnalysis, useMLModels } from '../../data/hooks';
 import { EChart } from '../../components/charts/EChart';
 import { getThemeColors, getEChartsBaseOption } from '../../lib/echarts-theme';
-import { formatPValue, formatDate } from '../../lib/format';
+import { formatPValue, formatDate, formatPercent } from '../../lib/format';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { Badge } from '../../components/ui/Badge';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -21,6 +21,7 @@ export const AIPage: React.FC = () => {
     : [selectedCompany];
 
   const { data, loading, error } = useAIAnalysis();
+  const { data: ml } = useMLModels();
 
   // Lag slider k = 0..4 (UI-12)
   const requestedLag = Number(searchParams.get('lag'));
@@ -124,32 +125,30 @@ export const AIPage: React.FC = () => {
   };
 
   return (
-    <Layout pageTitle={i18n.nav.ai} dataErrors={[error]} showCompanyFilter>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-        
+    <Layout
+      pageTitle={i18n.nav.ai}
+      pageKicker="Đầu tư AI"
+      pageSubtitle="Tương quan có độ trễ giữa R&D, CapEx và kết quả kinh doanh. Đây là tương quan, không phải quan hệ nhân quả."
+      dataErrors={[error]}
+      showCompanyFilter
+    >
+      <div className="stack">
         {/* Section 1: Lagged Correlation Matrix Heatmap (UI-12, FR-30) */}
-        <section
-          style={{
-            backgroundColor: 'var(--surface-1)',
-            border: '1px solid var(--line)',
-            borderRadius: 'var(--radius-md)',
-            padding: '24px',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '20px', flexWrap: 'wrap', gap: '16px' }}>
+        <section className="panel panel--wide">
+          <div className="panel__head">
             <div>
-              <h2 style={{ fontSize: '15px', fontWeight: 600 }}>Ma trận tương quan đầu tư AI</h2>
-              <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                Chi tiêu R&D, CapEx liên hệ thế nào với các chỉ số tài chính sau k quý
+              <h2 className="panel__title">Ma trận tương quan đầu tư AI</h2>
+              <p className="panel__sub">
+                Chi tiêu R&amp;D, CapEx liên hệ thế nào với các chỉ số tài chính sau k quý
               </p>
               {selectedCompany === 'BOTH' && (
-                <div aria-label="Chú giải doanh nghiệp" style={{ display: 'flex', gap: '14px', marginTop: '10px' }}>
+                <div className="chip-row" aria-label="Chú giải doanh nghiệp">
                   {[
                     { ticker: 'MSFT', name: 'Microsoft', color: 'var(--msft)' },
                     { ticker: 'GOOGL', name: 'Alphabet', color: 'var(--googl)' },
                   ].map((company) => (
-                    <span key={company.ticker} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--text-muted)' }}>
-                      <span aria-hidden="true" style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: company.color }} />
+                    <span key={company.ticker} className="chip-row__item">
+                      <span aria-hidden="true" className="dot" style={{ backgroundColor: company.color }} />
                       {company.name} ({company.ticker})
                     </span>
                   ))}
@@ -158,11 +157,11 @@ export const AIPage: React.FC = () => {
             </div>
 
             {/* Slider k = 0..4 with keyboard support */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', backgroundColor: 'var(--surface-2)', padding: '8px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--line)' }}>
-              <Clock size={15} style={{ color: 'var(--text-muted)' }} />
-              <label htmlFor="lag-slider" style={{ display: 'flex', flexDirection: 'column', fontSize: '11px', color: 'var(--text-muted)', lineHeight: 1.3 }}>
+            <div className="lag-control">
+              <Clock size={15} aria-hidden="true" />
+              <label htmlFor="lag-slider">
                 Độ trễ
-                <strong style={{ color: 'var(--text)', fontSize: '12px' }}>{lagK} quý</strong>
+                <strong>{lagK} quý</strong>
               </label>
               <input
                 id="lag-slider"
@@ -172,7 +171,6 @@ export const AIPage: React.FC = () => {
                 step="1"
                 value={lagK}
                 onChange={(e) => handleLagChange(Number(e.target.value))}
-                style={{ width: '120px', cursor: 'pointer' }}
                 aria-valuemin={0}
                 aria-valuemax={4}
                 aria-valuenow={lagK}
@@ -184,69 +182,25 @@ export const AIPage: React.FC = () => {
           {loading ? (
             <Skeleton height={200} />
           ) : data ? (
-            <div style={{ overflowX: 'auto' }}>
-              <div
-                role="table"
-                aria-label="Ma trận tương quan theo doanh nghiệp"
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'minmax(120px, 0.9fr) repeat(4, minmax(130px, 1fr))',
-                  gap: '8px',
-                  minWidth: '700px',
-                }}
-              >
-                <div role="row" style={{ display: 'contents' }}>
+            <div className="table-scroll">
+              <div role="table" aria-label="Ma trận tương quan theo doanh nghiệp" className="ai-matrix">
+                <div role="row" className="ai-matrix__row">
                   <div role="columnheader" />
                   {cols.map((col) => (
-                    <div
-                      key={col}
-                      role="columnheader"
-                      style={{
-                        padding: '6px 8px',
-                        fontSize: '11px',
-                        fontWeight: 600,
-                        color: 'var(--text-muted)',
-                        textAlign: 'center',
-                        alignSelf: 'end',
-                      }}
-                    >
+                    <div key={col} role="columnheader" className="ai-matrix__col">
                       {getColLabel(col)}
                     </div>
                   ))}
                 </div>
 
                 {rows.map((rowKey) => (
-                  <div key={rowKey} role="row" style={{ display: 'contents' }}>
-                    <div
-                      role="rowheader"
-                      style={{
-                        padding: '12px 8px',
-                        fontSize: '12px',
-                        fontWeight: 600,
-                        color: 'var(--text)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        borderTop: '1px solid var(--line)',
-                      }}
-                    >
+                  <div key={rowKey} role="row" className="ai-matrix__row">
+                    <div role="rowheader" className="ai-matrix__rowhead">
                       {getRowLabel(rowKey)}
                     </div>
 
                     {cols.map((colKey) => (
-                      <div
-                        key={colKey}
-                        role="cell"
-                        style={{
-                          display: 'flex',
-                          flexDirection: 'column',
-                          justifyContent: 'center',
-                          gap: '6px',
-                          padding: '8px 10px',
-                          backgroundColor: 'var(--surface-2)',
-                          border: '1px solid var(--line)',
-                          borderRadius: 'var(--radius-sm)',
-                        }}
-                      >
+                      <div key={colKey} role="cell" className="ai-cell">
                         {selectedCompanies.map((company) => {
                           const item = data?.correlations.find(
                             (correlation) => correlation.ticker === company
@@ -257,32 +211,21 @@ export const AIPage: React.FC = () => {
                           const r = item?.statistic;
                           const n = item?.n;
                           const pAdjusted = item?.p_adjusted ?? item?.p_value;
-                          const companyColor = company === 'MSFT' ? 'var(--msft)' : 'var(--googl)';
 
                           return (
                             <div
                               key={company}
+                              data-company={company}
+                              className="ai-company"
                               aria-label={`${company}, r ${r !== undefined ? r.toFixed(2) : 'không có dữ liệu'}, p ${item ? formatPValue(pAdjusted) : 'không có dữ liệu'}, n ${n ?? 'không có dữ liệu'}${n !== undefined && n < 30 ? ', mẫu nhỏ' : ''}`}
-                              style={{
-                                display: 'flex',
-                                flexDirection: 'column',
-                                alignItems: 'stretch',
-                                gap: '3px',
-                                padding: '5px 7px',
-                                borderLeft: `2px solid ${companyColor}`,
-                                borderRadius: '2px',
-                                backgroundColor: company === 'MSFT' ? 'var(--surface-1)' : 'var(--surface-hover)',
-                              }}
                             >
-                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                                <span style={{ fontSize: '10px', fontWeight: 600, color: companyColor }}>
-                                  {company}
-                                </span>
-                                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>
+                              <div className="ai-company__head">
+                                <span className="ai-company__name">{company}</span>
+                                <span className="ai-company__value">
                                   r = {r !== undefined ? r.toFixed(2).replace('.', ',') : '—'}
                                 </span>
                               </div>
-                              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--text-dim)' }}>
+                              <div className="ai-company__meta">
                                 <span>p = {item ? formatPValue(pAdjusted) : '—'}</span>
                                 <span>n = {n ?? '—'}{n !== undefined && n < 30 ? '*' : ''}</span>
                               </div>
@@ -297,32 +240,29 @@ export const AIPage: React.FC = () => {
             </div>
           ) : <EmptyState>Chưa có dữ liệu tương quan cho doanh nghiệp đã chọn.</EmptyState>}
 
-          <div style={{ marginTop: '14px', fontSize: '11px', color: 'var(--text-dim)' }}>
-            <strong style={{ color: 'var(--text-muted)' }}>r</strong> là hệ số tương quan · <strong style={{ color: 'var(--text-muted)' }}>p</strong> là xác suất đã hiệu chỉnh · <strong style={{ color: 'var(--text-muted)' }}>n</strong> là số quan sát · * mẫu nhỏ (dưới 30), chỉ mang tính tham khảo.
+          <div className="panel__footnote">
+            <strong>r</strong> là hệ số tương quan · <strong>p</strong> là xác suất đã hiệu chỉnh ·{' '}
+            <strong>n</strong> là số quan sát · * mẫu nhỏ (dưới 30), chỉ mang tính tham khảo.
           </div>
         </section>
 
         {/* Section 2: Quarterly AI Indicators */}
-        <section
-          style={{
-            backgroundColor: 'var(--surface-1)',
-            border: '1px solid var(--line)',
-            borderRadius: 'var(--radius-md)',
-            padding: '20px',
-          }}
-        >
-          <div style={{ marginBottom: '16px' }}>
-            <h3 style={{ fontSize: '14px', fontWeight: 600 }}>
-              Tăng trưởng R&D và CapEx theo quý{selectedCompany === 'BOTH' ? '' : ` (${selectedCompany})`}
-            </h3>
-            <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Chỉ số đầu vào chi tiêu hạ tầng & nghiên cứu AI</p>
+        <section className="panel">
+          <div className="panel__head panel__head--tight">
+            <div>
+              <h3 className="panel__title panel__title--sm">
+                Tăng trưởng R&amp;D và CapEx theo quý{selectedCompany === 'BOTH' ? '' : ` (${selectedCompany})`}
+              </h3>
+              <p className="panel__sub">Chỉ số đầu vào chi tiêu hạ tầng &amp; nghiên cứu AI</p>
+            </div>
           </div>
           {loading ? (
             <Skeleton height={320} />
           ) : selectedCompanies.some((company) => (data?.indicators[company].length ?? 0) > 0) ? (
             <EChart
               option={indicatorsChartOption}
-              style={{ height: '320px', width: '100%' }}
+              className="chart-block"
+              style={{ height: '320px' }}
               ariaLabel={`Tăng trưởng R&D và CapEx theo quý của ${selectedCompanies.join(' và ')}`}
             />
           ) : <EmptyState>Chưa có dữ liệu chi tiêu R&D và CapEx.</EmptyState>}
@@ -330,42 +270,23 @@ export const AIPage: React.FC = () => {
 
         {/* Section 3: Timeline of 18 AI Events (FR-29) */}
         {data && (
-          <section
-            style={{
-              backgroundColor: 'var(--surface-1)',
-              border: '1px solid var(--line)',
-              borderRadius: 'var(--radius-md)',
-              padding: '24px',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
-              <Sparkles size={16} style={{ color: 'var(--msft)' }} />
-              <h3 style={{ fontSize: '14px', fontWeight: 600 }}>Dòng sự kiện AI & Trích dẫn bằng chứng ({data.events.length} sự kiện)</h3>
+          <section className="panel panel--wide">
+            <div className="title-with-icon">
+              <Sparkles size={16} aria-hidden="true" style={{ color: 'var(--msft)' }} />
+              <h3 className="panel__title panel__title--sm">
+                Dòng sự kiện AI &amp; Trích dẫn bằng chứng ({data.events.length} sự kiện)
+              </h3>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
+            <div className="ai-events">
               {data.events.length === 0 ? (
                 <EmptyState>Chưa có sự kiện AI trong bộ dữ liệu hiện tại.</EmptyState>
               ) : data.events.map((ev, idx) => {
                 const isSelected = selectedEventIndex === idx;
                 return (
-                  <div
-                    key={idx}
-                    style={{
-                      padding: '14px',
-                      backgroundColor: 'var(--surface-2)',
-                      border: isSelected ? '1px solid var(--focus-ring)' : '1px solid var(--line)',
-                      borderRadius: 'var(--radius-sm)',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '8px',
-                      transition: 'border-color var(--duration-fast) var(--ease-spring), background-color var(--duration-fast) var(--ease-spring)',
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                        {formatDate(ev.published_date)}
-                      </span>
+                  <div key={idx} className="ai-event" data-selected={isSelected}>
+                    <div className="ai-event__head">
+                      <span className="ai-event__date">{formatDate(ev.published_date)}</span>
                       <Badge tone={ev.label === 'Reported' ? 'positive' : ev.label === 'Proxy' ? 'neutral' : 'caution'}>
                         {ev.label}
                       </Badge>
@@ -373,48 +294,102 @@ export const AIPage: React.FC = () => {
 
                     <button
                       type="button"
+                      className="ai-event__title"
                       aria-expanded={isSelected}
                       aria-controls={`ai-event-${idx}`}
                       onClick={() => setSelectedEventIndex(isSelected ? null : idx)}
-                      style={{
-                        textAlign: 'left',
-                        color: 'var(--text)',
-                        fontSize: '13px',
-                        fontWeight: 600,
-                        lineHeight: 1.4,
-                      }}
                     >
                       {ev.title}
                     </button>
 
                     {isSelected && (
-                      <div id={`ai-event-${idx}`} style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.4 }}>
-                        <div style={{ marginBottom: '6px' }}>{ev.category}</div>
-                        <div style={{ fontStyle: 'italic' }}>“{ev.evidence_quote}”</div>
+                      <div id={`ai-event-${idx}`} className="ai-event__body">
+                        <div className="ai-event__category">{ev.category}</div>
+                        <div className="ai-event__quote">“{ev.evidence_quote}”</div>
                         {ev.source_url && (
-                          <div style={{ marginTop: '8px', textAlign: 'right' }}>
-                        <a
-                          href={ev.source_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '4px',
-                            fontSize: '11px',
-                            color: 'var(--text-dim)',
-                          }}
-                        >
-                          <span>Xem nguồn</span>
-                          <ExternalLink size={11} />
-                        </a>
-                      </div>
+                          <div className="ai-event__source">
+                            <a href={ev.source_url} target="_blank" rel="noopener noreferrer">
+                              <span>Xem nguồn</span>
+                              <ExternalLink size={11} />
+                            </a>
+                          </div>
                         )}
                       </div>
                     )}
                   </div>
                 );
               })}
+            </div>
+          </section>
+        )}
+
+        {ml && (
+          <section className="panel panel--wide ml-brief" aria-label="Tín hiệu từ mô hình thử nghiệm">
+            <div className="panel__head">
+              <div>
+                <h2 className="panel__title">Tín hiệu từ mô hình thử nghiệm</h2>
+                <p className="panel__sub">
+                  Chạy trên snapshot {ml.snapshot_version}, dữ liệu đến {formatDate(ml.data_as_of)}. Mỗi kết quả gắn
+                  baseline, khoảng kiểm định và giới hạn riêng; đây là tham khảo, không phải kết luận nhân quả.
+                </p>
+              </div>
+              <Badge tone={ml.status === 'ok' ? 'neutral' : 'caution'}>
+                {ml.status === 'ok' ? 'đã kiểm tra' : 'thử nghiệm'}
+              </Badge>
+            </div>
+
+            <div className="ml-brief__grid">
+              <div className="ml-brief__item">
+                <span className="ml-brief__label">Dự báo doanh thu quý tới</span>
+                <span className="ml-brief__value">
+                  {Object.entries(ml.forecast.companies).map(([ticker, company]) =>
+                    `${ticker} ${Math.round(company.prediction_musd).toLocaleString('vi-VN')} triệu USD`,
+                  ).join(' · ')}
+                </span>
+                <p className="ml-brief__note">{ml.headline.forecast_text}</p>
+                <p className="ml-brief__note">
+                  Khoảng {Math.round((ml.forecast.companies.MSFT?.interval_level ?? 0.8) * 100)}% từ phân vị phần dư
+                  ngoài mẫu; challenger {ml.forecast.model.selected.algorithm}, skill so với baseline tốt nhất{' '}
+                  {formatPercent(ml.forecast.model.skill_vs_best_baseline)}.
+                </p>
+              </div>
+
+              <div className="ml-brief__item">
+                <span className="ml-brief__label">Ngày bất thường &amp; sự kiện AI</span>
+                <span className="ml-brief__value">
+                  {Object.entries(ml.anomalies.companies)
+                    .filter(([, company]) => company.available)
+                    .map(([ticker, company]) => `${ticker} ${company.flagged_days}/${company.trading_days} phiên`)
+                    .join(' · ')}
+                </span>
+                <p className="ml-brief__note">{ml.headline.anomaly_text}</p>
+                <p className="ml-brief__note">
+                  {ml.anomalies.event_overlap.observed_hits}/{ml.anomalies.event_overlap.events} sự kiện nằm trong cửa sổ
+                  bất thường · lift {ml.anomalies.event_overlap.lift ?? '—'} · p ={' '}
+                  {formatPValue(ml.anomalies.event_overlap.p_value)}. Trùng ngày chỉ là bối cảnh.
+                </p>
+              </div>
+
+              <div className="ml-brief__item">
+                <span className="ml-brief__label">Phân nhóm segment</span>
+                <span className="ml-brief__value">
+                  {ml.segment_clusters.available
+                    ? `${ml.segment_clusters.k} cụm · ${ml.segment_clusters.observations} quan sát`
+                    : 'Chưa đủ quan sát'}
+                </span>
+                <p className="ml-brief__note">{ml.headline.cluster_text}</p>
+                <p className="ml-brief__note">
+                  Chỉ dùng segment được đánh dấu comparable; độ ổn định bootstrap ARI{' '}
+                  {ml.segment_clusters.available ? ml.segment_clusters.stability?.bootstrap_ari ?? '—' : '—'}.
+                </p>
+              </div>
+            </div>
+
+            <div className="ml-brief__actions">
+              <Link className="ui-button ui-button--sm ui-button--outline" to="/ml">
+                Chi tiết mô hình, hệ số &amp; giới hạn
+              </Link>
+              <span className="ml-brief__note">{ml.warnings[0]}</span>
             </div>
           </section>
         )}

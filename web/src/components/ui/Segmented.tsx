@@ -22,24 +22,7 @@ export function Segmented<T extends string>({
   size = 'md',
 }: SegmentedProps<T>) {
   return (
-    <div
-      role="group"
-      aria-label={ariaLabel}
-      className="segmented-control"
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        padding: '2px',
-        backgroundColor: 'var(--surface-2)',
-        borderRadius: 'var(--radius-md)',
-        border: '1px solid var(--line)',
-        gap: '2px',
-        maxWidth: '100%',
-        overflowX: 'auto',
-        overscrollBehaviorX: 'contain',
-        scrollbarWidth: 'none',
-      }}
-    >
+    <div role="group" aria-label={ariaLabel} className="segmented-control">
       {options.map((opt) => {
         const isSelected = opt.value === value;
         return (
@@ -48,24 +31,9 @@ export function Segmented<T extends string>({
             type="button"
             aria-pressed={isSelected}
             onClick={() => onChange(opt.value)}
-            style={{
-              display: 'inline-flex',
-              flexShrink: 0,
-              alignItems: 'center',
-              gap: '4px',
-              padding: size === 'sm' ? '3px 8px' : '5px 12px',
-              borderRadius: 'var(--radius-sm)',
-              fontSize: size === 'sm' ? '11px' : '12px',
-              fontFamily: 'var(--font-sans)',
-              fontWeight: isSelected ? 600 : 400,
-              backgroundColor: isSelected ? 'var(--surface-1)' : 'transparent',
-              color: isSelected ? 'var(--text)' : 'var(--text-muted)',
-              border: isSelected ? '1px solid var(--line)' : '1px solid transparent',
-              transition: 'background-color var(--duration-fast) var(--ease-spring)',
-              cursor: 'pointer',
-            }}
+            className={`segmented-option segmented-option--${size}`}
           >
-            {opt.icon && <span style={{ display: 'inline-flex' }}>{opt.icon}</span>}
+            {opt.icon && <span className="segmented-option__icon">{opt.icon}</span>}
             {opt.label}
           </button>
         );

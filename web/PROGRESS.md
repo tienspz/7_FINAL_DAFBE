@@ -25,3 +25,16 @@ npm test
 npm run build
 npm run test:e2e
 ```
+
+## Pha 9 — ML thử nghiệm trên snapshot v20261127.5 (2026-11-29)
+
+| Gate | Nội dung | Trạng thái | Bằng chứng |
+|---|---|---|---|
+| 1 | Kiểm kê module, phát hiện `main` và `origin/main` không có tổ tiên chung | Xong | `docs/upgrade/GATE_REPORT.md` mục 0–1; `git merge-base` rỗng |
+| 2 | Regenerate ML trên snapshot mới, đánh giá ngoài mẫu + baseline | Xong | `python -m scripts.rebuild_ml`; forecast skill −0.3021 ⇒ `did_not_beat_baselines`; anomaly p=0.0442; k=3, ARI 0.845 |
+| 3 | Artifact/schema/checksum/tests | Xong | `--check` pass, rebuild byte-identical, `pytest` 213 passed / 2 skipped |
+| 4 | Insight trong trang AI, `/ml` là trang kỹ thuật không vào nav | Xong | `typecheck` PASS, `build` PASS, Playwright 53 passed / 1 skipped |
+| 5 | Automation + deploy | Một phần | GitHub run 3,5 phút; cron thực tế 5,5–10 giờ; CI thêm job web; **Vercel chưa deploy** (thiếu CLI/token) |
+
+Ghi chú: khối insight dùng baseline `growth_persistence` cho điểm publish vì Ridge/Lasso không vượt
+baseline; `/data/overview.json` và mọi con số hiển thị vẫn lấy từ snapshot, không suy diễn.

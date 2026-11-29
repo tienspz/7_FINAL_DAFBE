@@ -9,10 +9,33 @@ import { Skeleton } from '../../components/ui/Skeleton';
 import { Segmented } from '../../components/ui/Segmented';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Tooltip } from '../../components/ui/Tooltip';
-import { ExternalLink, TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { i18n } from '../../i18n/vi';
 import { useThemeMode } from '../../lib/use-theme-mode';
 import { getBenchmarkFilter, getCompanyFilter } from '../../lib/filters';
+
+interface Insight {
+  label: string;
+  value: string;
+  detail: string;
+  tone: 'pos' | 'neg' | 'neu';
+}
+
+/** Percentage-point gap, rendered with the Vietnamese decimal comma. */
+function formatPoints(diff: number, signed = true): string {
+  const sign = !signed ? '' : diff > 0 ? '+' : diff < 0 ? '−' : '';
+  return `${sign}${Math.abs(diff).toFixed(1).replace('.', ',')} điểm %`;
+}
+
+const toPercent = (value: number): number => Math.round(value * 1000) / 10;
+
+/**
+ * Gap in percentage points between two ratios. Both sides are rounded first so
+ * the stated gap always equals the difference of the two displayed values.
+ */
+function pointGap(left: number, right: number): number {
+  return Math.round((toPercent(left) - toPercent(right)) * 10) / 10;
+}
 
 export const OverviewPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -21,13 +44,94 @@ export const OverviewPage: React.FC = () => {
 
   const { data, loading, error } = useOverview();
   const availableQuarters = [...new Set(data?.business_comparison.MSFT.map((item) => item.calendar_key) ?? [])].sort();
-  const selectedQuarter = data?.latest_quarter ?? availableQuarters.at(-1);
   const [businessMetric, setBusinessMetric] = useState<'operating_margin' | 'fcf_margin' | 'revenue_growth_yoy'>('operating_margin');
 
   const isDark = useThemeMode();
   const colors = getThemeColors(isDark);
 
-  // Normalized Price Chart Option
+  const showMsft = selectedCompany === 'BOTH' || selectedCompany === 'MSFT';
+  const showGoogl = selectedCompany === 'BOTH' || selectedCompany === 'GOOGL';
+
+  /**
+   * Observations are pure arithmetic on published KPI fields. Nothing is
+   * inferred, scored or ranked beyond the difference between two numbers.
+   */
+  const insights = useMemo<Insight[]>(() => {
+    if (!data?.kpis?.MSFT || !data?.kpis?.GOOGL) return [];
+    const msft = data.kpis.MSFT;
+    const googl = data.kpis.GOOGL;
+    const quarter = formatQuarter(data.kpis.MSFT.latest_quarter);
+    const items: Insight[] = [];
+
+    if (typeof msft.revenue_growth_latest === 'number' && typeof googl.revenue_growth_latest === 'number') {
+      const diff = pointGap(googl.revenue_growth_latest, msft.revenue_growth_latest);
+      items.push({
+        label: 'Tăng trưởng doanh thu',
+        value: diff >= 0 ? `GOOGL nhanh hơn ${formatPoints(diff, false)}` : `MSFT nhanh hơn ${formatPoints(diff, false)}`,
+        detail: `GOOGL ${formatPercent(googl.revenue_growth_latest)} · MSFT ${formatPercent(msft.revenue_growth_latest)} — ${quarter}`,
+        tone: diff >= 0 ? 'pos' : 'neu',
+      });
+    }
+
+    if (typeof msft.operating_margin_latest === 'number' && typeof googl.operating_margin_latest === 'number') {
+      const diff = pointGap(msft.operating_margin_latest, googl.operating_margin_latest);
+      items.push({
+        label: 'Biên lợi nhuận hoạt động',
+        value: diff >= 0 ? `MSFT cao hơn ${formatPoints(diff, false)}` : `GOOGL cao hơn ${formatPoints(diff, false)}`,
+        detail: `MSFT ${formatPercent(msft.operating_margin_latest)} · GOOGL ${formatPercent(googl.operating_margin_latest)} — ${quarter}`,
+        tone: 'neu',
+      });
+    }
+
+    if (typeof msft.fcf_margin_latest === 'number' && typeof googl.fcf_margin_latest === 'number') {
+      const bothNegative = msft.fcf_margin_latest < 0 && googl.fcf_margin_latest < 0;
+      items.push({
+        label: 'Biên dòng tiền tự do',
+        value: bothNegative
+          ? 'Cả hai cùng âm trong quý này'
+          : msft.fcf_margin_latest >= googl.fcf_margin_latest
+            ? `MSFT cao hơn ${formatPoints(pointGap(msft.fcf_margin_latest, googl.fcf_margin_latest), false)}`
+            : `GOOGL cao hơn ${formatPoints(pointGap(googl.fcf_margin_latest, msft.fcf_margin_latest), false)}`,
+        detail: `MSFT ${formatPercent(msft.fcf_margin_latest)} · GOOGL ${formatPercent(googl.fcf_margin_latest)} — ${quarter}`,
+        tone: msft.fcf_margin_latest < 0 || googl.fcf_margin_latest < 0 ? 'neg' : 'pos',
+      });
+    }
+
+    if (typeof msft.stock_return_1y === 'number' && typeof googl.stock_return_1y === 'number') {
+      const diff = pointGap(msft.stock_return_1y, googl.stock_return_1y);
+      items.push({
+        label: 'Lợi suất 1 năm',
+        value: diff >= 0 ? `MSFT dẫn ${formatPoints(diff, false)}` : `GOOGL dẫn ${formatPoints(diff, false)}`,
+        detail: `MSFT ${formatPercent(msft.stock_return_1y)} · GOOGL ${formatPercent(googl.stock_return_1y)}`,
+        tone: 'neu',
+      });
+    }
+
+    return items.slice(0, 3);
+  }, [data]);
+
+  const comparisonRows = useMemo(() => {
+    if (!data?.kpis?.MSFT || !data?.kpis?.GOOGL) return [];
+    const m = data.kpis.MSFT;
+    const g = data.kpis.GOOGL;
+    const row = (
+      label: string,
+      key: 'stock_return_1y' | 'revenue_growth_latest' | 'operating_margin_latest' | 'fcf_margin_latest',
+      sourceUrl?: string
+    ) => {
+      const msft = m[key];
+      const googl = g[key];
+      const diff = typeof msft === 'number' && typeof googl === 'number' ? pointGap(msft, googl) : null;
+      return { label, key, msft, googl, diff, sourceUrl };
+    };
+    return [
+      row(i18n.metrics.stock_return_1y, 'stock_return_1y'),
+      row(i18n.metrics.revenue_growth_latest, 'revenue_growth_latest', m.revenue_source_url),
+      row(i18n.metrics.operating_margin_latest, 'operating_margin_latest'),
+      row(i18n.metrics.fcf_margin_latest, 'fcf_margin_latest'),
+    ];
+  }, [data]);
+
   const priceChartOption = useMemo(() => {
     if (!data?.normalized_prices) return {};
     const baseOpt = getEChartsBaseOption(isDark);
@@ -37,41 +141,38 @@ export const OverviewPage: React.FC = () => {
     const benchData = data.normalized_prices[selectedBenchmark as 'SPY' | 'QQQ'] || [];
 
     const dates = msftData.map((d) => d.date);
-
     const series = [];
 
-    if (selectedCompany === 'BOTH' || selectedCompany === 'MSFT') {
+    if (showMsft) {
       series.push({
-        name: 'Microsoft (MSFT)',
+        name: 'MSFT',
         type: 'line',
         data: msftData.map((d) => d.value),
         itemStyle: { color: colors.msft },
         lineStyle: { width: 2, color: colors.msft },
         showSymbol: false,
-        symbol: 'circle',
-        symbolSize: 6,
+        emphasis: { focus: 'series' },
       });
     }
 
-    if (selectedCompany === 'BOTH' || selectedCompany === 'GOOGL') {
+    if (showGoogl) {
       series.push({
-        name: 'Alphabet (GOOGL)',
+        name: 'GOOGL',
         type: 'line',
         data: googlData.map((d) => d.value),
         itemStyle: { color: colors.googl },
         lineStyle: { width: 2, color: colors.googl },
         showSymbol: false,
-        symbol: 'rect',
-        symbolSize: 6,
+        emphasis: { focus: 'series' },
       });
     }
 
     series.push({
-      name: `${selectedBenchmark} (Benchmark)`,
+      name: selectedBenchmark,
       type: 'line',
       data: benchData.map((d) => d.value),
       itemStyle: { color: colors.spy },
-      lineStyle: { width: 1.5, type: 'dashed', color: colors.spy },
+      lineStyle: { width: 1.25, type: 'dashed', color: colors.spy },
       showSymbol: false,
     });
 
@@ -79,42 +180,35 @@ export const OverviewPage: React.FC = () => {
       ...baseOpt,
       tooltip: {
         ...baseOpt.tooltip,
-        formatter: (params: any) => {
+        formatter: (params: Array<{ axisValue: string; marker: string; seriesName: string; value: number }>) => {
           if (!params || !params.length) return '';
-          let res = `<div style="font-size:11px; margin-bottom:4px; font-weight:600;">Ngày: ${params[0]?.axisValue}</div>`;
-          params.forEach((p: any) => {
-            res += `<div style="display:flex; justify-content:space-between; gap:16px;">
-              <span>${p.marker} ${p.seriesName}</span>
-              <span style="font-weight:600; font-family:var(--font-mono);">${p.value?.toFixed(1)}</span>
-            </div>`;
-          });
-          return res;
+          const rows = params
+            .map(
+              (p) => `<div style="display:flex; justify-content:space-between; gap:20px;">
+                <span>${p.marker} ${p.seriesName}</span>
+                <span style="font-weight:600; font-variant-numeric:tabular-nums;">${p.value?.toFixed(1).replace('.', ',')}</span>
+              </div>`
+            )
+            .join('');
+          return `<div style="font-size:12px; color:#9AA3AE; margin-bottom:4px;">${params[0]?.axisValue}</div>${rows}`;
         },
-      },
-      legend: {
-        ...baseOpt.legend,
-        data: series.map((s) => s.name),
-        formatter: (name: string) => name.includes('(MSFT)')
-          ? 'MSFT'
-          : name.includes('(GOOGL)')
-            ? 'GOOGL'
-            : selectedBenchmark,
       },
       xAxis: {
         ...baseOpt.xAxis,
         type: 'category',
         data: dates,
+        axisLabel: { ...baseOpt.xAxis.axisLabel, hideOverlap: true },
       },
       yAxis: {
         ...baseOpt.yAxis,
-        name: 'Cơ sở 100',
         type: 'value',
+        scale: true,
+        axisLabel: { ...baseOpt.yAxis.axisLabel, formatter: '{value}' },
       },
       series,
     };
-  }, [data, selectedCompany, selectedBenchmark, isDark, colors]);
+  }, [data, selectedCompany, selectedBenchmark, isDark, colors, showMsft, showGoogl]);
 
-  // Business Comparison Bar Chart Option
   const businessChartOption = useMemo(() => {
     if (!data?.business_comparison) return {};
     const baseOpt = getEChartsBaseOption(isDark);
@@ -130,233 +224,188 @@ export const OverviewPage: React.FC = () => {
         return value !== null && value !== undefined ? Number((value * 100).toFixed(1)) : null;
       });
     };
-    const msftValues = valuesByQuarter(msftQuarters);
-    const googlValues = valuesByQuarter(googlQuarters);
 
     const series = [];
 
-    if (selectedCompany === 'BOTH' || selectedCompany === 'MSFT') {
+    if (showMsft) {
       series.push({
-        name: 'Microsoft (MSFT)',
+        name: 'MSFT',
         type: 'bar',
-        data: msftValues,
-        itemStyle: { color: colors.msft, borderRadius: [2, 2, 0, 0] },
-        ...(selectedQuarter ? {
-          markLine: {
-            silent: true,
-            symbol: 'none',
-            lineStyle: { color: colors.textMuted, type: 'dashed' },
-            label: { formatter: selectedQuarter, color: colors.textMuted },
-            data: [{ xAxis: selectedQuarter }],
-          },
-        } : {}),
+        data: valuesByQuarter(msftQuarters),
+        itemStyle: { color: colors.msft, borderRadius: [3, 3, 0, 0] },
+        barMaxWidth: 14,
+        barGap: '12%',
+        barCategoryGap: '32%',
       });
     }
 
-    if (selectedCompany === 'BOTH' || selectedCompany === 'GOOGL') {
+    if (showGoogl) {
       series.push({
-        name: 'Alphabet (GOOGL)',
+        name: 'GOOGL',
         type: 'bar',
-        data: googlValues,
-        itemStyle: { color: colors.googl, borderRadius: [2, 2, 0, 0] },
+        data: valuesByQuarter(googlQuarters),
+        itemStyle: { color: colors.googl, borderRadius: [3, 3, 0, 0] },
+        barMaxWidth: 14,
       });
     }
 
     return {
       ...baseOpt,
-      legend: {
-        ...baseOpt.legend,
-        data: series.map((s) => s.name),
-        formatter: (name: string) => name.includes('(MSFT)') ? 'MSFT' : 'GOOGL',
+      tooltip: {
+        ...baseOpt.tooltip,
+        valueFormatter: (value: number) => (value === null ? '—' : `${value.toString().replace('.', ',')}%`),
       },
       xAxis: {
         ...baseOpt.xAxis,
         type: 'category',
         data: categories,
+        axisLabel: {
+          ...baseOpt.xAxis.axisLabel,
+          interval: categories.length > 12 ? 1 : 0,
+          hideOverlap: true,
+        },
       },
       yAxis: {
         ...baseOpt.yAxis,
-        name: '%',
         type: 'value',
+        // Bars must start at zero or their lengths mislead; keep negatives visible.
+        min: (value: { min: number }) => Math.min(0, Math.floor(value.min / 10) * 10),
+        axisLabel: { ...baseOpt.yAxis.axisLabel, formatter: '{value}%' },
       },
       series,
     };
-  }, [data, businessMetric, selectedCompany, selectedQuarter, isDark, colors]);
-
-  const renderKPICard = (
-    label: string,
-    value: number | null | undefined,
-    sourceUrl?: string,
-    isGrowth = false
-  ) => {
-    const isPos = (value || 0) > 0;
-    const isZero = value === 0 || value === null || value === undefined;
-
-    return (
-      <div
-        style={{
-          backgroundColor: 'var(--surface-1)',
-          border: '1px solid var(--line)',
-          borderRadius: 'var(--radius-md)',
-          padding: '16px',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{label}</span>
-          {sourceUrl && (
-            <Tooltip content="Xem tài liệu nguồn SEC 10-Q">
-              <a
-                href={sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ color: 'var(--text-dim)', display: 'inline-flex' }}
-                aria-label={`Xem nguồn ${label}`}
-              >
-                <ExternalLink size={13} />
-              </a>
-            </Tooltip>
-          )}
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '12px' }}>
-          <span
-            className="tabular-nums"
-            style={{
-              fontSize: '26px',
-              fontWeight: 600,
-              fontFamily: 'var(--font-mono)',
-              color: 'var(--text)',
-            }}
-          >
-            {formatPercent(value)}
-          </span>
-
-          {isGrowth && !isZero && (
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '2px',
-                fontSize: '11px',
-                color: isPos ? 'var(--pos)' : 'var(--neg)',
-                fontWeight: 500,
-              }}
-            >
-              {isPos ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
-              {isPos ? 'Tăng' : 'Giảm'}
-            </span>
-          )}
-          {isGrowth && isZero && (
-            <span style={{ color: 'var(--text-dim)', fontSize: '11px' }}>
-              <Minus size={13} />
-            </span>
-          )}
-        </div>
-      </div>
-    );
-  };
+  }, [data, businessMetric, isDark, colors, showMsft, showGoogl]);
 
   return (
     <Layout
       pageTitle={i18n.nav.overview}
+      pageKicker="Bảng điều khiển"
+      pageSubtitle="Hai góc nhìn cạnh nhau: lợi suất cổ đông và hiệu quả kinh doanh của Microsoft và Alphabet, mỗi số liệu truy vết được về hồ sơ SEC."
       dataErrors={[error]}
       showCompanyFilter
       showBenchmarkFilter
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-        
-        {/* Loading state */}
+      <div className="stack stack--loose">
         {loading && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
-              {[1, 2, 3, 4].map((i) => (
-                <Skeleton key={i} height={100} />
-              ))}
-            </div>
+          <div className="stack stack--tight">
+            <Skeleton height={120} />
+            <Skeleton height={280} />
             <Skeleton height={380} />
           </div>
         )}
 
-        {/* Error state */}
-        {/* Loaded Data Content */}
         {data && !loading && (
           <>
-            {/* KPI Section: MSFT */}
-            {(selectedCompany === 'BOTH' || selectedCompany === 'MSFT') && (
-              <section aria-labelledby="msft-kpis">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-                  <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'var(--msft)' }} />
-                  <h2 id="msft-kpis" style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text)' }}>
-                    Microsoft (MSFT) — Kỳ {formatQuarter(data.kpis.MSFT.latest_quarter)}
-                  </h2>
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
-                  {renderKPICard(i18n.metrics.stock_return_1y, data.kpis.MSFT.stock_return_1y, undefined, true)}
-                  {renderKPICard(i18n.metrics.revenue_growth_latest, data.kpis.MSFT.revenue_growth_latest, data.kpis.MSFT.revenue_source_url, true)}
-                  {renderKPICard(i18n.metrics.operating_margin_latest, data.kpis.MSFT.operating_margin_latest)}
-                  {renderKPICard(i18n.metrics.fcf_margin_latest, data.kpis.MSFT.fcf_margin_latest)}
-                </div>
-              </section>
-            )}
-
-            {/* KPI Section: GOOGL */}
-            {(selectedCompany === 'BOTH' || selectedCompany === 'GOOGL') && (
-              <section aria-labelledby="googl-kpis">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px', marginTop: selectedCompany === 'BOTH' ? '8px' : '0' }}>
-                  <span style={{ width: '8px', height: '8px', borderRadius: '2px', backgroundColor: 'var(--googl)' }} />
-                  <h2 id="googl-kpis" style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text)' }}>
-                    Alphabet (GOOGL) — Kỳ {formatQuarter(data.kpis.GOOGL.latest_quarter)}
-                  </h2>
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
-                  {renderKPICard(i18n.metrics.stock_return_1y, data.kpis.GOOGL.stock_return_1y, undefined, true)}
-                  {renderKPICard(i18n.metrics.revenue_growth_latest, data.kpis.GOOGL.revenue_growth_latest, data.kpis.GOOGL.revenue_source_url, true)}
-                  {renderKPICard(i18n.metrics.operating_margin_latest, data.kpis.GOOGL.operating_margin_latest)}
-                  {renderKPICard(i18n.metrics.fcf_margin_latest, data.kpis.GOOGL.fcf_margin_latest)}
+            {/* Observations computed from the published snapshot */}
+            {insights.length > 0 && (
+              <section aria-labelledby="signals-heading">
+                <h2 id="signals-heading" className="section-label section-heading">
+                  Điều đáng chú ý · quý gần nhất
+                </h2>
+                <div className="insight-grid">
+                  {insights.map((insight) => (
+                    <div key={insight.label} className="insight" data-tone={insight.tone}>
+                      <span className="insight__label">{insight.label}</span>
+                      <span className="insight__value">{insight.value}</span>
+                      <span className="insight__detail">{insight.detail}</span>
+                    </div>
+                  ))}
                 </div>
               </section>
             )}
 
-            {/* Normalized Price Comparison Chart */}
-            <section
-              style={{
-                backgroundColor: 'var(--surface-1)',
-                border: '1px solid var(--line)',
-                borderRadius: 'var(--radius-md)',
-                padding: '20px',
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
+            {/* Compact comparative scorecard */}
+            <section aria-labelledby="compare-heading" className="panel panel--flush">
+              <div className="panel__head panel__head--baseline">
+                <h2 id="compare-heading" className="panel__title panel__title--sm">
+                  So sánh nhanh
+                </h2>
+                <span className="note-dim">
+                  Kỳ {formatQuarter(data.latest_quarter)} · chênh lệch tính bằng điểm %
+                </span>
+              </div>
+              <div className="compare-wrap">
+                <table className="compare-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Chỉ tiêu</th>
+                      {showMsft && (
+                        <th scope="col">
+                          <span className="legend-key">
+                            <span aria-hidden="true" className="legend-dot" />
+                            Microsoft (MSFT)
+                          </span>
+                        </th>
+                      )}
+                      {showGoogl && (
+                        <th scope="col">
+                          <span className="legend-key">
+                            <span aria-hidden="true" className="legend-dot legend-dot--square" />
+                            Alphabet (GOOGL)
+                          </span>
+                        </th>
+                      )}
+                      {showMsft && showGoogl && <th scope="col" className="col-delta">MSFT − GOOGL</th>}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {comparisonRows.map((row) => (
+                      <tr key={row.key}>
+                        <td>
+                          <span className="cell-key">
+                            {row.label}
+                            {row.sourceUrl && (
+                              <Tooltip content="Xem hồ sơ nguồn SEC">
+                                <a
+                                  href={row.sourceUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  aria-label={`Xem nguồn ${row.label}`}
+                                  className="source-link"
+                                >
+                                  <ExternalLink size={12} />
+                                </a>
+                              </Tooltip>
+                            )}
+                          </span>
+                        </td>
+                        {showMsft && <td>{formatPercent(row.msft)}</td>}
+                        {showGoogl && <td>{formatPercent(row.googl)}</td>}
+                        {showMsft && showGoogl && (
+                          <td className="col-delta">{row.diff === null ? '—' : formatPoints(row.diff)}</td>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            {/* Normalized price comparison */}
+            <section className="panel">
+              <div className="panel__head panel__head--row">
                 <div>
-                  <h3 style={{ fontSize: '14px', fontWeight: 600 }}>Biểu đồ giá chuẩn hóa (Cơ sở 100)</h3>
-                  <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>So sánh biến động thị trường trong 252 phiên gần nhất</p>
+                  <h2 className="panel__title panel__title--sm">Giá chuẩn hóa · cơ sở 100</h2>
+                  <p className="panel__sub">
+                    252 phiên gần nhất, đối chiếu {selectedBenchmark}
+                  </p>
                 </div>
               </div>
               <EChart
                 option={priceChartOption}
-                style={{ height: '380px', width: '100%' }}
+                className="chart-block chart-320"
                 ariaLabel={`Giá chuẩn hóa của ${selectedCompany === 'BOTH' ? 'MSFT, GOOGL' : selectedCompany} và ${selectedBenchmark}`}
               />
             </section>
 
-            {/* Business Comparison Quarterly Bar Chart */}
-            <section
-              style={{
-                backgroundColor: 'var(--surface-1)',
-                border: '1px solid var(--line)',
-                borderRadius: 'var(--radius-md)',
-                padding: '20px',
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
+            {/* Quarterly business performance */}
+            <section className="panel">
+              <div className="panel__head panel__head--row">
                 <div>
-                  <h3 style={{ fontSize: '14px', fontWeight: 600 }}>Hiệu quả kinh doanh theo quý</h3>
-                  <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                  <h2 className="panel__title panel__title--sm">Hiệu quả kinh doanh theo quý</h2>
+                  <p className="panel__sub">
                     {availableQuarters.length > 0
-                      ? `${availableQuarters.length} quý dữ liệu · ${formatQuarter(availableQuarters[0])}–${formatQuarter(availableQuarters[availableQuarters.length - 1])}`
+                      ? `${availableQuarters.length} quý · ${formatQuarter(availableQuarters[0])}–${formatQuarter(availableQuarters[availableQuarters.length - 1])}`
                       : 'Chưa có dữ liệu theo quý'}
                   </p>
                 </div>
@@ -374,7 +423,7 @@ export const OverviewPage: React.FC = () => {
               </div>
               <EChart
                 option={businessChartOption}
-                style={{ height: '340px', width: '100%' }}
+                className="chart-block chart-320"
                 ariaLabel={`Hiệu quả kinh doanh theo quý của ${selectedCompany === 'BOTH' ? 'MSFT và GOOGL' : selectedCompany}`}
               />
             </section>

@@ -50,6 +50,7 @@ from pipeline.http import (
     sec_user_agent,
 )
 from pipeline.metrics.formulas import enrich_company_rows
+from pipeline.ml.runner import build_ml_payload_from_snapshot
 from pipeline.preprocess.build_outputs import (
     build_ai_analysis,
     build_decision,
@@ -849,7 +850,25 @@ def main(argv: list[str] | None = None) -> int:
         generated_at=generated_at,
     )
 
-    all_files = list(outputs.keys()) + price_files
+    log("machine learning models")
+    ml_payload = build_ml_payload_from_snapshot(
+        settings.web_data_dir,
+        settings.thresholds.get("ml"),
+        metadata={
+            "snapshot_version": snapshot_version,
+            "generated_at": generated_at,
+            "data_as_of": data_as_of,
+        },
+    )
+    write_json(settings.web_data_dir / "ml_models.json", ml_payload)
+    log(
+        f"  forecast={ml_payload['headline']['primary_model']} "
+        f"skill={ml_payload['headline']['forecast_skill_vs_best_baseline']} "
+        f"anomaly_p={ml_payload['headline']['anomaly_p_value']} "
+        f"clusters={ml_payload['headline']['cluster_k']}"
+    )
+
+    all_files = list(outputs.keys()) + price_files + ["ml_models.json"]
     manifest = build_manifest(
         web_data_dir=settings.web_data_dir,
         files=all_files,
@@ -864,6 +883,8 @@ def main(argv: list[str] | None = None) -> int:
             "segments": len(segment_rows),
             "financial_quarters": len(financial_rows),
             "ai_events": len(ai_events),
+            "ml_forecasts": ml_payload["summary"]["forecast_companies"],
+            "ml_anomaly_days": ml_payload["summary"]["anomaly_flagged_days"],
         },
         link_report=link_report,
         quality_report=quality_report,

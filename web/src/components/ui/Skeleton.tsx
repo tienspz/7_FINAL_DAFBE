@@ -17,18 +17,8 @@ export const Skeleton: React.FC<SkeletonProps> = ({
 }) => {
   return (
     <div
-      style={{
-        width,
-        height,
-        borderRadius,
-        backgroundColor: 'var(--surface-2)',
-        backgroundImage: 'linear-gradient(90deg, var(--surface-2) 0%, var(--surface-hover) 50%, var(--surface-2) 100%)',
-        backgroundSize: '200% 100%',
-        animation: 'skeletonShimmer 1.6s infinite ease-in-out',
-        ...style,
-      }}
+      style={{ width, height, borderRadius, ...style }}
       className={`ui-skeleton ${className}`}
     />
   );
 };
-

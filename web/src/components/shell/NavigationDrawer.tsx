@@ -5,6 +5,7 @@ import {
   TrendingUp,
   Landmark,
   Cpu,
+  Brain,
   Scale,
   BookOpenCheck,
   X,
@@ -24,8 +25,9 @@ const NAV_ITEMS = [
   { path: '/investor', label: '2. Lợi suất cổ đông', icon: TrendingUp },
   { path: '/financials', label: '3. Tài chính', icon: Landmark },
   { path: '/ai', label: '4. Đầu tư AI', icon: Cpu },
-  { path: '/decision', label: '5. Quyết định', icon: Scale },
-  { path: '/methodology', label: '6. Phương pháp & nguồn', icon: BookOpenCheck },
+  { path: '/ml', label: '5. Mô hình ML', icon: Brain },
+  { path: '/decision', label: '6. Quyết định', icon: Scale },
+  { path: '/methodology', label: '7. Phương pháp & nguồn', icon: BookOpenCheck },
 ];
 
 export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
@@ -38,30 +40,12 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
 
   return (
     <Drawer isOpen={isOpen} onClose={onClose} triggerRef={triggerRef}>
-      <div
-        id="navigation-drawer"
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          height: '100%',
-          backgroundColor: 'var(--surface-1)',
-          padding: '16px',
-        }}
-      >
+      <div id="navigation-drawer" className="nav-drawer">
         {/* Drawer Header */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            paddingBottom: '16px',
-            borderBottom: '1px solid var(--line)',
-            marginBottom: '16px',
-          }}
-        >
+        <div className="nav-drawer__head">
           <div>
-            <div style={{ fontWeight: 700, fontSize: '15px' }}>AICOR</div>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>MSFT vs GOOGL</div>
+            <div className="nav-drawer__brand">AICOR</div>
+            <div className="nav-drawer__meta">MSFT vs GOOGL</div>
           </div>
           <IconButton aria-label="Đóng menu" variant="ghost" size="sm" onClick={onClose}>
             <X size={18} />
@@ -69,15 +53,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
         </div>
 
         {/* Navigation list */}
-        <nav
-          aria-label="Danh mục chính"
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '4px',
-            flex: 1,
-          }}
-        >
+        <nav aria-label="Danh mục chính" className="nav-drawer__list">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const nextParams = new URLSearchParams();
@@ -102,23 +78,11 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                 to={fullPath}
                 onClick={onClose}
                 end={item.path === '/'}
-                style={({ isActive }) => ({
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  padding: '10px 12px',
-                  borderRadius: 'var(--radius-md)',
-                  fontSize: '13px',
-                  fontFamily: 'var(--font-sans)',
-                  fontWeight: isActive ? 600 : 400,
-                  backgroundColor: isActive ? 'var(--surface-2)' : 'transparent',
-                  color: isActive ? 'var(--text)' : 'var(--text-muted)',
-                  border: isActive ? '1px solid var(--line-strong)' : '1px solid transparent',
-                  transition: 'color var(--duration-fast) var(--ease-spring), background-color var(--duration-fast) var(--ease-spring), border-color var(--duration-fast) var(--ease-spring)',
-                  textDecoration: 'none',
-                })}
+                className={({ isActive }) =>
+                  `nav-drawer__link${isActive ? ' nav-drawer__link--active' : ''}`
+                }
               >
-                <Icon size={17} style={{ flexShrink: 0 }} />
+                <Icon size={17} />
                 <span>{item.label}</span>
               </NavLink>
             );
@@ -126,30 +90,9 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
         </nav>
 
         {/* Drawer Footer */}
-        <div
-          style={{
-            borderTop: '1px solid var(--line)',
-            paddingTop: '12px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '4px',
-          }}
-        >
-          <div
-            style={{
-              fontSize: '11px',
-              fontFamily: 'var(--font-mono)',
-              color: 'var(--text-dim)',
-            }}
-          >
-            Snapshot: {snapshotVersion}
-          </div>
-          <div
-            style={{
-              fontSize: '10px',
-              color: 'var(--text-dim)',
-            }}
-          >
+        <div className="nav-drawer__foot">
+          <div className="nav-drawer__snapshot">Snapshot: {snapshotVersion}</div>
+          <div className="nav-drawer__note">
             {snapshotVersion ? 'Dữ liệu có phiên bản' : 'Chưa có phiên bản dữ liệu'}
           </div>
         </div>

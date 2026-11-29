@@ -1,0 +1,3273 @@
+{
+  "schema_version": "2.1",
+  "snapshot_version": "v20261127.5",
+  "generated_at": "2026-11-29T05:35:11Z",
+  "data_as_of": "2026-11-27",
+  "status": "experimental",
+  "headline": {
+    "forecast_text": "Mô hình chưa vượt baseline carry-forward YoY; điểm dự báo dùng baseline, ML chỉ là challenger.",
+    "anomaly_text": "5/18 sự kiện AI rơi vào cửa sổ bất thường (gấp 2.5 lần ngẫu nhiên, p=0.044); baseline |return| đơn giản cũng đạt 6/18.",
+    "cluster_text": "K-means chọn 3 cụm trên 81 quan sát mảng-quý (silhouette 0.56, ARI bootstrap 0.84).",
+    "primary_model": "ridge_alpha_10",
+    "forecast_skill_vs_best_baseline": -0.3021,
+    "anomaly_p_value": 0.0442,
+    "cluster_k": 3
+  },
+  "summary": {
+    "forecast_companies": 2,
+    "forecast_target_quarter": "2026-Q4",
+    "anomaly_flagged_days": 150,
+    "segment_observations": 81,
+    "segment_clusters": 3
+  },
+  "inputs": {
+    "rows": {
+      "financial_quarters": 38,
+      "ai_events": 18,
+      "prices": {
+        "MSFT": 1505,
+        "GOOGL": 1505
+      }
+    },
+    "sha256": {
+      "financials.json": "61fa79db74c5588605e23f0a5b057c750de9fe31f1700242e637f218eec8dfa6",
+      "ai_analysis.json": "813491383853dbfc04404f5b9f7fb1d03202cb33578f392555a9016d7d9965f0",
+      "prices/MSFT.json": "b686de183486877ab5da060cefb3d71c2d54538bd9d9827660ea6d0cdb900649",
+      "prices/GOOGL.json": "19b6dae2e6459a3b36fb9f59cdbbace9b613e9b6c9855e1f6a9f5ed71d4d818e"
+    }
+  },
+  "environment": {
+    "python": "3.14.7",
+    "scikit_learn": "1.8.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "seeds": {
+      "global": 20261108,
+      "anomaly": 20261108,
+      "clustering": 20261108
+    }
+  },
+  "forecast": {
+    "target": "revenue",
+    "unit": "million USD",
+    "horizon": "1 quarter",
+    "target_quarter": "2026-Q4",
+    "origin_quarter": "2026-Q3",
+    "companies": {
+      "GOOGL": {
+        "origin_quarter": "2026-Q3",
+        "target_quarter": "2026-Q4",
+        "last_actual_musd": 127577.0,
+        "prediction_musd": 141889.617,
+        "model_prediction_musd": 138832.382,
+        "prediction_source": "growth_persistence",
+        "interval_musd": [
+          139098.72,
+          144736.511
+        ],
+        "interval_level": 0.8,
+        "prediction_growth_yoy": 0.246526,
+        "model_growth_yoy": 0.219668
+      },
+      "MSFT": {
+        "origin_quarter": "2026-Q3",
+        "target_quarter": "2026-Q4",
+        "last_actual_musd": 92279.0,
+        "prediction_musd": 96555.961,
+        "model_prediction_musd": 101181.474,
+        "prediction_source": "growth_persistence",
+        "interval_musd": [
+          94656.754,
+          98493.274
+        ],
+        "interval_level": 0.8,
+        "prediction_growth_yoy": 0.188045,
+        "model_growth_yoy": 0.244958
+      }
+    },
+    "holdout": [
+      {
+        "ticker": "GOOGL",
+        "calendar_key": "2025-Q1",
+        "actual_musd": 96428.0,
+        "prediction_musd": 94696.354,
+        "baseline_musd": 94942.942
+      },
+      {
+        "ticker": "MSFT",
+        "calendar_key": "2025-Q1",
+        "actual_musd": 76441.0,
+        "prediction_musd": 73904.581,
+        "baseline_musd": 73315.69
+      },
+      {
+        "ticker": "GOOGL",
+        "calendar_key": "2025-Q2",
+        "actual_musd": 102346.0,
+        "prediction_musd": 102419.15,
+        "baseline_musd": 100440.239
+      },
+      {
+        "ticker": "MSFT",
+        "calendar_key": "2025-Q2",
+        "actual_musd": 77673.0,
+        "prediction_musd": 77464.287,
+        "baseline_musd": 77454.277
+      },
+      {
+        "ticker": "GOOGL",
+        "calendar_key": "2025-Q3",
+        "actual_musd": 113828.0,
+        "prediction_musd": 112582.409,
+        "baseline_musd": 111854.99
+      },
+      {
+        "ticker": "MSFT",
+        "calendar_key": "2025-Q3",
+        "actual_musd": 81273.0,
+        "prediction_musd": 82329.764,
+        "baseline_musd": 82465.904
+      },
+      {
+        "ticker": "GOOGL",
+        "calendar_key": "2025-Q4",
+        "actual_musd": 109896.0,
+        "prediction_musd": 104167.193,
+        "baseline_musd": 106471.05
+      },
+      {
+        "ticker": "MSFT",
+        "calendar_key": "2025-Q4",
+        "actual_musd": 82886.0,
+        "prediction_musd": 83758.749,
+        "baseline_musd": 81779.556
+      },
+      {
+        "ticker": "GOOGL",
+        "calendar_key": "2026-Q1",
+        "actual_musd": 119796.0,
+        "prediction_musd": 113466.162,
+        "baseline_musd": 117439.673
+      },
+      {
+        "ticker": "MSFT",
+        "calendar_key": "2026-Q1",
+        "actual_musd": 90007.0,
+        "prediction_musd": 90970.631,
+        "baseline_musd": 90427.436
+      },
+      {
+        "ticker": "GOOGL",
+        "calendar_key": "2026-Q2",
+        "actual_musd": 127577.0,
+        "prediction_musd": 124542.606,
+        "baseline_musd": 127148.146
+      },
+      {
+        "ticker": "MSFT",
+        "calendar_key": "2026-Q2",
+        "actual_musd": 92279.0,
+        "prediction_musd": 94042.59,
+        "baseline_musd": 91457.643
+      }
+    ],
+    "prediction_source": "growth_persistence",
+    "challenger": "ridge_alpha_10",
+    "interval_method": "Khoảng dự báo 80% dùng phân vị thực nghiệm của |phần dư| ngoài mẫu của baseline carry-forward YoY trong log space; không giả định phân phối chuẩn.",
+    "sigma_log": 0.01948,
+    "residual_quantile": 0.019866,
+    "calibration_coverage": 0.8333,
+    "model": {
+      "id": "revenue_forecast",
+      "name": "Dự báo doanh thu quý tới",
+      "task": "one_quarter_ahead_revenue_growth",
+      "target": "Tăng trưởng log doanh thu YoY tại quý t+1, cộng lại mức doanh thu cùng kỳ năm trước",
+      "features": [
+        "lag1",
+        "lag2",
+        "sin_next",
+        "cos_next",
+        "rd_intensity",
+        "capex_intensity",
+        "operating_margin",
+        "fcf_margin",
+        "stock_return_quarter",
+        "ticker_googl"
+      ],
+      "rows": 30,
+      "companies": [
+        "MSFT",
+        "GOOGL"
+      ],
+      "selected": {
+        "name": "ridge_alpha_10",
+        "algorithm": "Ridge",
+        "alpha": 10.0
+      },
+      "metrics": {
+        "n": 12,
+        "mae_log": 0.020929,
+        "rmse_log": 0.026983,
+        "r2_log": 0.973769,
+        "mape_percent": 2.063,
+        "bias_log": -0.011981
+      },
+      "interval_coverage": 0.8333,
+      "residual_quantile": 0.033744,
+      "baselines": {
+        "seasonal_naive": {
+          "n": 12,
+          "mae_log": 0.172576,
+          "rmse_log": 0.174468,
+          "r2_log": -0.096642,
+          "mape_percent": 15.823,
+          "bias_log": -0.172576
+        },
+        "last_quarter_naive": {
+          "n": 12,
+          "mae_log": 0.091315,
+          "rmse_log": 0.101063,
+          "r2_log": 0.632022,
+          "mape_percent": 8.641,
+          "bias_log": -0.091244
+        },
+        "mean_growth_naive": {
+          "n": 12,
+          "mae_log": 0.051382,
+          "rmse_log": 0.056032,
+          "r2_log": 0.886886,
+          "mape_percent": 4.985,
+          "bias_log": -0.051382
+        },
+        "growth_persistence": {
+          "n": 12,
+          "mae_log": 0.016073,
+          "rmse_log": 0.01948,
+          "r2_log": 0.986329,
+          "mape_percent": 1.59,
+          "bias_log": -0.012867
+        }
+      },
+      "skill_vs_best_baseline": -0.3021,
+      "skill_vs_seasonal_naive": 0.8787,
+      "skill_vs_last_quarter_naive": 0.7708,
+      "skill_vs_mean_growth_naive": 0.5927,
+      "skill_vs_growth_persistence": -0.3021,
+      "verdict": "did_not_beat_baselines",
+      "verdict_text": "Mô hình không vượt baseline tốt nhất (growth_persistence); điểm dự báo xuất bản dùng baseline, ML chỉ là challenger.",
+      "protocol": {
+        "scheme": "rolling-origin expanding window",
+        "minimum_train_quarters": 8,
+        "test_quarters": 6,
+        "gap_quarters": 1,
+        "evaluation_points": 12,
+        "target": "yoy_log_growth"
+      },
+      "folds": [
+        {
+          "fold": 1,
+          "train_rows": 16,
+          "test_rows": 2,
+          "test_first_quarter": "2025-Q1",
+          "test_last_quarter": "2025-Q1",
+          "mae_log": 0.025933
+        },
+        {
+          "fold": 2,
+          "train_rows": 18,
+          "test_rows": 2,
+          "test_first_quarter": "2025-Q2",
+          "test_last_quarter": "2025-Q2",
+          "mae_log": 0.001703
+        },
+        {
+          "fold": 3,
+          "train_rows": 20,
+          "test_rows": 2,
+          "test_first_quarter": "2025-Q3",
+          "test_last_quarter": "2025-Q3",
+          "mae_log": 0.011961
+        },
+        {
+          "fold": 4,
+          "train_rows": 22,
+          "test_rows": 2,
+          "test_first_quarter": "2025-Q4",
+          "test_last_quarter": "2025-Q4",
+          "mae_log": 0.032006
+        },
+        {
+          "fold": 5,
+          "train_rows": 24,
+          "test_rows": 2,
+          "test_first_quarter": "2026-Q1",
+          "test_last_quarter": "2026-Q1",
+          "mae_log": 0.032467
+        },
+        {
+          "fold": 6,
+          "train_rows": 26,
+          "test_rows": 2,
+          "test_first_quarter": "2026-Q2",
+          "test_last_quarter": "2026-Q2",
+          "mae_log": 0.021502
+        }
+      ],
+      "coefficients": [
+        {
+          "feature": "capex_intensity",
+          "coefficient": 0.013582,
+          "ci_low": 0.009895,
+          "ci_high": 0.016125,
+          "sign_stability": 1.0
+        },
+        {
+          "feature": "operating_margin",
+          "coefficient": 0.012692,
+          "ci_low": 0.004581,
+          "ci_high": 0.01677,
+          "sign_stability": 1.0
+        },
+        {
+          "feature": "lag1",
+          "coefficient": 0.010048,
+          "ci_low": 0.003308,
+          "ci_high": 0.013293,
+          "sign_stability": 1.0
+        },
+        {
+          "feature": "lag2",
+          "coefficient": 0.007046,
+          "ci_low": 0.001788,
+          "ci_high": 0.010762,
+          "sign_stability": 1.0
+        },
+        {
+          "feature": "stock_return_quarter",
+          "coefficient": 0.00653,
+          "ci_low": 0.000492,
+          "ci_high": 0.012436,
+          "sign_stability": 1.0
+        },
+        {
+          "feature": "rd_intensity",
+          "coefficient": 0.002556,
+          "ci_low": -0.004132,
+          "ci_high": 0.007698,
+          "sign_stability": 0.0
+        },
+        {
+          "feature": "cos_next",
+          "coefficient": -0.002392,
+          "ci_low": -0.008409,
+          "ci_high": 0.003259,
+          "sign_stability": 1.0
+        },
+        {
+          "feature": "ticker_googl",
+          "coefficient": -0.00216,
+          "ci_low": -0.004082,
+          "ci_high": -0.000699,
+          "sign_stability": 1.0
+        },
+        {
+          "feature": "sin_next",
+          "coefficient": -0.00154,
+          "ci_low": -0.008034,
+          "ci_high": 0.005592,
+          "sign_stability": 1.0
+        },
+        {
+          "feature": "fcf_margin",
+          "coefficient": -0.001234,
+          "ci_low": -0.007576,
+          "ci_high": 0.00405,
+          "sign_stability": 0.333
+        }
+      ],
+      "candidates": [
+        {
+          "name": "ridge_alpha_0.01",
+          "algorithm": "Ridge",
+          "alpha": 0.01,
+          "metrics": {
+            "n": 12,
+            "mae_log": 0.025541,
+            "rmse_log": 0.036552,
+            "r2_log": 0.951864,
+            "mape_percent": 2.506,
+            "bias_log": -0.011329
+          },
+          "growth_mae": 0.025541
+        },
+        {
+          "name": "ridge_alpha_0.1",
+          "algorithm": "Ridge",
+          "alpha": 0.1,
+          "metrics": {
+            "n": 12,
+            "mae_log": 0.025138,
+            "rmse_log": 0.033302,
+            "r2_log": 0.960045,
+            "mape_percent": 2.477,
+            "bias_log": -0.009446
+          },
+          "growth_mae": 0.025138
+        },
+        {
+          "name": "ridge_alpha_1",
+          "algorithm": "Ridge",
+          "alpha": 1.0,
+          "metrics": {
+            "n": 12,
+            "mae_log": 0.025123,
+            "rmse_log": 0.028495,
+            "r2_log": 0.970747,
+            "mape_percent": 2.494,
+            "bias_log": -0.004126
+          },
+          "growth_mae": 0.025123
+        },
+        {
+          "name": "ridge_alpha_3",
+          "algorithm": "Ridge",
+          "alpha": 3.0,
+          "metrics": {
+            "n": 12,
+            "mae_log": 0.023548,
+            "rmse_log": 0.026608,
+            "r2_log": 0.974492,
+            "mape_percent": 2.338,
+            "bias_log": -0.004293
+          },
+          "growth_mae": 0.023548
+        },
+        {
+          "name": "ridge_alpha_10",
+          "algorithm": "Ridge",
+          "alpha": 10.0,
+          "metrics": {
+            "n": 12,
+            "mae_log": 0.020929,
+            "rmse_log": 0.026983,
+            "r2_log": 0.973769,
+            "mape_percent": 2.063,
+            "bias_log": -0.011981
+          },
+          "growth_mae": 0.020929
+        },
+        {
+          "name": "lasso_alpha_0.0005",
+          "algorithm": "Lasso",
+          "alpha": 0.0005,
+          "metrics": {
+            "n": 12,
+            "mae_log": 0.022582,
+            "rmse_log": 0.028498,
+            "r2_log": 0.970741,
+            "mape_percent": 2.235,
+            "bias_log": -0.008187
+          },
+          "growth_mae": 0.022582
+        },
+        {
+          "name": "lasso_alpha_0.001",
+          "algorithm": "Lasso",
+          "alpha": 0.001,
+          "metrics": {
+            "n": 12,
+            "mae_log": 0.022834,
+            "rmse_log": 0.026439,
+            "r2_log": 0.974816,
+            "mape_percent": 2.265,
+            "bias_log": -0.005722
+          },
+          "growth_mae": 0.022834
+        },
+        {
+          "name": "lasso_alpha_0.005",
+          "algorithm": "Lasso",
+          "alpha": 0.005,
+          "metrics": {
+            "n": 12,
+            "mae_log": 0.021469,
+            "rmse_log": 0.024939,
+            "r2_log": 0.977592,
+            "mape_percent": 2.139,
+            "bias_log": -0.006279
+          },
+          "growth_mae": 0.021469
+        },
+        {
+          "name": "lasso_alpha_0.01",
+          "algorithm": "Lasso",
+          "alpha": 0.01,
+          "metrics": {
+            "n": 12,
+            "mae_log": 0.024901,
+            "rmse_log": 0.02934,
+            "r2_log": 0.968986,
+            "mape_percent": 2.453,
+            "bias_log": -0.017557
+          },
+          "growth_mae": 0.024901
+        }
+      ],
+      "limitations": [
+        "Chỉ có 19 quý mỗi công ty; mô hình gộp hai công ty để có thêm quan sát.",
+        "Kiểm định rolling-origin một bước, 6 quý cuối; không phải dự báo đa bước.",
+        "Doanh thu quý 4 chưa công bố tại thời điểm chạy nên dự báo là ngoài mẫu thật.",
+        "Chọn alpha và báo cáo trên cùng các fold; chưa có nested CV vì mẫu quá nhỏ.",
+        "Mô hình không vượt baseline carry-forward YoY, nên điểm dự báo xuất bản dùng baseline; ML chỉ là challenger."
+      ]
+    }
+  },
+  "growth_analysis": {
+    "id": "investment_growth",
+    "name": "Đầu tư quý trước → tăng trưởng quý sau",
+    "task": "next_quarter_growth",
+    "target": "Tăng trưởng doanh thu YoY tại quý t+1",
+    "features": [
+      "revenue_growth_yoy",
+      "rd_growth_yoy",
+      "capex_growth_yoy",
+      "rd_intensity",
+      "capex_intensity",
+      "operating_margin",
+      "fcf_margin",
+      "stock_return_quarter",
+      "ticker_googl"
+    ],
+    "rows": 28,
+    "selected": {
+      "name": "lasso_alpha_0.005",
+      "algorithm": "Lasso",
+      "alpha": 0.005
+    },
+    "metrics": {
+      "n": 14,
+      "mae": 0.023611,
+      "rmse": 0.029278,
+      "mape_percent": 12.592
+    },
+    "baseline": {
+      "n": 14,
+      "mae": 0.0171,
+      "rmse": 0.021349
+    },
+    "baseline_mean_growth": {
+      "n": 14,
+      "mae": 0.044547,
+      "rmse": 0.053382
+    },
+    "skill_vs_persistence": -0.3808,
+    "skill_vs_mean_growth": 0.47,
+    "directional_accuracy": 0.5714,
+    "verdict": "did_not_beat_persistence",
+    "verdict_text": "Mô hình không vượt persistence; hệ số chỉ dùng để đọc hướng liên hệ, không để dự báo.",
+    "protocol": {
+      "scheme": "rolling-origin expanding window",
+      "minimum_train_quarters": 6,
+      "test_quarters": 7,
+      "gap_quarters": 1,
+      "evaluation_points": 14
+    },
+    "folds": [
+      {
+        "fold": 1,
+        "train_rows": 12,
+        "test_rows": 2,
+        "test_first_quarter": "2024-Q4",
+        "test_last_quarter": "2024-Q4",
+        "mae_log": 0.016879
+      },
+      {
+        "fold": 2,
+        "train_rows": 14,
+        "test_rows": 2,
+        "test_first_quarter": "2025-Q1",
+        "test_last_quarter": "2025-Q1",
+        "mae_log": 0.024842
+      },
+      {
+        "fold": 3,
+        "train_rows": 16,
+        "test_rows": 2,
+        "test_first_quarter": "2025-Q2",
+        "test_last_quarter": "2025-Q2",
+        "mae_log": 0.025866
+      },
+      {
+        "fold": 4,
+        "train_rows": 18,
+        "test_rows": 2,
+        "test_first_quarter": "2025-Q3",
+        "test_last_quarter": "2025-Q3",
+        "mae_log": 0.018671
+      },
+      {
+        "fold": 5,
+        "train_rows": 20,
+        "test_rows": 2,
+        "test_first_quarter": "2025-Q4",
+        "test_last_quarter": "2025-Q4",
+        "mae_log": 0.03336
+      },
+      {
+        "fold": 6,
+        "train_rows": 22,
+        "test_rows": 2,
+        "test_first_quarter": "2026-Q1",
+        "test_last_quarter": "2026-Q1",
+        "mae_log": 0.028403
+      },
+      {
+        "fold": 7,
+        "train_rows": 24,
+        "test_rows": 2,
+        "test_first_quarter": "2026-Q2",
+        "test_last_quarter": "2026-Q2",
+        "mae_log": 0.017259
+      }
+    ],
+    "coefficients": [
+      {
+        "feature": "revenue_growth_yoy",
+        "coefficient": 0.023159,
+        "ci_low": 0.006352,
+        "ci_high": 0.035127,
+        "sign_stability": 1.0
+      },
+      {
+        "feature": "capex_intensity",
+        "coefficient": 0.006328,
+        "ci_low": 0.0,
+        "ci_high": 0.013445,
+        "sign_stability": 0.571
+      },
+      {
+        "feature": "rd_growth_yoy",
+        "coefficient": 0.002537,
+        "ci_low": 0.0,
+        "ci_high": 0.009422,
+        "sign_stability": 0.0
+      },
+      {
+        "feature": "capex_growth_yoy",
+        "coefficient": 0.001517,
+        "ci_low": 0.0,
+        "ci_high": 0.008812,
+        "sign_stability": 0.571
+      },
+      {
+        "feature": "fcf_margin",
+        "coefficient": -0.0,
+        "ci_low": -0.002541,
+        "ci_high": 0.0,
+        "sign_stability": 1.0
+      },
+      {
+        "feature": "operating_margin",
+        "coefficient": -0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "sign_stability": 1.0
+      },
+      {
+        "feature": "rd_intensity",
+        "coefficient": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "sign_stability": 0.286
+      },
+      {
+        "feature": "stock_return_quarter",
+        "coefficient": 0.0,
+        "ci_low": -0.0,
+        "ci_high": 0.005143,
+        "sign_stability": 0.857
+      },
+      {
+        "feature": "ticker_googl",
+        "coefficient": 0.0,
+        "ci_low": -0.0,
+        "ci_high": 0.0,
+        "sign_stability": 1.0
+      }
+    ],
+    "candidates": [
+      {
+        "name": "ridge_alpha_0.1",
+        "algorithm": "Ridge",
+        "alpha": 0.1,
+        "metrics": {
+          "n": 14,
+          "mae_log": 0.04358,
+          "rmse_log": 0.047838,
+          "r2_log": -0.780181,
+          "mape_percent": 4.326,
+          "bias_log": -0.011589
+        }
+      },
+      {
+        "name": "ridge_alpha_1",
+        "algorithm": "Ridge",
+        "alpha": 1.0,
+        "metrics": {
+          "n": 14,
+          "mae_log": 0.033485,
+          "rmse_log": 0.038527,
+          "r2_log": -0.154605,
+          "mape_percent": 3.318,
+          "bias_log": -0.011556
+        }
+      },
+      {
+        "name": "ridge_alpha_3",
+        "algorithm": "Ridge",
+        "alpha": 3.0,
+        "metrics": {
+          "n": 14,
+          "mae_log": 0.029971,
+          "rmse_log": 0.035528,
+          "r2_log": 0.018135,
+          "mape_percent": 2.964,
+          "bias_log": -0.012791
+        }
+      },
+      {
+        "name": "ridge_alpha_10",
+        "algorithm": "Ridge",
+        "alpha": 10.0,
+        "metrics": {
+          "n": 14,
+          "mae_log": 0.028154,
+          "rmse_log": 0.034746,
+          "r2_log": 0.060863,
+          "mape_percent": 2.772,
+          "bias_log": -0.016391
+        }
+      },
+      {
+        "name": "lasso_alpha_0.001",
+        "algorithm": "Lasso",
+        "alpha": 0.001,
+        "metrics": {
+          "n": 14,
+          "mae_log": 0.027595,
+          "rmse_log": 0.032901,
+          "r2_log": 0.157973,
+          "mape_percent": 2.731,
+          "bias_log": -0.011492
+        }
+      },
+      {
+        "name": "lasso_alpha_0.005",
+        "algorithm": "Lasso",
+        "alpha": 0.005,
+        "metrics": {
+          "n": 14,
+          "mae_log": 0.023611,
+          "rmse_log": 0.029278,
+          "r2_log": 0.333223,
+          "mape_percent": 2.323,
+          "bias_log": -0.017912
+        }
+      },
+      {
+        "name": "lasso_alpha_0.01",
+        "algorithm": "Lasso",
+        "alpha": 0.01,
+        "metrics": {
+          "n": 14,
+          "mae_log": 0.029338,
+          "rmse_log": 0.03519,
+          "r2_log": 0.036739,
+          "mape_percent": 2.875,
+          "bias_log": -0.02601
+        }
+      }
+    ],
+    "limitations": [
+      "n rất nhỏ sau khi trừ độ trễ YoY; hệ số không ổn định qua các fold.",
+      "R&D và CapEx là proxy cấp công ty, không phải chi tiêu AI thuần.",
+      "Không có kết luận nhân quả từ hệ số hồi quy."
+    ]
+  },
+  "anomalies": {
+    "available": true,
+    "method": {
+      "algorithm": "IsolationForest",
+      "features": [
+        "daily_return",
+        "intraday_range",
+        "volume_change",
+        "volatility_5d"
+      ],
+      "contamination": 0.05,
+      "n_estimators": 200,
+      "seed": 20261108,
+      "window_trading_days": 1,
+      "baseline": "top_abs_daily_return"
+    },
+    "companies": {
+      "GOOGL": {
+        "available": true,
+        "trading_days": 1500,
+        "flagged_days": 75,
+        "naive_flagged_days": 75,
+        "naive_threshold": 0.040196,
+        "base_rate": 0.05,
+        "score_threshold": 0.562268,
+        "window": "2020-12-08 → 2026-11-27",
+        "flagged_dates": [
+          {
+            "date": "2021-01-27",
+            "score": 0.604443,
+            "daily_return": -0.046652
+          },
+          {
+            "date": "2021-02-03",
+            "score": 0.611437,
+            "daily_return": 0.072825
+          },
+          {
+            "date": "2021-03-08",
+            "score": 0.591922,
+            "daily_return": -0.042712
+          },
+          {
+            "date": "2021-07-29",
+            "score": 0.574728,
+            "daily_return": -0.002325
+          },
+          {
+            "date": "2021-10-27",
+            "score": 0.628385,
+            "daily_return": 0.049595
+          },
+          {
+            "date": "2022-01-05",
+            "score": 0.574247,
+            "daily_return": -0.045876
+          },
+          {
+            "date": "2022-02-02",
+            "score": 0.604012,
+            "daily_return": 0.075238
+          },
+          {
+            "date": "2022-02-03",
+            "score": 0.618889,
+            "daily_return": -0.033176
+          },
+          {
+            "date": "2022-02-24",
+            "score": 0.596605,
+            "daily_return": 0.039996
+          },
+          {
+            "date": "2022-04-28",
+            "score": 0.614619,
+            "daily_return": 0.036992
+          },
+          {
+            "date": "2022-05-04",
+            "score": 0.635756,
+            "daily_return": 0.041991
+          },
+          {
+            "date": "2022-05-05",
+            "score": 0.60701,
+            "daily_return": -0.047076
+          },
+          {
+            "date": "2022-05-24",
+            "score": 0.580543,
+            "daily_return": -0.049494
+          },
+          {
+            "date": "2022-07-05",
+            "score": 0.597723,
+            "daily_return": 0.041619
+          },
+          {
+            "date": "2022-07-22",
+            "score": 0.61544,
+            "daily_return": -0.056323
+          },
+          {
+            "date": "2022-07-27",
+            "score": 0.701803,
+            "daily_return": 0.076557
+          },
+          {
+            "date": "2022-07-28",
+            "score": 0.577102,
+            "daily_return": 0.01026
+          },
+          {
+            "date": "2022-08-26",
+            "score": 0.602406,
+            "daily_return": -0.054094
+          },
+          {
+            "date": "2022-09-13",
+            "score": 0.577741,
+            "daily_return": -0.058993
+          },
+          {
+            "date": "2022-10-26",
+            "score": 0.681079,
+            "daily_return": -0.091405
+          },
+          {
+            "date": "2022-10-27",
+            "score": 0.583398,
+            "daily_return": -0.028547
+          },
+          {
+            "date": "2022-10-28",
+            "score": 0.650288,
+            "daily_return": 0.044134
+          },
+          {
+            "date": "2022-11-01",
+            "score": 0.665105,
+            "daily_return": -0.042747
+          },
+          {
+            "date": "2022-11-02",
+            "score": 0.564118,
+            "daily_return": -0.038687
+          },
+          {
+            "date": "2022-11-10",
+            "score": 0.60493,
+            "daily_return": 0.075813
+          },
+          {
+            "date": "2022-11-30",
+            "score": 0.679696,
+            "daily_return": 0.060931
+          },
+          {
+            "date": "2023-02-02",
+            "score": 0.622294,
+            "daily_return": 0.072787
+          },
+          {
+            "date": "2023-02-03",
+            "score": 0.577077,
+            "daily_return": -0.027473
+          },
+          {
+            "date": "2023-02-07",
+            "score": 0.604714,
+            "daily_return": 0.046064
+          },
+          {
+            "date": "2023-02-08",
+            "score": 0.707839,
+            "daily_return": -0.07683
+          },
+          {
+            "date": "2023-02-09",
+            "score": 0.667442,
+            "daily_return": -0.043876
+          },
+          {
+            "date": "2023-02-10",
+            "score": 0.575298,
+            "daily_return": -0.004631
+          },
+          {
+            "date": "2023-03-16",
+            "score": 0.57792,
+            "daily_return": 0.043804
+          },
+          {
+            "date": "2023-06-07",
+            "score": 0.586497,
+            "daily_return": -0.037782
+          },
+          {
+            "date": "2023-10-25",
+            "score": 0.658136,
+            "daily_return": -0.095094
+          },
+          {
+            "date": "2023-12-07",
+            "score": 0.594273,
+            "daily_return": 0.053146
+          },
+          {
+            "date": "2024-01-31",
+            "score": 0.617955,
+            "daily_return": -0.075003
+          },
+          {
+            "date": "2024-02-26",
+            "score": 0.582513,
+            "daily_return": -0.044387
+          },
+          {
+            "date": "2024-04-26",
+            "score": 0.65214,
+            "daily_return": 0.102244
+          },
+          {
+            "date": "2024-04-29",
+            "score": 0.593845,
+            "daily_return": -0.033731
+          },
+          {
+            "date": "2024-04-30",
+            "score": 0.587518,
+            "daily_return": -0.020283
+          },
+          {
+            "date": "2024-05-02",
+            "score": 0.576705,
+            "daily_return": 0.016844
+          },
+          {
+            "date": "2024-08-05",
+            "score": 0.591717,
+            "daily_return": -0.044462
+          },
+          {
+            "date": "2024-11-21",
+            "score": 0.670749,
+            "daily_return": -0.047449
+          },
+          {
+            "date": "2024-12-10",
+            "score": 0.57016,
+            "daily_return": 0.055882
+          },
+          {
+            "date": "2024-12-11",
+            "score": 0.593273,
+            "daily_return": 0.055247
+          },
+          {
+            "date": "2025-02-05",
+            "score": 0.620867,
+            "daily_return": -0.072924
+          },
+          {
+            "date": "2025-03-28",
+            "score": 0.604348,
+            "daily_return": -0.048755
+          },
+          {
+            "date": "2025-04-07",
+            "score": 0.60253,
+            "daily_return": 0.007898
+          },
+          {
+            "date": "2025-04-08",
+            "score": 0.587824,
+            "daily_return": -0.013969
+          },
+          {
+            "date": "2025-04-09",
+            "score": 0.764349,
+            "daily_return": 0.096821
+          },
+          {
+            "date": "2025-04-10",
+            "score": 0.668382,
+            "daily_return": -0.037112
+          },
+          {
+            "date": "2025-04-11",
+            "score": 0.582784,
+            "daily_return": 0.028269
+          },
+          {
+            "date": "2025-05-07",
+            "score": 0.748779,
+            "daily_return": -0.072597
+          },
+          {
+            "date": "2025-06-20",
+            "score": 0.614957,
+            "daily_return": -0.038541
+          },
+          {
+            "date": "2025-06-27",
+            "score": 0.595384,
+            "daily_return": 0.028754
+          },
+          {
+            "date": "2025-09-03",
+            "score": 0.662661,
+            "daily_return": 0.091365
+          },
+          {
+            "date": "2026-02-05",
+            "score": 0.598339,
+            "daily_return": -0.005375
+          },
+          {
+            "date": "2026-04-30",
+            "score": 0.695147,
+            "daily_return": 0.099617
+          },
+          {
+            "date": "2026-05-01",
+            "score": 0.573104,
+            "daily_return": 0.002313
+          },
+          {
+            "date": "2026-06-22",
+            "score": 0.574468,
+            "daily_return": -0.04986
+          },
+          {
+            "date": "2026-06-26",
+            "score": 0.582209,
+            "daily_return": -0.018388
+          },
+          {
+            "date": "2026-06-29",
+            "score": 0.632518,
+            "daily_return": 0.048193
+          },
+          {
+            "date": "2026-07-16",
+            "score": 0.594757,
+            "daily_return": -0.044376
+          },
+          {
+            "date": "2026-07-23",
+            "score": 0.57615,
+            "daily_return": -0.071326
+          },
+          {
+            "date": "2026-07-31",
+            "score": 0.614191,
+            "daily_return": 0.067344
+          },
+          {
+            "date": "2026-08-05",
+            "score": 0.67071,
+            "daily_return": -0.040302
+          },
+          {
+            "date": "2026-10-29",
+            "score": 0.715461,
+            "daily_return": -0.126412
+          },
+          {
+            "date": "2026-10-30",
+            "score": 0.636053,
+            "daily_return": -0.014023
+          },
+          {
+            "date": "2026-11-02",
+            "score": 0.578197,
+            "daily_return": -0.003037
+          },
+          {
+            "date": "2026-11-03",
+            "score": 0.582917,
+            "daily_return": 0.003728
+          },
+          {
+            "date": "2026-11-04",
+            "score": 0.647742,
+            "daily_return": 0.031782
+          },
+          {
+            "date": "2026-11-19",
+            "score": 0.64441,
+            "daily_return": -0.034627
+          },
+          {
+            "date": "2026-11-20",
+            "score": 0.590396,
+            "daily_return": -0.02703
+          },
+          {
+            "date": "2026-11-23",
+            "score": 0.598865,
+            "daily_return": 0.063365
+          }
+        ],
+        "top_days": [
+          {
+            "date": "2025-04-09",
+            "score": 0.764349,
+            "daily_return": 0.096821,
+            "intraday_range": 0.098545,
+            "volume_change": 0.299195,
+            "close": 158.71
+          },
+          {
+            "date": "2025-05-07",
+            "score": 0.748779,
+            "daily_return": -0.072597,
+            "intraday_range": 0.113357,
+            "volume_change": 1.790403,
+            "close": 151.38
+          },
+          {
+            "date": "2026-10-29",
+            "score": 0.715461,
+            "daily_return": -0.126412,
+            "intraday_range": 0.028081,
+            "volume_change": 0.794908,
+            "close": 283.82
+          },
+          {
+            "date": "2023-02-08",
+            "score": 0.707839,
+            "daily_return": -0.07683,
+            "intraday_range": 0.051323,
+            "volume_change": 0.659145,
+            "close": 99.37
+          },
+          {
+            "date": "2022-07-27",
+            "score": 0.701803,
+            "daily_return": 0.076557,
+            "intraday_range": 0.052185,
+            "volume_change": 0.22097,
+            "close": 113.06
+          },
+          {
+            "date": "2026-04-30",
+            "score": 0.695147,
+            "daily_return": 0.099617,
+            "intraday_range": 0.052027,
+            "volume_change": 0.711179,
+            "close": 384.8
+          },
+          {
+            "date": "2022-10-26",
+            "score": 0.681079,
+            "daily_return": -0.091405,
+            "intraday_range": 0.038133,
+            "volume_change": 0.774584,
+            "close": 94.93
+          },
+          {
+            "date": "2022-11-30",
+            "score": 0.679696,
+            "daily_return": 0.060931,
+            "intraday_range": 0.065551,
+            "volume_change": 0.777333,
+            "close": 100.99
+          },
+          {
+            "date": "2024-11-21",
+            "score": 0.670749,
+            "daily_return": -0.047449,
+            "intraday_range": 0.06222,
+            "volume_change": 1.145622,
+            "close": 167.63
+          },
+          {
+            "date": "2026-08-05",
+            "score": 0.67071,
+            "daily_return": -0.040302,
+            "intraday_range": 0.076456,
+            "volume_change": 0.273268,
+            "close": 362.43
+          }
+        ]
+      },
+      "MSFT": {
+        "available": true,
+        "trading_days": 1500,
+        "flagged_days": 75,
+        "naive_flagged_days": 75,
+        "naive_threshold": 0.033331,
+        "base_rate": 0.05,
+        "score_threshold": 0.557414,
+        "window": "2020-12-08 → 2026-11-27",
+        "flagged_dates": [
+          {
+            "date": "2021-02-01",
+            "score": 0.559195,
+            "daily_return": 0.033152
+          },
+          {
+            "date": "2021-10-27",
+            "score": 0.561401,
+            "daily_return": 0.042114
+          },
+          {
+            "date": "2022-01-13",
+            "score": 0.61393,
+            "daily_return": -0.042323
+          },
+          {
+            "date": "2022-01-24",
+            "score": 0.603454,
+            "daily_return": 0.001148
+          },
+          {
+            "date": "2022-01-26",
+            "score": 0.574569,
+            "daily_return": 0.028493
+          },
+          {
+            "date": "2022-02-24",
+            "score": 0.694835,
+            "daily_return": 0.051094
+          },
+          {
+            "date": "2022-03-09",
+            "score": 0.583488,
+            "daily_return": 0.045858
+          },
+          {
+            "date": "2022-04-27",
+            "score": 0.622018,
+            "daily_return": 0.048109
+          },
+          {
+            "date": "2022-04-28",
+            "score": 0.586292,
+            "daily_return": 0.022632
+          },
+          {
+            "date": "2022-04-29",
+            "score": 0.628403,
+            "daily_return": -0.041812
+          },
+          {
+            "date": "2022-05-04",
+            "score": 0.591605,
+            "daily_return": 0.029101
+          },
+          {
+            "date": "2022-05-05",
+            "score": 0.591263,
+            "daily_return": -0.043555
+          },
+          {
+            "date": "2022-05-18",
+            "score": 0.565983,
+            "daily_return": -0.04553
+          },
+          {
+            "date": "2022-07-12",
+            "score": 0.640313,
+            "daily_return": -0.040982
+          },
+          {
+            "date": "2022-07-27",
+            "score": 0.642955,
+            "daily_return": 0.066852
+          },
+          {
+            "date": "2022-07-28",
+            "score": 0.580316,
+            "daily_return": 0.028541
+          },
+          {
+            "date": "2022-08-26",
+            "score": 0.572989,
+            "daily_return": -0.038587
+          },
+          {
+            "date": "2022-09-13",
+            "score": 0.607546,
+            "daily_return": -0.054978
+          },
+          {
+            "date": "2022-10-07",
+            "score": 0.614888,
+            "daily_return": -0.050853
+          },
+          {
+            "date": "2022-10-13",
+            "score": 0.690034,
+            "daily_return": 0.037608
+          },
+          {
+            "date": "2022-10-26",
+            "score": 0.686353,
+            "daily_return": -0.077156
+          },
+          {
+            "date": "2022-10-27",
+            "score": 0.633509,
+            "daily_return": -0.019756
+          },
+          {
+            "date": "2022-10-28",
+            "score": 0.651811,
+            "daily_return": 0.040221
+          },
+          {
+            "date": "2022-10-31",
+            "score": 0.576431,
+            "daily_return": -0.015856
+          },
+          {
+            "date": "2022-11-02",
+            "score": 0.5935,
+            "daily_return": -0.035368
+          },
+          {
+            "date": "2022-11-10",
+            "score": 0.653127,
+            "daily_return": 0.082268
+          },
+          {
+            "date": "2022-11-14",
+            "score": 0.563711,
+            "daily_return": -0.0225
+          },
+          {
+            "date": "2022-11-30",
+            "score": 0.720184,
+            "daily_return": 0.061624
+          },
+          {
+            "date": "2023-01-04",
+            "score": 0.572177,
+            "daily_return": -0.043743
+          },
+          {
+            "date": "2023-01-25",
+            "score": 0.57973,
+            "daily_return": -0.005908
+          },
+          {
+            "date": "2023-02-07",
+            "score": 0.618633,
+            "daily_return": 0.042022
+          },
+          {
+            "date": "2023-03-16",
+            "score": 0.583384,
+            "daily_return": 0.040536
+          },
+          {
+            "date": "2023-04-26",
+            "score": 0.629098,
+            "daily_return": 0.072435
+          },
+          {
+            "date": "2023-04-27",
+            "score": 0.574125,
+            "daily_return": 0.032028
+          },
+          {
+            "date": "2023-07-18",
+            "score": 0.692469,
+            "daily_return": 0.0398
+          },
+          {
+            "date": "2023-10-26",
+            "score": 0.576871,
+            "daily_return": -0.037515
+          },
+          {
+            "date": "2024-04-25",
+            "score": 0.559862,
+            "daily_return": -0.024495
+          },
+          {
+            "date": "2024-10-31",
+            "score": 0.615677,
+            "daily_return": -0.060528
+          },
+          {
+            "date": "2024-12-20",
+            "score": 0.558639,
+            "daily_return": -0.000984
+          },
+          {
+            "date": "2025-01-30",
+            "score": 0.651284,
+            "daily_return": -0.061809
+          },
+          {
+            "date": "2025-04-07",
+            "score": 0.599589,
+            "daily_return": -0.005502
+          },
+          {
+            "date": "2025-04-08",
+            "score": 0.595947,
+            "daily_return": -0.009222
+          },
+          {
+            "date": "2025-04-09",
+            "score": 0.764064,
+            "daily_return": 0.101337
+          },
+          {
+            "date": "2025-04-10",
+            "score": 0.65039,
+            "daily_return": -0.023407
+          },
+          {
+            "date": "2025-04-11",
+            "score": 0.611536,
+            "daily_return": 0.018618
+          },
+          {
+            "date": "2025-04-14",
+            "score": 0.574435,
+            "daily_return": -0.001648
+          },
+          {
+            "date": "2025-04-15",
+            "score": 0.5621,
+            "daily_return": -0.005363
+          },
+          {
+            "date": "2025-05-01",
+            "score": 0.624154,
+            "daily_return": 0.076254
+          },
+          {
+            "date": "2025-07-31",
+            "score": 0.604159,
+            "daily_return": 0.039475
+          },
+          {
+            "date": "2025-09-05",
+            "score": 0.557614,
+            "daily_return": -0.025533
+          },
+          {
+            "date": "2025-12-22",
+            "score": 0.562165,
+            "daily_return": -0.002058
+          },
+          {
+            "date": "2026-01-29",
+            "score": 0.749792,
+            "daily_return": -0.099931
+          },
+          {
+            "date": "2026-01-30",
+            "score": 0.648498,
+            "daily_return": -0.007405
+          },
+          {
+            "date": "2026-02-02",
+            "score": 0.580965,
+            "daily_return": -0.016082
+          },
+          {
+            "date": "2026-02-03",
+            "score": 0.569418,
+            "daily_return": -0.028722
+          },
+          {
+            "date": "2026-02-05",
+            "score": 0.557813,
+            "daily_return": -0.049542
+          },
+          {
+            "date": "2026-04-15",
+            "score": 0.573767,
+            "daily_return": 0.046069
+          },
+          {
+            "date": "2026-04-30",
+            "score": 0.576758,
+            "daily_return": -0.039297
+          },
+          {
+            "date": "2026-05-29",
+            "score": 0.615711,
+            "daily_return": 0.054451
+          },
+          {
+            "date": "2026-06-02",
+            "score": 0.587187,
+            "daily_return": -0.041714
+          },
+          {
+            "date": "2026-06-03",
+            "score": 0.585006,
+            "daily_return": -0.031656
+          },
+          {
+            "date": "2026-06-26",
+            "score": 0.723704,
+            "daily_return": 0.057081
+          },
+          {
+            "date": "2026-06-29",
+            "score": 0.696434,
+            "daily_return": -0.011797
+          },
+          {
+            "date": "2026-07-30",
+            "score": 0.774281,
+            "daily_return": 0.155067
+          },
+          {
+            "date": "2026-07-31",
+            "score": 0.685966,
+            "daily_return": 0.030193
+          },
+          {
+            "date": "2026-08-03",
+            "score": 0.682477,
+            "daily_return": 0.049342
+          },
+          {
+            "date": "2026-08-04",
+            "score": 0.653147,
+            "daily_return": 0.010581
+          },
+          {
+            "date": "2026-08-05",
+            "score": 0.630207,
+            "daily_return": -0.010856
+          },
+          {
+            "date": "2026-09-25",
+            "score": 0.61241,
+            "daily_return": 0.036632
+          },
+          {
+            "date": "2026-11-02",
+            "score": 0.573315,
+            "daily_return": -0.028338
+          },
+          {
+            "date": "2026-11-04",
+            "score": 0.682462,
+            "daily_return": 0.066815
+          },
+          {
+            "date": "2026-11-05",
+            "score": 0.634894,
+            "daily_return": -0.03575
+          },
+          {
+            "date": "2026-11-06",
+            "score": 0.577349,
+            "daily_return": -0.009927
+          },
+          {
+            "date": "2026-11-19",
+            "score": 0.584826,
+            "daily_return": -0.01776
+          },
+          {
+            "date": "2026-11-20",
+            "score": 0.570306,
+            "daily_return": -0.027654
+          }
+        ],
+        "top_days": [
+          {
+            "date": "2026-07-30",
+            "score": 0.774281,
+            "daily_return": 0.155067,
+            "intraday_range": 0.058191,
+            "volume_change": 0.847356,
+            "close": 451.1
+          },
+          {
+            "date": "2025-04-09",
+            "score": 0.764064,
+            "daily_return": 0.101337,
+            "intraday_range": 0.102768,
+            "volume_change": 0.336138,
+            "close": 390.49
+          },
+          {
+            "date": "2026-01-29",
+            "score": 0.749792,
+            "daily_return": -0.099931,
+            "intraday_range": 0.04955,
+            "volume_change": 1.251145,
+            "close": 433.5
+          },
+          {
+            "date": "2026-06-26",
+            "score": 0.723704,
+            "daily_return": 0.057081,
+            "intraday_range": 0.056787,
+            "volume_change": 1.034467,
+            "close": 372.97
+          },
+          {
+            "date": "2022-11-30",
+            "score": 0.720184,
+            "daily_return": 0.061624,
+            "intraday_range": 0.060633,
+            "volume_change": 0.97477,
+            "close": 255.14
+          },
+          {
+            "date": "2026-06-29",
+            "score": 0.696434,
+            "daily_return": -0.011797,
+            "intraday_range": 0.055892,
+            "volume_change": -1.290507,
+            "close": 368.57
+          },
+          {
+            "date": "2022-02-24",
+            "score": 0.694835,
+            "daily_return": 0.051094,
+            "intraday_range": 0.080247,
+            "volume_change": 0.410265,
+            "close": 294.59
+          },
+          {
+            "date": "2023-07-18",
+            "score": 0.692469,
+            "daily_return": 0.0398,
+            "intraday_range": 0.068458,
+            "volume_change": 1.156594,
+            "close": 359.49
+          },
+          {
+            "date": "2022-10-13",
+            "score": 0.690034,
+            "daily_return": 0.037608,
+            "intraday_range": 0.072447,
+            "volume_change": 0.664057,
+            "close": 234.24
+          },
+          {
+            "date": "2022-10-26",
+            "score": 0.686353,
+            "daily_return": -0.077156,
+            "intraday_range": 0.035622,
+            "volume_change": 0.864409,
+            "close": 231.32
+          }
+        ]
+      }
+    },
+    "event_overlap": {
+      "events": 18,
+      "observed_hits": 5,
+      "hit_rate": 0.2778,
+      "expected_hits": 2.0373,
+      "base_hit_rate": 0.113,
+      "lift": 2.4542,
+      "p_value": 0.0442,
+      "permutation_iterations": 10000,
+      "matches": [
+        {
+          "id": "msft-openai-partnership-extended",
+          "ticker": "MSFT",
+          "title": "Microsoft and OpenAI extend partnership",
+          "published_date": "2023-01-23",
+          "category": "partnership",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        },
+        {
+          "id": "googl-bard-announced",
+          "ticker": "GOOGL",
+          "title": "Google AI updates: Bard and new AI features in Search",
+          "published_date": "2023-02-06",
+          "category": "model_launch",
+          "matched": true,
+          "matched_date": "2023-02-07",
+          "window_trading_days": 1
+        },
+        {
+          "id": "msft-microsoft-365-copilot",
+          "ticker": "MSFT",
+          "title": "Introducing Microsoft 365 Copilot - your copilot for work",
+          "published_date": "2023-03-16",
+          "category": "product_launch",
+          "matched": true,
+          "matched_date": "2023-03-16",
+          "window_trading_days": 1
+        },
+        {
+          "id": "googl-gemini-1-0",
+          "ticker": "GOOGL",
+          "title": "Introducing Gemini: Google's most capable AI model yet",
+          "published_date": "2023-12-06",
+          "category": "model_launch",
+          "matched": true,
+          "matched_date": "2023-12-07",
+          "window_trading_days": 1
+        },
+        {
+          "id": "googl-gemini-1-5",
+          "ticker": "GOOGL",
+          "title": "Introducing Gemini 1.5, Google's next-generation AI model",
+          "published_date": "2024-02-15",
+          "category": "model_launch",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        },
+        {
+          "id": "msft-copilot-plus-pcs",
+          "ticker": "MSFT",
+          "title": "Introducing Copilot+ PCs",
+          "published_date": "2024-05-20",
+          "category": "product_launch",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        },
+        {
+          "id": "googl-gemini-2-0",
+          "ticker": "GOOGL",
+          "title": "Google introduces Gemini 2.0: A new AI model for the agentic era",
+          "published_date": "2024-12-11",
+          "category": "model_launch",
+          "matched": true,
+          "matched_date": "2024-12-11",
+          "window_trading_days": 1
+        },
+        {
+          "id": "googl-gemini-2-5-pro-update",
+          "ticker": "GOOGL",
+          "title": "Gemini 2.5 Pro update: Coding, web apps with Gemini",
+          "published_date": "2025-05-06",
+          "category": "model_launch",
+          "matched": true,
+          "matched_date": "2025-05-07",
+          "window_trading_days": 1
+        },
+        {
+          "id": "msft-build-2025-agentic-web",
+          "ticker": "MSFT",
+          "title": "Microsoft Build 2025: The age of AI agents and building the open agentic web",
+          "published_date": "2025-05-19",
+          "category": "platform_launch",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        },
+        {
+          "id": "msft-openai-next-chapter",
+          "ticker": "MSFT",
+          "title": "The next chapter of the Microsoft-OpenAI partnership",
+          "published_date": "2025-10-28",
+          "category": "partnership",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        },
+        {
+          "id": "googl-gemini-3",
+          "ticker": "GOOGL",
+          "title": "Gemini 3: Introducing the latest Gemini AI model from Google",
+          "published_date": "2025-11-18",
+          "category": "model_launch",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        },
+        {
+          "id": "msft-maia-200",
+          "ticker": "MSFT",
+          "title": "Maia 200: The AI accelerator built for inference",
+          "published_date": "2026-01-26",
+          "category": "infrastructure",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        },
+        {
+          "id": "googl-gemini-3-5",
+          "ticker": "GOOGL",
+          "title": "Gemini 3.5: frontier intelligence with action",
+          "published_date": "2026-05-19",
+          "category": "model_launch",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        },
+        {
+          "id": "googl-io-2026-gemini-3-5-flash",
+          "ticker": "GOOGL",
+          "title": "100 things we announced at Google I/O 2026",
+          "published_date": "2026-05-20",
+          "category": "model_launch",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        },
+        {
+          "id": "msft-pecos-datacenter",
+          "ticker": "MSFT",
+          "title": "Powering the next wave of AI: Expanding capacity with our new datacenter in Pecos",
+          "published_date": "2026-06-22",
+          "category": "infrastructure",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        },
+        {
+          "id": "msft-azure-amd-infrastructure",
+          "ticker": "MSFT",
+          "title": "Microsoft expands Azure AI and HPC infrastructure with AMD",
+          "published_date": "2026-07-20",
+          "category": "infrastructure",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        },
+        {
+          "id": "googl-gemini-3-7-flash",
+          "ticker": "GOOGL",
+          "title": "Gemini 3.7 Flash: our most intelligent workhorse model",
+          "published_date": "2026-08-13",
+          "category": "model_launch",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        },
+        {
+          "id": "googl-gemini-3-8-live",
+          "ticker": "GOOGL",
+          "title": "Gemini 3.8 Live & Gemini 3.8 Live Extended Thinking",
+          "published_date": "2026-09-15",
+          "category": "model_launch",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        }
+      ],
+      "verdict": "enriched",
+      "verdict_text": "Ngày công bố AI rơi vào cửa sổ bất thường nhiều hơn ngẫu nhiên có ý nghĩa thống kê (mẫu nhỏ, tham khảo).",
+      "baseline": {
+        "method": "top 5% |daily return|",
+        "observed_hits": 6,
+        "hit_rate": 0.3333,
+        "expected_hits": 2.48,
+        "lift": 2.4194,
+        "p_value": 0.028
+      },
+      "comparison": {
+        "both": 5,
+        "if_only": 0,
+        "naive_only": 1,
+        "neither": 12,
+        "mcnemar_p": 1.0,
+        "verdict": "not_better_than_naive",
+        "verdict_text": "Isolation Forest không vượt baseline biến động đơn giản; giá trị của mô hình chỉ là xếp hạng mức bất thường, không phải phát hiện sự kiện."
+      },
+      "baseline_matches": [
+        {
+          "id": "msft-openai-partnership-extended",
+          "ticker": "MSFT",
+          "title": "Microsoft and OpenAI extend partnership",
+          "published_date": "2023-01-23",
+          "category": "partnership",
+          "matched": true,
+          "matched_date": "2023-01-20",
+          "window_trading_days": 1
+        },
+        {
+          "id": "googl-bard-announced",
+          "ticker": "GOOGL",
+          "title": "Google AI updates: Bard and new AI features in Search",
+          "published_date": "2023-02-06",
+          "category": "model_launch",
+          "matched": true,
+          "matched_date": "2023-02-07",
+          "window_trading_days": 1
+        },
+        {
+          "id": "msft-microsoft-365-copilot",
+          "ticker": "MSFT",
+          "title": "Introducing Microsoft 365 Copilot - your copilot for work",
+          "published_date": "2023-03-16",
+          "category": "product_launch",
+          "matched": true,
+          "matched_date": "2023-03-16",
+          "window_trading_days": 1
+        },
+        {
+          "id": "googl-gemini-1-0",
+          "ticker": "GOOGL",
+          "title": "Introducing Gemini: Google's most capable AI model yet",
+          "published_date": "2023-12-06",
+          "category": "model_launch",
+          "matched": true,
+          "matched_date": "2023-12-07",
+          "window_trading_days": 1
+        },
+        {
+          "id": "googl-gemini-1-5",
+          "ticker": "GOOGL",
+          "title": "Introducing Gemini 1.5, Google's next-generation AI model",
+          "published_date": "2024-02-15",
+          "category": "model_launch",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        },
+        {
+          "id": "msft-copilot-plus-pcs",
+          "ticker": "MSFT",
+          "title": "Introducing Copilot+ PCs",
+          "published_date": "2024-05-20",
+          "category": "product_launch",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        },
+        {
+          "id": "googl-gemini-2-0",
+          "ticker": "GOOGL",
+          "title": "Google introduces Gemini 2.0: A new AI model for the agentic era",
+          "published_date": "2024-12-11",
+          "category": "model_launch",
+          "matched": true,
+          "matched_date": "2024-12-10",
+          "window_trading_days": 1
+        },
+        {
+          "id": "googl-gemini-2-5-pro-update",
+          "ticker": "GOOGL",
+          "title": "Gemini 2.5 Pro update: Coding, web apps with Gemini",
+          "published_date": "2025-05-06",
+          "category": "model_launch",
+          "matched": true,
+          "matched_date": "2025-05-07",
+          "window_trading_days": 1
+        },
+        {
+          "id": "msft-build-2025-agentic-web",
+          "ticker": "MSFT",
+          "title": "Microsoft Build 2025: The age of AI agents and building the open agentic web",
+          "published_date": "2025-05-19",
+          "category": "platform_launch",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        },
+        {
+          "id": "msft-openai-next-chapter",
+          "ticker": "MSFT",
+          "title": "The next chapter of the Microsoft-OpenAI partnership",
+          "published_date": "2025-10-28",
+          "category": "partnership",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        },
+        {
+          "id": "googl-gemini-3",
+          "ticker": "GOOGL",
+          "title": "Gemini 3: Introducing the latest Gemini AI model from Google",
+          "published_date": "2025-11-18",
+          "category": "model_launch",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        },
+        {
+          "id": "msft-maia-200",
+          "ticker": "MSFT",
+          "title": "Maia 200: The AI accelerator built for inference",
+          "published_date": "2026-01-26",
+          "category": "infrastructure",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        },
+        {
+          "id": "googl-gemini-3-5",
+          "ticker": "GOOGL",
+          "title": "Gemini 3.5: frontier intelligence with action",
+          "published_date": "2026-05-19",
+          "category": "model_launch",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        },
+        {
+          "id": "googl-io-2026-gemini-3-5-flash",
+          "ticker": "GOOGL",
+          "title": "100 things we announced at Google I/O 2026",
+          "published_date": "2026-05-20",
+          "category": "model_launch",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        },
+        {
+          "id": "msft-pecos-datacenter",
+          "ticker": "MSFT",
+          "title": "Powering the next wave of AI: Expanding capacity with our new datacenter in Pecos",
+          "published_date": "2026-06-22",
+          "category": "infrastructure",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        },
+        {
+          "id": "msft-azure-amd-infrastructure",
+          "ticker": "MSFT",
+          "title": "Microsoft expands Azure AI and HPC infrastructure with AMD",
+          "published_date": "2026-07-20",
+          "category": "infrastructure",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        },
+        {
+          "id": "googl-gemini-3-7-flash",
+          "ticker": "GOOGL",
+          "title": "Gemini 3.7 Flash: our most intelligent workhorse model",
+          "published_date": "2026-08-13",
+          "category": "model_launch",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        },
+        {
+          "id": "googl-gemini-3-8-live",
+          "ticker": "GOOGL",
+          "title": "Gemini 3.8 Live & Gemini 3.8 Live Extended Thinking",
+          "published_date": "2026-09-15",
+          "category": "model_launch",
+          "matched": false,
+          "matched_date": null,
+          "window_trading_days": 1
+        }
+      ]
+    },
+    "limitations": [
+      "Contamination cố định 5% là lựa chọn phân tích, không phải ngưỡng thị trường.",
+      "Chỉ 18 sự kiện AI; kiểm định hoán vị có độ phân giải thô.",
+      "Baseline |return| top 5% đạt cùng số sự kiện; không có bằng chứng IF vượt baseline.",
+      "Trùng ngày không hàm ý quan hệ nhân quả hay khuyến nghị giao dịch."
+    ]
+  },
+  "segment_clusters": {
+    "available": true,
+    "observations": 81,
+    "k": 3,
+    "silhouette": 0.5639,
+    "segment_integrity": true,
+    "stability": {
+      "bootstrap_ari": 0.845,
+      "p05": 0.4277,
+      "iterations": 200
+    },
+    "candidates": [
+      {
+        "k": 2,
+        "silhouette": 0.5532,
+        "sizes": [
+          13,
+          68
+        ],
+        "segment_integrity": true,
+        "eligible": true
+      },
+      {
+        "k": 3,
+        "silhouette": 0.5639,
+        "sizes": [
+          55,
+          13,
+          13
+        ],
+        "segment_integrity": true,
+        "eligible": true
+      },
+      {
+        "k": 4,
+        "silhouette": 0.5864,
+        "sizes": [
+          4,
+          53,
+          11,
+          13
+        ],
+        "segment_integrity": false,
+        "eligible": false
+      }
+    ],
+    "features": [
+      "growth",
+      "share",
+      "log_value"
+    ],
+    "scaler": "StandardScaler",
+    "selection_rule": "k chọn theo silhouette lớn nhất trong 2..4, yêu cầu mỗi cụm có ít nhất 5 quan sát và không tách một mảng sang nhiều cụm. Độ ổn định bootstrap được báo cáo nhưng không dùng để chọn k.",
+    "clusters": [
+      {
+        "id": 2,
+        "observations": 13,
+        "mean_growth": 0.116556,
+        "mean_share": 0.847821,
+        "mean_revenue_musd": 82030.923,
+        "growth_volatility": 0.035878,
+        "members": [
+          {
+            "ticker": "GOOGL",
+            "segment_name": "Google Services",
+            "observations": 13,
+            "mean_growth": 0.116556,
+            "mean_share": 0.847821
+          }
+        ],
+        "label": "Trụ cột doanh thu",
+        "description": "Tăng trưởng trung bình 11.7% YoY, tỷ trọng doanh thu 84.8%."
+      },
+      {
+        "id": 0,
+        "observations": 55,
+        "mean_growth": 0.207596,
+        "mean_share": 0.289399,
+        "mean_revenue_musd": 21123.927,
+        "growth_volatility": 0.230809,
+        "members": [
+          {
+            "ticker": "GOOGL",
+            "segment_name": "Google Cloud",
+            "observations": 13,
+            "mean_growth": 0.434446,
+            "mean_share": 0.147459
+          },
+          {
+            "ticker": "MSFT",
+            "segment_name": "Intelligent Cloud",
+            "observations": 14,
+            "mean_growth": 0.165259,
+            "mean_share": 0.409158
+          },
+          {
+            "ticker": "MSFT",
+            "segment_name": "More Personal Computing",
+            "observations": 14,
+            "mean_growth": -0.006699,
+            "mean_share": 0.210174
+          },
+          {
+            "ticker": "MSFT",
+            "segment_name": "Productivity & Business Processes",
+            "observations": 14,
+            "mean_growth": 0.253582,
+            "mean_share": 0.380668
+          }
+        ],
+        "label": "Động cơ tăng trưởng",
+        "description": "Tăng trưởng trung bình 20.8% YoY, tỷ trọng doanh thu 28.9%."
+      },
+      {
+        "id": 1,
+        "observations": 13,
+        "mean_growth": 0.172136,
+        "mean_share": 0.004311,
+        "mean_revenue_musd": 407.308,
+        "growth_volatility": 0.57213,
+        "members": [
+          {
+            "ticker": "GOOGL",
+            "segment_name": "Other Bets",
+            "observations": 13,
+            "mean_growth": 0.172136,
+            "mean_share": 0.004311
+          }
+        ],
+        "label": "Mảng thử nghiệm quy mô nhỏ",
+        "description": "Tăng trưởng trung bình 17.2% YoY, tỷ trọng doanh thu 0.4%."
+      }
+    ],
+    "drivers": [
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Services",
+        "segment_scheme": "goog_3",
+        "latest_quarter": "2026-Q3",
+        "latest_revenue_musd": 96302.0,
+        "latest_growth": 0.106258,
+        "latest_share": 0.754854,
+        "share_change": -0.133005,
+        "growth_contribution": 0.594238,
+        "cluster": 2
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Productivity & Business Processes",
+        "segment_scheme": "msft_legacy_3",
+        "latest_quarter": "2026-Q2",
+        "latest_revenue_musd": 37847.0,
+        "latest_growth": 0.143,
+        "latest_share": 0.42049,
+        "share_change": 0.089105,
+        "growth_contribution": 0.547268,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Intelligent Cloud",
+        "segment_scheme": "msft_legacy_3",
+        "latest_quarter": "2026-Q2",
+        "latest_revenue_musd": 39306.0,
+        "latest_growth": 0.31555,
+        "latest_share": 0.436699,
+        "share_change": 0.01895,
+        "growth_contribution": 0.463661,
+        "cluster": 0
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Cloud",
+        "segment_scheme": "goog_3",
+        "latest_quarter": "2026-Q3",
+        "latest_revenue_musd": 30709.0,
+        "latest_growth": 1.026061,
+        "latest_share": 0.24071,
+        "share_change": 0.133899,
+        "growth_contribution": 0.402405,
+        "cluster": 0
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Other Bets",
+        "segment_scheme": "goog_3",
+        "latest_quarter": "2026-Q3",
+        "latest_revenue_musd": 372.0,
+        "latest_growth": 0.081395,
+        "latest_share": 0.002916,
+        "share_change": -0.001211,
+        "growth_contribution": 0.001454,
+        "cluster": 1
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "More Personal Computing",
+        "segment_scheme": "msft_legacy_3",
+        "latest_quarter": "2026-Q2",
+        "latest_revenue_musd": 12854.0,
+        "latest_growth": -0.044383,
+        "latest_share": 0.142811,
+        "share_change": -0.108054,
+        "growth_contribution": -0.010929,
+        "cluster": 0
+      }
+    ],
+    "assignments": [
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Cloud",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2023-Q1",
+        "growth": 0.280536,
+        "share": 0.106811,
+        "value_musd": 7454.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Cloud",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2023-Q4",
+        "growth": 0.256596,
+        "share": 0.1065,
+        "value_musd": 9192.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Cloud",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2024-Q1",
+        "growth": 0.284411,
+        "share": 0.118874,
+        "value_musd": 9574.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Cloud",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2024-Q2",
+        "growth": 0.288383,
+        "share": 0.1221,
+        "value_musd": 10347.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Cloud",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2024-Q3",
+        "growth": 0.34978,
+        "share": 0.12862,
+        "value_musd": 11353.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Cloud",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2024-Q4",
+        "growth": 0.300587,
+        "share": 0.123926,
+        "value_musd": 11955.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Cloud",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2025-Q1",
+        "growth": 0.280551,
+        "share": 0.135869,
+        "value_musd": 12260.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Cloud",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2025-Q2",
+        "growth": 0.31671,
+        "share": 0.141287,
+        "value_musd": 13624.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Cloud",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2025-Q3",
+        "growth": 0.335066,
+        "share": 0.148096,
+        "value_musd": 15157.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Cloud",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2025-Q4",
+        "growth": 0.477541,
+        "share": 0.155182,
+        "value_musd": 17664.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Cloud",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2026-Q1",
+        "growth": 0.633605,
+        "share": 0.182245,
+        "value_musd": 20028.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Cloud",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2026-Q2",
+        "growth": 0.817968,
+        "share": 0.206751,
+        "value_musd": 24768.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Cloud",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2026-Q3",
+        "growth": 1.026061,
+        "share": 0.24071,
+        "value_musd": 30709.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Services",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2023-Q1",
+        "growth": 0.007955,
+        "share": 0.887859,
+        "value_musd": 61961.0,
+        "cluster": 2
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Services",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2023-Q4",
+        "growth": 0.1249,
+        "share": 0.88415,
+        "value_musd": 76311.0,
+        "cluster": 2
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Services",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2024-Q1",
+        "growth": 0.136166,
+        "share": 0.874086,
+        "value_musd": 70398.0,
+        "cluster": 2
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Services",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2024-Q2",
+        "growth": 0.115305,
+        "share": 0.872389,
+        "value_musd": 73928.0,
+        "cluster": 2
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Services",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2024-Q3",
+        "growth": 0.125379,
+        "share": 0.866792,
+        "value_musd": 76510.0,
+        "cluster": 2
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Services",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2024-Q4",
+        "growth": 0.101991,
+        "share": 0.87172,
+        "value_musd": 84094.0,
+        "cluster": 2
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Services",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2025-Q1",
+        "growth": 0.097531,
+        "share": 0.856263,
+        "value_musd": 77264.0,
+        "cluster": 2
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Services",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2025-Q2",
+        "growth": 0.116532,
+        "share": 0.856007,
+        "value_musd": 82543.0,
+        "cluster": 2
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Services",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2025-Q3",
+        "growth": 0.137786,
+        "share": 0.850566,
+        "value_musd": 87052.0,
+        "cluster": 2
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Services",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2025-Q4",
+        "growth": 0.139939,
+        "share": 0.842165,
+        "value_musd": 95862.0,
+        "cluster": 2
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Services",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2026-Q1",
+        "growth": 0.160139,
+        "share": 0.815653,
+        "value_musd": 89637.0,
+        "cluster": 2
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Services",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2026-Q2",
+        "growth": 0.145342,
+        "share": 0.789175,
+        "value_musd": 94540.0,
+        "cluster": 2
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Google Services",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2026-Q3",
+        "growth": 0.106258,
+        "share": 0.754854,
+        "value_musd": 96302.0,
+        "cluster": 2
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Other Bets",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2023-Q1",
+        "growth": -0.345455,
+        "share": 0.004127,
+        "value_musd": 288.0,
+        "cluster": 1
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Other Bets",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2023-Q4",
+        "growth": 1.90708,
+        "share": 0.007612,
+        "value_musd": 657.0,
+        "cluster": 1
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Other Bets",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2024-Q1",
+        "growth": 0.71875,
+        "share": 0.006146,
+        "value_musd": 495.0,
+        "cluster": 1
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Other Bets",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2024-Q2",
+        "growth": 0.280702,
+        "share": 0.004307,
+        "value_musd": 365.0,
+        "cluster": 1
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Other Bets",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2024-Q3",
+        "growth": 0.306397,
+        "share": 0.004396,
+        "value_musd": 388.0,
+        "cluster": 1
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Other Bets",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2024-Q4",
+        "growth": -0.391172,
+        "share": 0.004146,
+        "value_musd": 400.0,
+        "cluster": 1
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Other Bets",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2025-Q1",
+        "growth": -0.090909,
+        "share": 0.004987,
+        "value_musd": 450.0,
+        "cluster": 1
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Other Bets",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2025-Q2",
+        "growth": 0.021918,
+        "share": 0.003868,
+        "value_musd": 373.0,
+        "cluster": 1
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Other Bets",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2025-Q3",
+        "growth": -0.113402,
+        "share": 0.003361,
+        "value_musd": 344.0,
+        "cluster": 1
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Other Bets",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2025-Q4",
+        "growth": -0.075,
+        "share": 0.003251,
+        "value_musd": 370.0,
+        "cluster": 1
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Other Bets",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2026-Q1",
+        "growth": -0.086667,
+        "share": 0.00374,
+        "value_musd": 411.0,
+        "cluster": 1
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Other Bets",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2026-Q2",
+        "growth": 0.024129,
+        "share": 0.003189,
+        "value_musd": 382.0,
+        "cluster": 1
+      },
+      {
+        "ticker": "GOOGL",
+        "segment_name": "Other Bets",
+        "segment_scheme": "goog_3",
+        "calendar_key": "2026-Q3",
+        "growth": 0.081395,
+        "share": 0.002916,
+        "value_musd": 372.0,
+        "cluster": 1
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Intelligent Cloud",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2023-Q1",
+        "growth": 0.159047,
+        "share": 0.41775,
+        "value_musd": 22081.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Intelligent Cloud",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2023-Q2",
+        "growth": 0.147496,
+        "share": 0.427005,
+        "value_musd": 23993.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Intelligent Cloud",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2023-Q3",
+        "growth": 0.193555,
+        "share": 0.429234,
+        "value_musd": 24259.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Intelligent Cloud",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2023-Q4",
+        "growth": 0.203273,
+        "share": 0.417285,
+        "value_musd": 25880.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Intelligent Cloud",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2024-Q1",
+        "growth": 0.209547,
+        "share": 0.431763,
+        "value_musd": 26708.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Intelligent Cloud",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2024-Q2",
+        "growth": 0.188472,
+        "share": 0.440543,
+        "value_musd": 28515.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Intelligent Cloud",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2024-Q3",
+        "growth": -0.006884,
+        "share": 0.36734,
+        "value_musd": 24092.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Intelligent Cloud",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2024-Q4",
+        "growth": -0.012983,
+        "share": 0.366843,
+        "value_musd": 25544.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Intelligent Cloud",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2025-Q1",
+        "growth": 0.00161,
+        "share": 0.381797,
+        "value_musd": 26751.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Intelligent Cloud",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2025-Q2",
+        "growth": 0.047799,
+        "share": 0.390864,
+        "value_musd": 29878.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Intelligent Cloud",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2025-Q3",
+        "growth": 0.282459,
+        "share": 0.397783,
+        "value_musd": 30897.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Intelligent Cloud",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2025-Q4",
+        "growth": 0.288248,
+        "share": 0.404895,
+        "value_musd": 32907.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Intelligent Cloud",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2026-Q1",
+        "growth": 0.296438,
+        "share": 0.418418,
+        "value_musd": 34681.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Intelligent Cloud",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2026-Q2",
+        "growth": 0.31555,
+        "share": 0.436699,
+        "value_musd": 39306.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "More Personal Computing",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2023-Q1",
+        "growth": -0.086777,
+        "share": 0.250866,
+        "value_musd": 13260.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "More Personal Computing",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2023-Q2",
+        "growth": -0.031415,
+        "share": 0.247468,
+        "value_musd": 13905.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "More Personal Computing",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2023-Q3",
+        "growth": 0.025053,
+        "share": 0.241803,
+        "value_musd": 13666.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "More Personal Computing",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2023-Q4",
+        "growth": 0.186416,
+        "share": 0.272348,
+        "value_musd": 16891.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "More Personal Computing",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2024-Q1",
+        "growth": 0.174962,
+        "share": 0.251867,
+        "value_musd": 15580.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "More Personal Computing",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2024-Q2",
+        "growth": 0.143114,
+        "share": 0.24557,
+        "value_musd": 15895.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "More Personal Computing",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2024-Q3",
+        "growth": -0.035855,
+        "share": 0.2009,
+        "value_musd": 13176.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "More Personal Computing",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2024-Q4",
+        "growth": -0.132615,
+        "share": 0.210406,
+        "value_musd": 14651.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "More Personal Computing",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2025-Q1",
+        "growth": -0.141784,
+        "share": 0.190834,
+        "value_musd": 13371.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "More Personal Computing",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2025-Q2",
+        "growth": -0.153759,
+        "share": 0.175966,
+        "value_musd": 13451.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "More Personal Computing",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2025-Q3",
+        "growth": 0.044019,
+        "share": 0.177101,
+        "value_musd": 13756.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "More Personal Computing",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2025-Q4",
+        "growth": -0.02737,
+        "share": 0.175335,
+        "value_musd": 14250.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "More Personal Computing",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2026-Q1",
+        "growth": -0.013387,
+        "share": 0.159158,
+        "value_musd": 13192.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "More Personal Computing",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2026-Q2",
+        "growth": -0.044383,
+        "share": 0.142811,
+        "value_musd": 12854.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Productivity & Business Processes",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2023-Q1",
+        "growth": 0.10938,
+        "share": 0.331385,
+        "value_musd": 17516.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Productivity & Business Processes",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2023-Q2",
+        "growth": 0.101867,
+        "share": 0.325526,
+        "value_musd": 18291.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Productivity & Business Processes",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2023-Q3",
+        "growth": 0.129183,
+        "share": 0.328963,
+        "value_musd": 18592.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Productivity & Business Processes",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2023-Q4",
+        "growth": 0.132161,
+        "share": 0.310368,
+        "value_musd": 19249.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Productivity & Business Processes",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2024-Q1",
+        "growth": 0.117264,
+        "share": 0.31637,
+        "value_musd": 19570.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Productivity & Business Processes",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2024-Q2",
+        "growth": 0.110765,
+        "share": 0.313888,
+        "value_musd": 20317.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Productivity & Business Processes",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2024-Q3",
+        "growth": 0.523074,
+        "share": 0.43176,
+        "value_musd": 28317.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Productivity & Business Processes",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2024-Q4",
+        "growth": 0.529274,
+        "share": 0.422751,
+        "value_musd": 29437.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Productivity & Business Processes",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2025-Q1",
+        "growth": 0.530097,
+        "share": 0.427368,
+        "value_musd": 29944.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Productivity & Business Processes",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2025-Q2",
+        "growth": 0.629768,
+        "share": 0.433171,
+        "value_musd": 33112.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Productivity & Business Processes",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2025-Q3",
+        "growth": 0.166084,
+        "share": 0.425116,
+        "value_musd": 33020.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Productivity & Business Processes",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2025-Q4",
+        "growth": 0.15895,
+        "share": 0.41977,
+        "value_musd": 34116.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Productivity & Business Processes",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2026-Q1",
+        "growth": 0.169283,
+        "share": 0.422424,
+        "value_musd": 35013.0,
+        "cluster": 0
+      },
+      {
+        "ticker": "MSFT",
+        "segment_name": "Productivity & Business Processes",
+        "segment_scheme": "msft_legacy_3",
+        "calendar_key": "2026-Q2",
+        "growth": 0.143,
+        "share": 0.42049,
+        "value_musd": 37847.0,
+        "cluster": 0
+      }
+    ],
+    "limitations": [
+      "Mỗi mảng chỉ có 9 quan sát quý có tăng trưởng YoY; cụm là mô tả, không phải dự báo.",
+      "MSFT đổi cấu trúc mảng năm 2026; chỉ mảng comparable=true được dùng.",
+      "Nhãn cụm do thuật toán gán theo tỷ trọng/tăng trưởng, không phải phân loại của công ty.",
+      "Bootstrap ARI có thể thấp ở đuôi phân phối vì mẫu mảng-quý nhỏ."
+    ]
+  },
+  "model_cards": [
+    {
+      "id": "revenue_forecast",
+      "name": "Dự báo doanh thu quý tới",
+      "algorithm": "Ridge",
+      "hyperparameters": {
+        "alpha": 10.0
+      },
+      "rows": 12,
+      "primary_metric": "MAE (log)",
+      "primary_value": 0.020929,
+      "baseline_value": 0.016073,
+      "extra": {
+        "skill_vs_best_baseline": -0.3021,
+        "mape_percent": 2.063,
+        "train_rows": 30,
+        "calibration_coverage": 0.8333,
+        "residual_quantile": 0.033744
+      },
+      "verdict": "did_not_beat_baselines",
+      "verdict_text": "Mô hình không vượt baseline tốt nhất (growth_persistence); điểm dự báo xuất bản dùng baseline, ML chỉ là challenger."
+    },
+    {
+      "id": "investment_growth",
+      "name": "Đầu tư quý trước → tăng trưởng quý sau",
+      "algorithm": "Lasso",
+      "hyperparameters": {
+        "alpha": 0.005
+      },
+      "rows": 14,
+      "primary_metric": "MAE (growth, pp)",
+      "primary_value": 2.3611,
+      "baseline_value": 1.71,
+      "extra": {
+        "skill_vs_persistence": -0.3808,
+        "skill_vs_mean_growth": 0.47,
+        "directional_accuracy": 0.5714,
+        "train_rows": 28
+      },
+      "verdict": "did_not_beat_persistence",
+      "verdict_text": "Mô hình không vượt persistence; hệ số chỉ dùng để đọc hướng liên hệ, không để dự báo."
+    },
+    {
+      "id": "anomaly_detection",
+      "name": "Phát hiện ngày bất thường",
+      "algorithm": "IsolationForest",
+      "hyperparameters": {
+        "contamination": 0.05,
+        "n_estimators": 200
+      },
+      "rows": 3000,
+      "primary_metric": "p (hoán vị)",
+      "primary_value": 0.0442,
+      "baseline_value": 0.05,
+      "extra": {
+        "lift": 2.4542,
+        "hit_rate": 0.2778,
+        "naive_hits": 6,
+        "mcnemar_p": 1.0
+      },
+      "verdict": "enriched",
+      "verdict_text": "Ngày công bố AI rơi vào cửa sổ bất thường nhiều hơn ngẫu nhiên có ý nghĩa thống kê (mẫu nhỏ, tham khảo)."
+    },
+    {
+      "id": "segment_clustering",
+      "name": "Phân nhóm mảng kinh doanh",
+      "algorithm": "KMeans",
+      "hyperparameters": {
+        "k": 3
+      },
+      "rows": 81,
+      "primary_metric": "silhouette",
+      "primary_value": 0.5639,
+      "baseline_value": null,
+      "extra": {
+        "observations": 81,
+        "stability_ari": 0.845
+      },
+      "verdict": "descriptive",
+      "verdict_text": "Phân cụm mô tả các mảng có hồ sơ tăng trưởng/tỷ trọng giống nhau."
+    }
+  ],
+  "warnings": [
+    "Toàn bộ kết quả ML là tham khảo học thuật trên mẫu nhỏ; không phải khuyến nghị đầu tư.",
+    "Không có kết luận nhân quả từ hệ số hồi quy, cụm K-means hay ngày bất thường.",
+    "Mô hình dự báo dùng 30 quan sát gộp hai công ty; kiểm định rolling-origin chỉ có 12 điểm.",
+    "Mô hình tăng trưởng dùng 28 quan sát; 14 điểm kiểm định, không vượt persistence.",
+    "Khoảng dự báo dùng phân vị thực nghiệm 80% của phần dư ngoài mẫu (coverage backtest 83.3%).",
+    "Chọn alpha và báo cáo trên cùng các fold; chưa có nested CV vì mẫu quá nhỏ.",
+    "Isolation Forest gắn nhãn 5% ngày bất thường theo contamination — ngưỡng này là lựa chọn phân tích.",
+    "Sự kiện AI chỉ là bối cảnh; kiểm định hoán vị trên 18 sự kiện có độ phân giải thô.",
+    "Isolation Forest không vượt baseline |return| top 5% về số sự kiện bắt được.",
+    "Cụm mảng dựa trên 9 quý tăng trưởng mỗi mảng; không dùng để suy rộng ra ngoài mẫu."
+  ]
+}

@@ -1,0 +1,118 @@
+/* UI kit route (/__kit) — composition classes replacing inline styles. */
+
+.kit {
+  min-height: 100vh;
+  padding: 32px 24px;
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+.kit__inner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.kit__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+}
+
+.kit__title {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.kit__sub {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.kit__actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.kit__section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.kit__heading {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.kit__row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.kit__row--wide {
+  gap: 20px;
+}
+
+.kit__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 400px;
+}
+
+.kit__popover-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.kit__drawer-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.kit__drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.kit__drawer-title {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.kit__drawer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.kit__drawer-foot {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  font-size: 13px;
+  color: var(--text-dim);
+  font-family: var(--font-numeric);
+}
+
+.kit__nav-button {
+  justify-content: flex-start;
+}

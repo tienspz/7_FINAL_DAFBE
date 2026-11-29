@@ -32,74 +32,58 @@ export const MethodologyPage: React.FC = () => {
   };
 
   return (
-    <Layout pageTitle={i18n.nav.methodology} dataErrors={[methodError, testsError, healthError]}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
-        
+    <Layout
+      pageTitle={i18n.nav.methodology}
+      pageKicker="Phương pháp"
+      pageSubtitle="Công thức, nguồn dữ liệu, kiểm định giả thuyết và những giới hạn đã biết của phân tích."
+      dataErrors={[methodError, testsError, healthError]}
+    >
+      <div className="stack stack--section">
         {/* Table of contents / Anchor links */}
-        <nav
-          aria-label="Mục lục phương pháp"
-          style={{
-            display: 'flex',
-            gap: '8px',
-            flexWrap: 'wrap',
-            padding: '12px 16px',
-            backgroundColor: 'var(--surface-1)',
-            border: '1px solid var(--line)',
-            borderRadius: 'var(--radius-md)',
-          }}
-        >
-          <a href="#system-status" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>1. Trạng thái hệ thống</a>
-          <span style={{ color: 'var(--line)' }}>•</span>
-          <a href="#quality-summary" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>2. Báo cáo chất lượng</a>
-          <span style={{ color: 'var(--line)' }}>•</span>
-          <a href="#hypothesis-tests" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>3. Kiểm định BT1–BT5</a>
-          <span style={{ color: 'var(--line)' }}>•</span>
-          <a href="#formulas" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>4. Công thức tính toán</a>
-          <span style={{ color: 'var(--line)' }}>•</span>
-          <a href="#sources" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>5. Nguồn dữ liệu (21 nguồn)</a>
+        <nav aria-label="Mục lục phương pháp" className="method-nav">
+          <a href="#system-status">1. Trạng thái hệ thống</a>
+          <span className="method-nav__sep">•</span>
+          <a href="#quality-summary">2. Báo cáo chất lượng</a>
+          <span className="method-nav__sep">•</span>
+          <a href="#hypothesis-tests">3. Kiểm định BT1–BT5</a>
+          <span className="method-nav__sep">•</span>
+          <a href="#formulas">4. Công thức tính toán</a>
+          <span className="method-nav__sep">•</span>
+          <a href="#sources">5. Nguồn dữ liệu (21 nguồn)</a>
         </nav>
 
         {/* Section 1: System Status (Read-only) */}
-        <section
-          id="system-status"
-          style={{
-            backgroundColor: 'var(--surface-1)',
-            border: '1px solid var(--line)',
-            borderRadius: 'var(--radius-md)',
-            padding: '24px',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+        <section id="system-status" className="panel panel--roomy">
+          <div className="method-head">
             <Database size={16} style={{ color: 'var(--pos)' }} />
-            <h2 style={{ fontSize: '15px', fontWeight: 600 }}>1. Trạng thái hệ thống & Snapshot</h2>
+            <h2 className="panel__title">1. Trạng thái hệ thống &amp; Snapshot</h2>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
-            <div style={{ padding: '12px', backgroundColor: 'var(--surface-2)', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Phiên bản Snapshot</div>
-              <div style={{ fontSize: '14px', fontWeight: 600, fontFamily: 'var(--font-mono)' }}>
-                {snapshot?.snapshot_version || '—'}
-              </div>
+          <div className="method-grid">
+            <div className="method-tile">
+              <div className="method-tile__label">Phiên bản Snapshot</div>
+              <div className="method-tile__value">{snapshot?.snapshot_version || '—'}</div>
             </div>
 
-            <div style={{ padding: '12px', backgroundColor: 'var(--surface-2)', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Dữ liệu tính đến ngày</div>
-              <div style={{ fontSize: '14px', fontWeight: 600, fontFamily: 'var(--font-mono)' }}>
-                {snapshot?.data_as_of || '—'}
-              </div>
+            <div className="method-tile">
+              <div className="method-tile__label">Dữ liệu tính đến ngày</div>
+              <div className="method-tile__value">{snapshot?.data_as_of || '—'}</div>
             </div>
 
-            <div style={{ padding: '12px', backgroundColor: 'var(--surface-2)', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Toàn vẹn Checksum SHA-256</div>
-              <div style={{ fontSize: '14px', fontWeight: 600, color: snapshot?.checksum_ok ? 'var(--pos)' : 'var(--neu)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <div className="method-tile">
+              <div className="method-tile__label">Toàn vẹn Checksum SHA-256</div>
+              <div
+                className="method-tile__value method-tile__value--checksum"
+                data-state={snapshot?.checksum_ok ? 'ok' : 'warn'}
+              >
                 {snapshot?.checksum_ok ? <CheckCircle size={14} /> : <ShieldCheck size={14} />}
                 <span>{snapshot?.checksum_ok ? 'Checksum hợp lệ' : 'Chưa xác nhận checksum'}</span>
               </div>
             </div>
 
-            <div style={{ padding: '12px', backgroundColor: 'var(--surface-2)', borderRadius: 'var(--radius-sm)' }}>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Số tệp dataset</div>
-              <div style={{ fontSize: '14px', fontWeight: 600, fontFamily: 'var(--font-mono)' }}>
+            <div className="method-tile">
+              <div className="method-tile__label">Số tệp dataset</div>
+              <div className="method-tile__value">
                 {snapshot?.file_count ?? '—'} {snapshot ? 'tệp JSON' : ''}
               </div>
             </div>
@@ -107,52 +91,44 @@ export const MethodologyPage: React.FC = () => {
         </section>
 
         {/* Section 2: Quality Summary (FR-63) */}
-        <section
-          id="quality-summary"
-          style={{
-            backgroundColor: 'var(--surface-1)',
-            border: '1px solid var(--line)',
-            borderRadius: 'var(--radius-md)',
-            padding: '24px',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+        <section id="quality-summary" className="panel panel--roomy">
+          <div className="method-head">
             <ShieldCheck size={16} style={{ color: 'var(--msft)' }} />
-            <h2 style={{ fontSize: '15px', fontWeight: 600 }}>2. Báo cáo chất lượng & Đối chiếu độc lập (Reconcile)</h2>
+            <h2 className="panel__title">2. Báo cáo chất lượng &amp; Đối chiếu độc lập (Reconcile)</h2>
           </div>
 
           {methodLoading ? (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
+            <div className="method-grid">
               {[1, 2, 3, 4].map((i) => <Skeleton key={i} height={80} />)}
             </div>
           ) : !methodData?.quality_report_summary ? (
             <EmptyState>Chưa có báo cáo chất lượng dữ liệu.</EmptyState>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
-              <div style={{ padding: '12px', backgroundColor: 'var(--surface-2)', borderRadius: 'var(--radius-sm)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Tỷ lệ Verified</div>
-                <div style={{ fontSize: '20px', fontWeight: 600, fontFamily: 'var(--font-mono)', color: 'var(--pos)' }}>
+            <div className="method-grid">
+              <div className="method-tile">
+                <div className="method-tile__label">Tỷ lệ Verified</div>
+                <div className="method-tile__value method-tile__value--lg method-tile__value--pos">
                   {(methodData.quality_report_summary.verified_ratio * 100).toFixed(1)}%
                 </div>
               </div>
 
-              <div style={{ padding: '12px', backgroundColor: 'var(--surface-2)', borderRadius: 'var(--radius-sm)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Chỉ số có cảnh báo Low-quality</div>
-                <div style={{ fontSize: '20px', fontWeight: 600, fontFamily: 'var(--font-mono)' }}>
+              <div className="method-tile">
+                <div className="method-tile__label">Chỉ số có cảnh báo Low-quality</div>
+                <div className="method-tile__value method-tile__value--lg">
                   {methodData.quality_report_summary.low_metric_cells}
                 </div>
               </div>
 
-              <div style={{ padding: '12px', backgroundColor: 'var(--surface-2)', borderRadius: 'var(--radius-sm)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Quý loại trừ do thiếu dữ liệu</div>
-                <div style={{ fontSize: '20px', fontWeight: 600, fontFamily: 'var(--font-mono)' }}>
+              <div className="method-tile">
+                <div className="method-tile__label">Quý loại trừ do thiếu dữ liệu</div>
+                <div className="method-tile__value method-tile__value--lg">
                   {methodData.quality_report_summary.excluded_quarters}
                 </div>
               </div>
 
-              <div style={{ padding: '12px', backgroundColor: 'var(--surface-2)', borderRadius: 'var(--radius-sm)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Liên kết hợp lệ (Link Report)</div>
-                <div style={{ fontSize: '20px', fontWeight: 600, fontFamily: 'var(--font-mono)', color: 'var(--pos)' }}>
+              <div className="method-tile">
+                <div className="method-tile__label">Liên kết hợp lệ (Link Report)</div>
+                <div className="method-tile__value method-tile__value--lg method-tile__value--pos">
                   {methodData.link_report_summary?.valid_links ?? '—'} / {methodData.link_report_summary?.total_links ?? '—'}
                 </div>
               </div>
@@ -161,19 +137,11 @@ export const MethodologyPage: React.FC = () => {
         </section>
 
         {/* Section 3: Hypothesis Tests BT1–BT5 (FR-50..52) */}
-        <section
-          id="hypothesis-tests"
-          style={{
-            backgroundColor: 'var(--surface-1)',
-            border: '1px solid var(--line)',
-            borderRadius: 'var(--radius-md)',
-            padding: '24px',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
+        <section id="hypothesis-tests" className="panel panel--roomy">
+          <div className="method-head method-head--split">
             <div>
-              <h2 style={{ fontSize: '15px', fontWeight: 600 }}>3. Kết quả kiểm định giả thuyết kinh tế lượng (BT1–BT5)</h2>
-              <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+              <h2 className="panel__title">3. Kết quả kiểm định giả thuyết kinh tế lượng (BT1–BT5)</h2>
+              <p className="panel__sub">
                 Mức ý nghĩa α = {testsData?.alpha ?? '—'} · Hiệu chỉnh Holm cho kiểm định đa biến
               </p>
             </div>
@@ -196,18 +164,18 @@ export const MethodologyPage: React.FC = () => {
           ) : !testsData ? (
             <EmptyState>Chưa có kết quả kiểm định để hiển thị.</EmptyState>
           ) : (
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', textAlign: 'left' }}>
+            <div className="method-scroll">
+              <table className="method-table">
                 <thead>
-                  <tr style={{ borderBottom: '1px solid var(--line-strong)', color: 'var(--text-muted)' }}>
-                    <th style={{ padding: '8px' }}>Mã</th>
-                    <th style={{ padding: '8px' }}>Tên giả thuyết</th>
-                    <th style={{ padding: '8px', textAlign: 'right' }}>Thống kê (t / r)</th>
-                    <th style={{ padding: '8px', textAlign: 'right' }}>p thô</th>
-                    <th style={{ padding: '8px', textAlign: 'right' }}>p hiệu chỉnh</th>
-                    <th style={{ padding: '8px', textAlign: 'center' }}>Số mẫu (n)</th>
-                    <th style={{ padding: '8px', textAlign: 'right' }}>CI 95%</th>
-                    <th style={{ padding: '8px' }}>Kết luận học thuật</th>
+                  <tr>
+                    <th scope="col">Mã</th>
+                    <th scope="col">Tên giả thuyết</th>
+                    <th scope="col" className="right">Thống kê (t / r)</th>
+                    <th scope="col" className="right">p thô</th>
+                    <th scope="col" className="right">p hiệu chỉnh</th>
+                    <th scope="col" className="center">Số mẫu (n)</th>
+                    <th scope="col" className="right">CI 95%</th>
+                    <th scope="col">Kết luận học thuật</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -229,13 +197,13 @@ export const MethodologyPage: React.FC = () => {
                     const pAdj = t.p_adjusted;
 
                     return (
-                      <tr key={`${btCode}-${testName}-${idx}`} style={{ borderBottom: '1px solid var(--line)' }}>
-                        <td style={{ padding: '8px', fontWeight: 600, fontFamily: 'var(--font-mono)' }}>{btCode}</td>
-                        <td style={{ padding: '8px' }}>
-                          <div style={{ fontWeight: 500 }}>{testName}</div>
-                          {t.note && <div style={{ fontSize: '11px', color: 'var(--text-dim)' }}>{t.note}</div>}
+                      <tr key={`${btCode}-${testName}-${idx}`}>
+                        <td className="num method-table__code">{btCode}</td>
+                        <td>
+                          <div className="method-table__name">{testName}</div>
+                          {t.note && <div className="method-table__note">{t.note}</div>}
                           {t.excluded_quarters && t.excluded_quarters.length > 0 && (
-                            <details style={{ marginTop: '4px', color: 'var(--text-muted)' }}>
+                            <details>
                               <summary>{t.excluded_quarters.length} quý bị loại</summary>
                               {t.excluded_quarters.map((quarter, quarterIndex) => (
                                 <div key={`${quarter.ticker}-${quarter.calendar_key}-${quarterIndex}`}>
@@ -245,24 +213,18 @@ export const MethodologyPage: React.FC = () => {
                             </details>
                           )}
                         </td>
-                        <td style={{ padding: '8px', textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
-                          {stat}
+                        <td className="num right">{stat}</td>
+                        <td className="num right">{formatPValue(pVal)}</td>
+                        <td className="num right">{pAdj === null ? '—' : formatPValue(pAdj)}</td>
+                        <td className="num center">
+                          {t.n} {isLowN && <span title="n < 30: số liệu tham khảo" className="method-table__low">*</span>}
                         </td>
-                        <td style={{ padding: '8px', textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
-                          {formatPValue(pVal)}
-                        </td>
-                        <td style={{ padding: '8px', textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
-                          {pAdj === null ? '—' : formatPValue(pAdj)}
-                        </td>
-                        <td style={{ padding: '8px', textAlign: 'center', fontFamily: 'var(--font-mono)' }}>
-                          {t.n} {isLowN && <span title="n < 30: số liệu tham khảo" style={{ color: 'var(--neu)' }}>*</span>}
-                        </td>
-                        <td style={{ padding: '8px', textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
+                        <td className="num right">
                           {typeof t.ci_low === 'number' && typeof t.ci_high === 'number'
                             ? `${t.ci_low.toFixed(3)} – ${t.ci_high.toFixed(3)}`
                             : '—'}
                         </td>
-                        <td style={{ padding: '8px' }}>
+                        <td>
                           <Badge tone={isReject ? 'positive' : 'neutral'}>
                             {decisionText}
                           </Badge>
@@ -277,44 +239,25 @@ export const MethodologyPage: React.FC = () => {
         </section>
 
         {/* Section 4: Formulas (FR-61) */}
-        <section
-          id="formulas"
-          style={{
-            backgroundColor: 'var(--surface-1)',
-            border: '1px solid var(--line)',
-            borderRadius: 'var(--radius-md)',
-            padding: '24px',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+        <section id="formulas" className="panel panel--roomy">
+          <div className="method-head">
             <FileText size={16} style={{ color: 'var(--googl)' }} />
-            <h2 style={{ fontSize: '15px', fontWeight: 600 }}>4. Bảng quy chuẩn công thức tài chính</h2>
+            <h2 className="panel__title">4. Bảng quy chuẩn công thức tài chính</h2>
           </div>
 
           {methodLoading ? (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
+            <div className="method-grid method-grid--formulas">
               {[1, 2, 3, 4].map((i) => <Skeleton key={i} height={100} />)}
             </div>
           ) : !methodData?.formulas || Object.keys(methodData.formulas).length === 0 ? (
             <EmptyState>Chưa có công thức để hiển thị.</EmptyState>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
+            <div className="method-grid method-grid--formulas">
               {Object.entries(methodData.formulas).map(([key, item]) => (
-                <div
-                  key={key}
-                  style={{
-                    padding: '12px',
-                    backgroundColor: 'var(--surface-2)',
-                    borderRadius: 'var(--radius-sm)',
-                    border: '1px solid var(--line)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '4px',
-                  }}
-                >
-                  <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text)' }}>{key}</div>
-                  <code style={{ fontSize: '11px', color: 'var(--msft)', padding: '2px 0' }}>{item.formula}</code>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{item.description}</div>
+                <div key={key} className="method-formula">
+                  <div className="method-formula__name">{key}</div>
+                  <code>{item.formula}</code>
+                  <div className="method-formula__desc">{item.description}</div>
                 </div>
               ))}
             </div>
@@ -322,22 +265,16 @@ export const MethodologyPage: React.FC = () => {
         </section>
 
         {/* Section 5: Data Sources (21 sources + negative sources, FR-62) */}
-        <section
-          id="sources"
-          style={{
-            backgroundColor: 'var(--surface-1)',
-            border: '1px solid var(--line)',
-            borderRadius: 'var(--radius-md)',
-            padding: '24px',
-          }}
-        >
-          <div style={{ marginBottom: '16px' }}>
-            <h2 style={{ fontSize: '15px', fontWeight: 600 }}>
-              5. Danh mục nguồn dữ liệu{methodData?.sources ? ` (${methodData.sources.length})` : ''} & Nguồn phủ định
-            </h2>
-            <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-              Tất cả các con số đều có thể đối chiếu chéo về cổng thông tin gốc
-            </p>
+        <section id="sources" className="panel panel--roomy">
+          <div className="method-head method-head--split">
+            <div>
+              <h2 className="panel__title">
+                5. Danh mục nguồn dữ liệu{methodData?.sources ? ` (${methodData.sources.length})` : ''} &amp; Nguồn phủ định
+              </h2>
+              <p className="panel__sub">
+                Tất cả các con số đều có thể đối chiếu chéo về cổng thông tin gốc
+              </p>
+            </div>
           </div>
 
           {methodLoading ? (
@@ -347,40 +284,34 @@ export const MethodologyPage: React.FC = () => {
           ) : methodData.sources.length === 0 ? (
             <EmptyState>Danh mục nguồn dữ liệu hiện đang trống.</EmptyState>
           ) : (
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', textAlign: 'left' }}>
+            <div className="method-scroll">
+              <table className="method-table">
                 <thead>
-                  <tr style={{ borderBottom: '1px solid var(--line-strong)', color: 'var(--text-muted)' }}>
-                    <th style={{ padding: '8px' }}>Tên nguồn</th>
-                    <th style={{ padding: '8px' }}>Phân loại</th>
-                    <th style={{ padding: '8px' }}>Địa chỉ liên kết</th>
-                    <th style={{ padding: '8px', textAlign: 'center' }}>Trạng thái</th>
+                  <tr>
+                    <th scope="col">Tên nguồn</th>
+                    <th scope="col">Phân loại</th>
+                    <th scope="col">Địa chỉ liên kết</th>
+                    <th scope="col" className="center">Trạng thái</th>
                   </tr>
                 </thead>
                 <tbody>
                   {methodData.sources.map((src) => (
-                    <tr key={src.id} style={{ borderBottom: '1px solid var(--line)' }}>
-                      <td style={{ padding: '8px', fontWeight: 500 }}>{src.name}</td>
-                      <td style={{ padding: '8px', color: 'var(--text-muted)' }}>{src.kind}</td>
-                      <td style={{ padding: '8px' }}>
+                    <tr key={src.id}>
+                      <td className="method-table__name">{src.name}</td>
+                      <td className="method-table__note">{src.kind}</td>
+                      <td>
                         <a
                           href={src.url}
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`Mở nguồn ${src.name}`}
-                          style={{
-                            color: 'var(--text-dim)',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '4px',
-                            textDecoration: 'underline',
-                          }}
+                          className="method-source-link"
                         >
                           <span>{src.url.replace('https://', '')}</span>
                           <ExternalLink size={11} />
                         </a>
                       </td>
-                      <td style={{ padding: '8px', textAlign: 'center' }}>
+                      <td className="center">
                         <Badge tone={getSourceTone(src.status)}>{src.status}</Badge>
                       </td>
                     </tr>
@@ -390,28 +321,28 @@ export const MethodologyPage: React.FC = () => {
             </div>
           )}
           {methodData?.negative_sources && methodData.negative_sources.length > 0 && (
-            <div style={{ overflowX: 'auto', marginTop: '16px' }}>
-              <h3 style={{ fontSize: '13px', fontWeight: 600, marginBottom: '8px' }}>
+            <div className="method-scroll method-scroll--spaced">
+              <h3 className="method-subhead">
                 Nguồn đã loại ({methodData.negative_sources.length})
               </h3>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', textAlign: 'left' }}>
+              <table className="method-table">
                 <thead>
-                  <tr style={{ borderBottom: '1px solid var(--line-strong)', color: 'var(--text-muted)' }}>
-                    <th style={{ padding: '8px' }}>Nguồn</th>
-                    <th style={{ padding: '8px' }}>Trạng thái</th>
-                    <th style={{ padding: '8px' }}>Lý do</th>
+                  <tr>
+                    <th scope="col">Nguồn</th>
+                    <th scope="col">Trạng thái</th>
+                    <th scope="col">Lý do</th>
                   </tr>
                 </thead>
                 <tbody>
                   {methodData.negative_sources.map((source) => (
-                    <tr key={source.id} style={{ borderBottom: '1px solid var(--line)' }}>
-                      <td style={{ padding: '8px' }}>
+                    <tr key={source.id}>
+                      <td>
                         <a href={source.url} target="_blank" rel="noopener noreferrer" aria-label={`Mở nguồn bị loại ${source.name}`}>
                           {source.name}
                         </a>
                       </td>
-                      <td style={{ padding: '8px' }}><Badge tone={getSourceTone(source.status)}>{source.status}</Badge></td>
-                      <td style={{ padding: '8px', color: 'var(--text-muted)' }}>{source.reason}</td>
+                      <td><Badge tone={getSourceTone(source.status)}>{source.status}</Badge></td>
+                      <td className="method-table__note">{source.reason}</td>
                     </tr>
                   ))}
                 </tbody>

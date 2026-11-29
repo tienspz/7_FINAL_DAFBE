@@ -449,6 +449,7 @@ def contract_checks() -> list[dict[str, Any]]:
         "decision.json",
         "methodology.json",
         "tests.json",
+        "ml_models.json",
         "prices/MSFT.json",
         "prices/GOOGL.json",
         "prices/SPY.json",
@@ -608,6 +609,72 @@ def contract_checks() -> list[dict[str, Any]]:
     decision = load_json(DATA_DIR / "decision.json")
     decision_ok = len(decision.get("comparison", [])) == 2 and all(row.get("not_investment_advice") is True for row in decision.get("comparison", [])) and "Không phải khuyến nghị" in decision.get("disclaimer", "")
     checks.append(check("decision_contract", decision_ok, "2 companies, disclaimer, no advice flag"))
+
+    ml = load_json(DATA_DIR / "ml_models.json")
+    ml_inputs = ml.get("inputs", {}).get("sha256", {})
+    input_hashes_ok = True
+    for name in ("financials.json", "ai_analysis.json", "prices/MSFT.json", "prices/GOOGL.json"):
+        expected_hash = ml_inputs.get(name)
+        actual_hash = manifest_checksum(DATA_DIR / name).removeprefix("sha256:")
+        if not isinstance(expected_hash, str) or len(expected_hash) != 64 or expected_hash != actual_hash:
+            input_hashes_ok = False
+    forecast = ml.get("forecast", {}).get("companies", {})
+    forecast_model = ml.get("forecast", {}).get("model", {})
+    protocol = forecast_model.get("protocol", {})
+
+    def next_calendar_quarter(key: object) -> str:
+        year_text, quarter_text = str(key).split("-Q")
+        ordinal = int(year_text) * 4 + int(quarter_text) - 1 + 1
+        return f"{ordinal // 4}-Q{ordinal % 4 + 1}"
+
+    forecast_ok = (
+        set(forecast) == {"MSFT", "GOOGL"}
+        and all(
+            len(company.get("interval_musd", [])) == 2
+            and company["interval_musd"][0] <= company["prediction_musd"] <= company["interval_musd"][1]
+            and company.get("model_prediction_musd", 0) > 0
+            and company.get("prediction_source") == "growth_persistence"
+            and company.get("target_quarter") == next_calendar_quarter(company.get("origin_quarter"))
+            for company in forecast.values()
+        )
+        and ml.get("forecast", {}).get("prediction_source") == "growth_persistence"
+        and "growth_persistence" in forecast_model.get("baselines", {})
+        and protocol.get("target") == "yoy_log_growth"
+        and protocol.get("evaluation_points") == len(ml.get("forecast", {}).get("holdout", []))
+        and 0.8 <= ml.get("forecast", {}).get("calibration_coverage", 0) <= 1.0
+    )
+    overlap = ml.get("anomalies", {}).get("event_overlap", {})
+    overlap_ok = (
+        overlap.get("events") == len(ai_events)
+        and 0 <= overlap.get("baseline", {}).get("observed_hits", -1) <= len(ai_events)
+        and 0 <= overlap.get("comparison", {}).get("mcnemar_p", -1) <= 1
+        and overlap.get("observed_hits") == sum(1 for match in overlap.get("matches", []) if match.get("matched"))
+        and isinstance(overlap.get("p_value"), (int, float))
+        and 0 <= overlap["p_value"] <= 1
+    )
+    clusters = ml.get("segment_clusters", {})
+    clusters_ok = (
+        clusters.get("available") is True
+        and 2 <= clusters.get("k", 0) <= 4
+        and len(clusters.get("assignments", [])) == clusters.get("observations")
+        and 0 <= clusters.get("stability", {}).get("bootstrap_ari", -1) <= 1
+    ) or (clusters.get("available") is False and bool(clusters.get("reason")))
+    cards_ok = {card.get("id") for card in ml.get("model_cards", [])} == {
+        "revenue_forecast",
+        "investment_growth",
+        "anomaly_detection",
+        "segment_clustering",
+    }
+    ml_ok = all((input_hashes_ok, forecast_ok, overlap_ok, clusters_ok, cards_ok))
+    checks.append(
+        check(
+            "ml_models_contract",
+            ml_ok,
+            f"hashes={input_hashes_ok}, forecast={forecast_ok}, anomaly={overlap_ok}, "
+            f"clusters={clusters_ok}, cards={cards_ok}",
+        )
+    )
+
 
     methodology = load_json(DATA_DIR / "methodology.json")
     limitations = " ".join(methodology.get("limitations", []))

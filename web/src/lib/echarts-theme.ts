@@ -18,71 +18,83 @@ export function getThemeColors(isDark: boolean): ThemeColors {
   if (isDark) {
     return {
       isDark: true,
-      bg: '#07090C',
-      surface: '#0D1116',
-      line: '#1F2933',
-      text: '#E8EDF2',
-      textMuted: '#8A97A6',
-      msft: '#22E5FF',
-      googl: '#FFB020',
-      spy: '#7C8794',
-      qqq: '#A0AEC0',
-      pos: '#34F5A0',
-      neu: '#FFD166',
-      neg: '#FF6B6B',
+      bg: '#0B0C0E',
+      surface: '#121417',
+      line: '#242830',
+      text: '#E9ECF0',
+      textMuted: '#9AA3AE',
+      msft: '#4FB8D4',
+      googl: '#D9A03F',
+      spy: '#6E7681',
+      qqq: '#8B94A0',
+      pos: '#45C48A',
+      neu: '#D9B75A',
+      neg: '#E47070',
     };
   }
   return {
     isDark: false,
-    bg: '#F6F5F1',
+    bg: '#F7F6F2',
     surface: '#FFFFFF',
-    line: '#DAD7CC',
-    text: '#0E1116',
-    textMuted: '#566070',
-    msft: '#007C91',
-    googl: '#975800',
+    line: '#DDD9CF',
+    text: '#101216',
+    textMuted: '#525A66',
+    msft: '#0E6F85',
+    googl: '#8A5A12',
     spy: '#6B7480',
-    qqq: '#4A5568',
-    pos: '#0A8754',
-    neu: '#946300',
-    neg: '#D32F2F',
+    qqq: '#3F4854',
+    pos: '#0A7A4E',
+    neu: '#8A6410',
+    neg: '#B3352F',
   };
 }
 
+const NUMERIC_FONT = "'Atkinson Hyperlegible Next', sans-serif";
+
+/** Shared ECharts frame: hairline grid, no chart junk, tabular labels. */
 export function getEChartsBaseOption(isDark: boolean) {
   const c = getThemeColors(isDark);
   return {
     backgroundColor: 'transparent',
     color: [c.msft, c.googl, c.spy, c.qqq],
     textStyle: {
-      fontFamily: 'Geist Sans, sans-serif',
+      fontFamily: NUMERIC_FONT,
       color: c.textMuted,
       fontSize: 12,
     },
     grid: {
-      left: '3%',
-      right: '4%',
-      bottom: '10%',
-      top: '12%',
+      left: 4,
+      right: 12,
+      bottom: 4,
+      top: 36,
       containLabel: true,
-      borderColor: c.line,
     },
     tooltip: {
       trigger: 'axis',
       backgroundColor: c.surface,
       borderColor: c.line,
       borderWidth: 1,
+      padding: [8, 12],
+      extraCssText: 'border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.24);',
       textStyle: {
         color: c.text,
-        fontSize: 12,
-        fontFamily: 'Geist Mono, monospace',
+        fontSize: 13,
+        fontFamily: NUMERIC_FONT,
       },
-      padding: [8, 12],
+      axisPointer: {
+        type: 'line',
+        lineStyle: { color: c.line, width: 1, type: 'solid' },
+      },
     },
     legend: {
+      icon: 'roundRect',
+      itemWidth: 10,
+      itemHeight: 10,
+      itemGap: 18,
       textStyle: {
         color: c.textMuted,
         fontSize: 12,
+        fontFamily: NUMERIC_FONT,
       },
       top: 0,
       right: 0,
@@ -90,14 +102,24 @@ export function getEChartsBaseOption(isDark: boolean) {
     xAxis: {
       axisLine: { lineStyle: { color: c.line } },
       axisTick: { show: false },
-      axisLabel: { color: c.textMuted, fontSize: 11 },
+      axisLabel: {
+        color: c.textMuted,
+        fontSize: 12,
+        fontFamily: NUMERIC_FONT,
+        margin: 10,
+      },
       splitLine: { show: false },
     },
     yAxis: {
       axisLine: { show: false },
       axisTick: { show: false },
-      axisLabel: { color: c.textMuted, fontSize: 11 },
-      splitLine: { lineStyle: { color: c.line, type: 'dashed' } },
+      axisLabel: {
+        color: c.textMuted,
+        fontSize: 12,
+        fontFamily: NUMERIC_FONT,
+        margin: 8,
+      },
+      splitLine: { lineStyle: { color: c.line, type: 'solid', opacity: 0.7 } },
     },
   };
 }

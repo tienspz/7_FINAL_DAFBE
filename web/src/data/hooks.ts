@@ -326,3 +326,310 @@ export interface TestsDataset {
 export function useTests() {
   return useDataset<TestsDataset>('tests');
 }
+
+export interface MLModelCard {
+  id: string;
+  name: string;
+  algorithm: string;
+  hyperparameters: Record<string, number | string | null>;
+  rows: number;
+  primary_metric: string;
+  primary_value: number | null;
+  baseline_value: number | null;
+  extra: Record<string, number | null>;
+  verdict: string;
+  verdict_text: string;
+}
+
+export interface MLRegressionMetrics {
+  n: number;
+  mae_log: number;
+  rmse_log: number;
+  r2_log: number | null;
+  mape_percent: number;
+  bias_log: number;
+}
+
+export interface MLForecastCompany {
+  origin_quarter: string;
+  target_quarter: string;
+  last_actual_musd: number;
+  prediction_musd: number;
+  model_prediction_musd: number;
+  prediction_source: string;
+  interval_musd: [number, number];
+  interval_level: number;
+  prediction_growth_yoy: number | null;
+  model_growth_yoy: number | null;
+}
+
+export interface MLCoefficient {
+  feature: string;
+  coefficient: number;
+  ci_low?: number;
+  ci_high?: number;
+  sign_stability?: number;
+}
+
+export interface MLForecastModel {
+  id: string;
+  name: string;
+  selected: { name: string; algorithm: string; alpha: number };
+  metrics: MLRegressionMetrics;
+  interval_coverage: number;
+  residual_quantile: number;
+  baselines: Record<string, MLRegressionMetrics>;
+  skill_vs_best_baseline: number;
+  skill_vs_seasonal_naive: number;
+  skill_vs_last_quarter_naive: number;
+  skill_vs_mean_growth_naive: number;
+  skill_vs_growth_persistence: number;
+  verdict: string;
+  verdict_text: string;
+  rows: number;
+  protocol: {
+    scheme: string;
+    minimum_train_quarters: number;
+    test_quarters: number;
+    gap_quarters: number;
+    evaluation_points: number;
+    target: string;
+  };
+  coefficients: MLCoefficient[];
+  folds: Array<{
+    fold: number;
+    train_rows: number;
+    test_rows: number;
+    test_first_quarter: string | null;
+    test_last_quarter: string | null;
+    mae_log: number;
+  }>;
+  limitations: string[];
+}
+
+export interface MLGrowthAnalysis {
+  rows: number;
+  selected: { name: string; algorithm: string; alpha: number };
+  metrics: { n: number; mae: number; rmse: number; mape_percent: number };
+  baseline: { n: number; mae: number; rmse: number };
+  baseline_mean_growth: { n: number; mae: number; rmse: number };
+  skill_vs_persistence: number | null;
+  skill_vs_mean_growth: number | null;
+  directional_accuracy: number;
+  verdict: string;
+  verdict_text: string;
+  protocol: {
+    scheme: string;
+    minimum_train_quarters: number;
+    test_quarters: number;
+    gap_quarters: number;
+    evaluation_points: number;
+  };
+  coefficients: MLCoefficient[];
+  limitations: string[];
+}
+
+export interface MLAnomalyCompany {
+  available: boolean;
+  reason?: string;
+  trading_days?: number;
+  flagged_days?: number;
+  base_rate?: number;
+  score_threshold?: number;
+  window?: string;
+  flagged_dates?: Array<{ date: string; score: number; daily_return: number }>;
+  top_days?: Array<{
+    date: string;
+    score: number;
+    daily_return: number;
+    intraday_range: number;
+    volume_change: number;
+    close: number;
+  }>;
+}
+
+export interface MLEventMatch {
+  id: string | null;
+  ticker: 'MSFT' | 'GOOGL';
+  title: string | null;
+  published_date: string;
+  category: string | null;
+  matched: boolean;
+  matched_date: string | null;
+  window_trading_days: number;
+}
+
+export interface MLAnomalies {
+  method: {
+    algorithm: string;
+    features: string[];
+    contamination: number;
+    n_estimators: number;
+    seed: number;
+    window_trading_days: number;
+  };
+  companies: Record<string, MLAnomalyCompany>;
+  event_overlap: {
+    events: number;
+    observed_hits: number;
+    hit_rate: number | null;
+    expected_hits: number;
+    base_hit_rate: number | null;
+    lift: number | null;
+    p_value: number;
+    permutation_iterations: number;
+    verdict: string;
+    verdict_text: string;
+    matches: MLEventMatch[];
+    baseline_matches: MLEventMatch[];
+    baseline: {
+      method: string;
+      observed_hits: number;
+      hit_rate: number | null;
+      expected_hits: number;
+      lift: number | null;
+      p_value: number;
+    };
+    comparison: {
+      both: number;
+      if_only: number;
+      naive_only: number;
+      neither: number;
+      mcnemar_p: number;
+      verdict: string;
+      verdict_text: string;
+    };
+  };
+  limitations: string[];
+}
+
+export interface MLCluster {
+  id: number;
+  label: string;
+  description: string;
+  observations: number;
+  mean_growth: number;
+  mean_share: number;
+  mean_revenue_musd: number;
+  growth_volatility: number;
+  members: Array<{
+    ticker: 'MSFT' | 'GOOGL';
+    segment_name: string;
+    observations: number;
+    mean_growth: number;
+    mean_share: number;
+  }>;
+}
+
+export interface MLSegmentClusters {
+  available: boolean;
+  reason?: string;
+  observations: number;
+  k?: number;
+  silhouette?: number;
+  segment_integrity?: boolean;
+  scaler?: string;
+  selection_rule?: string;
+  stability?: {
+    bootstrap_ari: number;
+    p05: number;
+    iterations: number;
+  };
+  candidates: Array<{
+    k: number;
+    silhouette: number;
+    sizes: number[];
+    segment_integrity: boolean;
+    eligible: boolean;
+  }>;
+  clusters: MLCluster[];
+  drivers: Array<{
+    ticker: 'MSFT' | 'GOOGL';
+    segment_name: string;
+    segment_scheme: string;
+    latest_quarter: string;
+    latest_revenue_musd: number;
+    latest_growth: number;
+    latest_share: number;
+    share_change: number;
+    growth_contribution: number | null;
+    cluster: number;
+  }>;
+  assignments: Array<{
+    ticker: 'MSFT' | 'GOOGL';
+    segment_name: string;
+    segment_scheme: string;
+    calendar_key: string;
+    growth: number;
+    share: number;
+    value_musd: number;
+    cluster: number;
+  }>;
+  limitations: string[];
+}
+
+export interface MLDataset {
+  schema_version: string;
+  snapshot_version: string;
+  generated_at: string;
+  data_as_of: string;
+  status: string;
+  headline: {
+    forecast_text: string;
+    anomaly_text: string;
+    cluster_text: string;
+    primary_model: string;
+    forecast_skill_vs_best_baseline: number;
+    anomaly_p_value: number;
+    cluster_k: number | null;
+  };
+  summary: {
+    forecast_companies: number;
+    forecast_target_quarter: string | null;
+    anomaly_flagged_days: number;
+    segment_observations: number;
+    segment_clusters: number | null;
+  };
+  inputs: {
+    rows: { financial_quarters: number; ai_events: number; prices: Record<string, number> };
+    sha256: Record<string, string>;
+  };
+  environment: {
+    python: string;
+    scikit_learn: string;
+    numpy: string;
+    pandas: string;
+    seeds: Record<string, number>;
+  };
+  forecast: {
+    target: string;
+    unit: string;
+    horizon: string;
+    origin_quarter: string;
+    target_quarter: string;
+    prediction_source: string;
+    challenger: string;
+    interval_method: string;
+    sigma_log: number;
+    residual_quantile: number;
+    calibration_coverage: number;
+    companies: Record<'MSFT' | 'GOOGL', MLForecastCompany>;
+    holdout: Array<{
+      ticker: 'MSFT' | 'GOOGL';
+      calendar_key: string;
+      actual_musd: number;
+      prediction_musd: number;
+      baseline_musd: number;
+    }>;
+    model: MLForecastModel;
+  };
+  growth_analysis: MLGrowthAnalysis;
+  anomalies: MLAnomalies;
+  segment_clusters: MLSegmentClusters;
+  model_cards: MLModelCard[];
+  warnings: string[];
+}
+
+export function useMLModels() {
+  return useDataset<MLDataset>('ml_models');
+}

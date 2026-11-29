@@ -104,11 +104,20 @@ test.describe('Resilience and Data Layer Fallback', () => {
       });
     });
 
+    // Derive the expected label from the published dataset so a new snapshot
+    // does not turn this reload test into a stale hard-coded number.
+    const staticBefore = await page.request.get('/data/overview.json');
+    const beforeDataset = await staticBefore.json();
+    const beforeReturn = beforeDataset.kpis.MSFT.stock_return_1y as number;
+    const beforeLabel = `${beforeReturn > 0 ? '+' : ''}${(beforeReturn * 100)
+      .toFixed(1)
+      .replace('.', ',')}%`;
+
     await page.goto('/');
     const reloadButton = page.getByRole('button', { name: 'Tải lại dữ liệu' });
     await expect(reloadButton).toBeVisible();
     await expect(page.getByText('Microsoft (MSFT)')).toBeVisible();
-    await expect(page.getByText('+7,6%', { exact: true })).toBeVisible();
+    await expect(page.getByText(beforeLabel, { exact: true })).toBeVisible();
     const requestsBeforeReload = overviewRequests;
 
     await reloadButton.click();

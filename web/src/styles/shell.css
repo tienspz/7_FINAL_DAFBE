@@ -1,0 +1,386 @@
+/* Shell layer: app frame, topbar, disclaimer, navigation drawer, quarter ruler. */
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-main {
+  flex: 1;
+  width: 100%;
+}
+
+/* --- Topbar ----------------------------------------------------------- */
+
+.topbar-header {
+  position: sticky;
+  top: 0;
+  height: var(--header-h);
+  background-color: color-mix(in srgb, var(--surface-1) 92%, transparent);
+  -webkit-backdrop-filter: saturate(1.1) blur(8px);
+  backdrop-filter: saturate(1.1) blur(8px);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--gutter);
+  z-index: 1000;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar-branding {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.topbar-brand {
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.14em;
+}
+
+.topbar-page-title {
+  font-size: 14px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.topbar-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.topbar-filter-group {
+  display: flex;
+  background-color: var(--surface-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  padding: 2px;
+}
+
+.topbar-filter-option {
+  font-size: 13px;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  padding: 2px 8px;
+  border-radius: 2px;
+  background-color: transparent;
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-spring),
+    background-color var(--duration-fast) var(--ease-spring),
+    border-color var(--duration-fast) var(--ease-spring);
+}
+
+.topbar-filter-option[aria-pressed="true"] {
+  font-weight: 600;
+  background-color: var(--surface-1);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.topbar-filter-option[data-company="MSFT"][aria-pressed="true"] {
+  color: var(--msft);
+}
+
+.topbar-filter-option[data-company="GOOGL"][aria-pressed="true"] {
+  color: var(--googl);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar-feedback {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--pos);
+}
+
+.topbar-feedback[data-tone="error"] {
+  color: var(--neg);
+}
+
+.topbar-reload {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.topbar-new-data {
+  font-size: 13px;
+  color: var(--pos);
+  white-space: nowrap;
+}
+
+.topbar-freshness {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.topbar-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.topbar-age {
+  display: inline-block;
+}
+
+/* --- Disclaimer bar & data alert -------------------------------------- */
+
+.disclaimer-bar {
+  display: flex;
+  justify-content: center;
+  padding: 7px 16px;
+  background-color: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.disclaimer-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+}
+
+.disclaimer-trigger__icon {
+  color: var(--text-dim);
+}
+
+.disclaimer-trigger__link {
+  text-decoration: underline;
+  color: var(--text-dim);
+}
+
+.disclaimer-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.disclaimer-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--neu);
+  font-size: 13px;
+}
+
+.data-alert__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.data-alert__retry {
+  color: var(--text);
+  font-size: 13px;
+  text-decoration: underline;
+}
+
+.data-alert__details {
+  margin-top: 6px;
+  color: var(--text-muted);
+}
+
+.data-alert__summary {
+  cursor: pointer;
+}
+
+.data-alert__list {
+  margin-top: 4px;
+}
+
+/* --- Navigation drawer ------------------------------------------------ */
+
+.nav-drawer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--surface-1);
+  padding: 16px;
+}
+
+.nav-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+
+.nav-drawer__brand {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.nav-drawer__meta {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.nav-drawer__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.nav-drawer__link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  background-color: transparent;
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-spring),
+    background-color var(--duration-fast) var(--ease-spring),
+    border-color var(--duration-fast) var(--ease-spring);
+}
+
+.nav-drawer__link svg {
+  flex-shrink: 0;
+}
+
+.nav-drawer__link--active {
+  font-weight: 600;
+  background-color: var(--surface-2);
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+
+.nav-drawer__foot {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-drawer__snapshot {
+  font-size: 13px;
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+}
+
+.nav-drawer__note {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* --- Quarter ruler layout --------------------------------------------- */
+
+.quarter-ruler {
+  width: 100%;
+  background-color: var(--surface-1);
+  border-bottom: 1px solid var(--line);
+  padding: 0 var(--gutter);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: sticky;
+  top: var(--header-h);
+  z-index: 900;
+  height: 46px;
+}
+
+.quarter-ruler__label {
+  flex-shrink: 0;
+}
+
+.quarter-ruler__track {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  flex: 1;
+  min-width: 0;
+}
+
+.quarter-ruler__reset {
+  flex-shrink: 0;
+  margin-top: 0;
+}
+
+/* --- Quarter ruler ---------------------------------------------------- */
+
+.quarter-tick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 9px;
+  height: 32px;
+  border-left: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+  transition: color var(--duration-fast) var(--ease-spring),
+    background-color var(--duration-fast) var(--ease-spring);
+}
+
+.quarter-tick[data-year-start="true"] {
+  border-left-color: var(--line);
+  color: var(--text-muted);
+}
+
+.quarter-tick[aria-pressed="true"] {
+  background-color: var(--surface-hover);
+  color: var(--text);
+}
+
+.quarter-tick[data-range-edge="true"] {
+  box-shadow: inset 0 -2px 0 0 var(--accent);
+}
+
+.quarter-tick[data-selected="true"] {
+  font-weight: 600;
+}
+
+.quarter-tick__marker {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(--accent);
+}

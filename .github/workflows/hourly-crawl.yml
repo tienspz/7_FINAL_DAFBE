@@ -89,14 +89,32 @@ jobs:
       - name: Acceptance check
         if: steps.validate.outputs.run_crawl == 'true'
         run: |
+          set -o pipefail
           for attempt in 1 2 3; do
-            if python -m scripts.acceptance_check; then
+            if python -m scripts.acceptance_check 2>&1 | tee acceptance.log; then
               exit 0
             fi
             echo "acceptance attempt ${attempt} failed; retrying in 30s" >&2
             sleep 30
           done
+          # Keep the failing contract visible in the run summary: without this the
+          # job only reported "acceptance failed" with no diagnosable detail.
+          {
+            echo "## Acceptance check failed after 3 attempts"
+            echo '```'
+            tail -n 60 acceptance.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
           exit 1
+
+      - name: Upload acceptance log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aicor-acceptance-log-attempt-${{ github.run_attempt }}
+          path: acceptance.log
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Preserve raw run archive
         if: ${{ always() && steps.validate.outputs.run_crawl == 'true' && steps.crawl.outcome == 'success' }}

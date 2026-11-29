@@ -35,54 +35,21 @@ export const Popover: React.FC<PopoverProps> = ({ trigger, children, title }) =>
   }, [open]);
 
   return (
-    <div style={{ position: 'relative', display: 'inline-block' }} ref={popoverRef}>
+    <div className="ui-popover" ref={popoverRef}>
       <button
         type="button"
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={popoverId}
         onClick={() => setOpen((current) => !current)}
-        style={{ display: 'inline-flex', alignItems: 'center', color: 'inherit', font: 'inherit', cursor: 'pointer' }}
+        className="ui-popover__trigger"
       >
         {trigger}
       </button>
       {open && (
-        <div
-          id={popoverId}
-          role="dialog"
-          style={{
-            position: 'absolute',
-            top: 'calc(100% + 8px)',
-            right: 0,
-            zIndex: 1000,
-            width: '280px',
-            backgroundColor: 'var(--surface-1)',
-            border: '1px solid var(--line-strong)',
-            borderRadius: 'var(--radius-md)',
-            padding: '12px 14px',
-            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.3)',
-            animation: 'fadeIn var(--duration-fast) var(--ease-spring)',
-            transformOrigin: 'top right',
-            overscrollBehavior: 'contain',
-          }}
-        >
-          {title && (
-            <div
-              style={{
-                fontSize: '12px',
-                fontWeight: 600,
-                color: 'var(--text)',
-                marginBottom: '6px',
-                paddingBottom: '4px',
-                borderBottom: '1px solid var(--line)',
-              }}
-            >
-              {title}
-            </div>
-          )}
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-            {children}
-          </div>
+        <div id={popoverId} role="dialog" className="ui-popover__panel">
+          {title && <div className="ui-popover__title">{title}</div>}
+          <div className="ui-popover__body">{children}</div>
         </div>
       )}
     </div>

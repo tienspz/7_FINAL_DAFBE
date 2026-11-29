@@ -12,6 +12,7 @@ export const i18n = {
     investor: 'Lợi suất cổ đông',
     financials: 'Tài chính',
     ai: 'Đầu tư AI',
+    ml: 'Mô hình ML',
     decision: 'Quyết định',
     methodology: 'Phương pháp & Nguồn',
   },
