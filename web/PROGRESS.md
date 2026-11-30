@@ -97,3 +97,24 @@ cây làm việc còn file pipeline ghi sau commit. Đã sửa: retry rebase có
 
 Lệnh kiểm tra: `python -m pytest -q` → **226 passed, 2 skipped**; `python -m scripts.rebuild_ml --check` →
 `ML artifact is current`.
+
+## Pha 12 — Bật cron ngoài thật bằng cron-job.org (2026-11-30)
+
+| Việc | Trạng thái | Bằng chứng |
+|---|---|---|
+| Chọn dịch vụ cron miễn phí phù hợp | Xong | cron-job.org: miễn phí, POST + header/body tùy biến, lịch mỗi phút, REST API + lịch sử thực thi |
+| Cấu hình job (URL dispatch, POST, Bearer token, body `refresh-snapshot`, mỗi giờ phút 0 UTC) | Xong trong code, **chờ credential** | `scripts/setup_cron_job.py`, `docs/ops/external-cron.md` |
+| Kiểm chứng bằng run thật đến từ cron-job.org | **Chưa** | cần `CRONJOB_API_KEY` + GitHub PAT (tài khoản của bạn) |
+
+`scripts/setup_cron_job.py --verify` tạo/ cập nhật job qua REST API, tạm đặt lịch **mỗi phút** để cron-job.org
+thực thi ngay, chờ lần chạy thật (`httpStatus 204`), in `executed_at`/`duration_ms`, rồi trả job về lịch mỗi giờ.
+6 test trong `tests/test_setup_cron_job.py` phủ payload, đường tạo mới, đường cập nhật, trường hợp dispatch lỗi
+401 và việc thiếu credential. Token không bao giờ được in ra.
+
+Hai giá trị cần bạn tạo (hướng dẫn từng bước: `docs/ops/external-cron.md`): API key của cron-job.org, và
+GitHub fine-grained PAT chỉ cho repo này với quyền **Actions: Read and write**. Sau đó:
+
+```sh
+set -a; . ./.env.cron; set +a
+python -m scripts.setup_cron_job --verify
+```

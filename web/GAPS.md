@@ -66,16 +66,19 @@ Tài liệu này ghi nhận các trường dữ liệu được đặc tả tron
   `scripts/trigger_refresh.py` để một cron bên ngoài yêu cầu refresh đúng giờ.
 - **Đã kiểm chứng thật**: `python -m scripts.trigger_refresh --reason "..."` → HTTP 204 → run
   `46356970761` success sau 12,5 phút, publish snapshot v20261127.15.
-- **Cần người dùng chọn một nguồn cron** (repo không tự tạo được tài khoản dịch vụ):
-  1. cron-job.org / UptimeRobot (miễn phí): mỗi 60 phút gọi
-     `POST https://api.github.com/repos/tienspz/7_FINAL_DAFBE/dispatches`,
-     header `Authorization: Bearer <token>` + `Accept: application/vnd.github+json`,
-     body `{"event_type":"refresh-snapshot","client_payload":{"reason":"cron-job.org"}}`.
-  2. VPS/PC có crontab: `17 * * * * cd /path/7_FINAL && GITHUB_TOKEN_DISPATCH=... python -m scripts.trigger_refresh`.
-  3. Vercel Cron (sau khi site deploy xong): thêm route serverless gọi cùng endpoint bằng token.
-- **Token**: fine-grained PAT cho repo này với quyền **Actions: read and write** (hoặc classic token có scope
-  `workflow`); đặt ở secret của dịch vụ cron, không commit. `python -m scripts.trigger_refresh --check`
-  xác nhận token đọc được repo trước khi bật lịch.
-- **Giới hạn còn lại**: cho đến khi một nguồn cron ngoài được bật, dữ liệu vẫn có thể già 6–12 giờ. Nếu
-  workflow `hourly-crawl` không chạy 60 ngày, GitHub cũng tự tắt `schedule`, nên cron ngoài còn giữ repo
-  “hoạt động”.
+- **Dịch vụ đã chọn**: **cron-job.org** (miễn phí, không cần thẻ, POST + header/body tùy biến, lịch mỗi phút,
+  có REST API để cấu hình và lấy lịch sử thực thi). Cấu hình chi tiết: `docs/ops/external-cron.md`.
+- **Đã có sẵn trong repo**: `scripts/setup_cron_job.py` tạo/cập nhật job qua REST API của cron-job.org và
+  **tự kiểm chứng** bằng cách cho job chạy ở lịch mỗi phút, chờ một lần thực thi thật (`httpStatus 204`) rồi
+  trả về lịch mỗi giờ; 6 test trong `tests/test_setup_cron_job.py`. `scripts/trigger_refresh.py` là đường dự
+  phòng thủ công/cho VPS crontab.
+- **Cần bạn cung cấp** (repo không tự tạo được tài khoản dịch vụ hay token):
+  1. Tài khoản cron-job.org → Console → **Settings** → **API key**.
+  2. GitHub **fine-grained PAT** chỉ cho `tienspz/7_FINAL_DAFBE`, quyền **Actions: Read and write**.
+  3. Hai giá trị trên trong file `.env.cron` ở gốc repo (đã gitignore), rồi:
+     `set -a; . ./.env.cron; set +a; python -m scripts.setup_cron_job --verify`.
+- **Cách kiểm chứng một run thật**: cron-job.org có lần chạy `httpStatus 204` **và** GitHub có run
+  `event = repository_dispatch` (không phải `schedule`) tạo ngay sau đó, kết thúc success với `Acceptance check`
+  và `Commit and push data` xanh.
+- **Giới hạn còn lại**: cho đến khi job trên cron-job.org được bật, dữ liệu vẫn có thể già 6–12 giờ. Nếu
+  workflow `hourly-crawl` không chạy 60 ngày, GitHub tự tắt `schedule`, nên cron ngoài còn giữ repo “hoạt động”.
