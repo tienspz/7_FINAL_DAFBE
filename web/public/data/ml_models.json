@@ -1,7 +1,7 @@
 {
   "schema_version": "2.1",
-  "snapshot_version": "v20261127.12",
-  "generated_at": "2026-11-30T04:38:27Z",
+  "snapshot_version": "v20261127.13",
+  "generated_at": "2026-11-30T04:47:56Z",
   "data_as_of": "2026-11-27",
   "status": "experimental",
   "headline": {
@@ -30,10 +30,10 @@
       }
     },
     "sha256": {
-      "financials.json": "88f6f70e4f71b57c1cc5320954186530813e7a1b4a8898e7bea19fe20d29ad12",
-      "ai_analysis.json": "137674ba51622d6a4d35383dfe80ba776897b3da0f60d21ea3c126adbff44fb0",
-      "prices/MSFT.json": "46b45dbd8c8ef0d0a131f418ebea6137003a349ccd3f8495aa5767fb24f6265b",
-      "prices/GOOGL.json": "c4cba75bafc437d0879f7585a14098732a6e9cd3f8e34a85b6a8d64c1708ae2d"
+      "financials.json": "8b7b0959a2d4462743d78065b833612599396286b677b522715609f68a8ca80c",
+      "ai_analysis.json": "81a2d50b6ffeb183c4089e611e00331e5e602314077b741a4e4df87f3af570d2",
+      "prices/MSFT.json": "9206c3c98f69f94a27e655839216dd2912dba054ee854b820a9fd9ec41aa052d",
+      "prices/GOOGL.json": "abbd33a67c1629318d5710bc28bbcf55b2f8a805034abe83b897c896f8db6f3d"
     }
   },
   "environment": {
@@ -59,7 +59,7 @@
         "target_quarter": "2026-Q4",
         "last_actual_musd": 127577.0,
         "prediction_musd": 141889.617,
-        "model_prediction_musd": 138832.382,
+        "model_prediction_musd": 138832.381,
         "prediction_source": "growth_persistence",
         "interval_musd": [
           139098.72,
@@ -74,7 +74,7 @@
         "target_quarter": "2026-Q4",
         "last_actual_musd": 92279.0,
         "prediction_musd": 96555.961,
-        "model_prediction_musd": 101181.473,
+        "model_prediction_musd": 101181.475,
         "prediction_source": "growth_persistence",
         "interval_musd": [
           94656.754,
@@ -90,35 +90,35 @@
         "ticker": "GOOGL",
         "calendar_key": "2025-Q1",
         "actual_musd": 96428.0,
-        "prediction_musd": 94696.354,
+        "prediction_musd": 94696.351,
         "baseline_musd": 94942.942
       },
       {
         "ticker": "MSFT",
         "calendar_key": "2025-Q1",
         "actual_musd": 76441.0,
-        "prediction_musd": 73904.581,
+        "prediction_musd": 73904.579,
         "baseline_musd": 73315.69
       },
       {
         "ticker": "GOOGL",
         "calendar_key": "2025-Q2",
         "actual_musd": 102346.0,
-        "prediction_musd": 102419.152,
+        "prediction_musd": 102419.151,
         "baseline_musd": 100440.239
       },
       {
         "ticker": "MSFT",
         "calendar_key": "2025-Q2",
         "actual_musd": 77673.0,
-        "prediction_musd": 77464.287,
+        "prediction_musd": 77464.29,
         "baseline_musd": 77454.277
       },
       {
         "ticker": "GOOGL",
         "calendar_key": "2025-Q3",
         "actual_musd": 113828.0,
-        "prediction_musd": 112582.409,
+        "prediction_musd": 112582.41,
         "baseline_musd": 111854.99
       },
       {
@@ -132,7 +132,7 @@
         "ticker": "GOOGL",
         "calendar_key": "2025-Q4",
         "actual_musd": 109896.0,
-        "prediction_musd": 104167.193,
+        "prediction_musd": 104167.194,
         "baseline_musd": 106471.05
       },
       {
@@ -167,7 +167,7 @@
         "ticker": "MSFT",
         "calendar_key": "2026-Q2",
         "actual_musd": 92279.0,
-        "prediction_musd": 94042.591,
+        "prediction_musd": 94042.59,
         "baseline_musd": 91457.643
       }
     ],
@@ -478,7 +478,7 @@
             "n": 12,
             "mae_log": 0.022834,
             "rmse_log": 0.026439,
-            "r2_log": 0.974816,
+            "r2_log": 0.974815,
             "mape_percent": 2.265,
             "bias_log": -0.005722
           },
@@ -704,7 +704,7 @@
           "n": 14,
           "mae_log": 0.04358,
           "rmse_log": 0.047838,
-          "r2_log": -0.780182,
+          "r2_log": -0.780181,
           "mape_percent": 4.326,
           "bias_log": -0.011589
         }
@@ -717,7 +717,7 @@
           "n": 14,
           "mae_log": 0.033485,
           "rmse_log": 0.038527,
-          "r2_log": -0.154606,
+          "r2_log": -0.154605,
           "mape_percent": 3.318,
           "bias_log": -0.011556
         }
@@ -728,7 +728,7 @@
         "alpha": 3.0,
         "metrics": {
           "n": 14,
-          "mae_log": 0.029972,
+          "mae_log": 0.029971,
           "rmse_log": 0.035528,
           "r2_log": 0.018135,
           "mape_percent": 2.964,
@@ -756,7 +756,7 @@
           "n": 14,
           "mae_log": 0.027595,
           "rmse_log": 0.032901,
-          "r2_log": 0.157972,
+          "r2_log": 0.157973,
           "mape_percent": 2.731,
           "bias_log": -0.011492
         }
@@ -769,7 +769,7 @@
           "n": 14,
           "mae_log": 0.023611,
           "rmse_log": 0.029278,
-          "r2_log": 0.333222,
+          "r2_log": 0.333223,
           "mape_percent": 2.323,
           "bias_log": -0.017912
         }
@@ -909,7 +909,7 @@
           {
             "date": "2022-08-26",
             "score": 0.602406,
-            "daily_return": -0.054094
+            "daily_return": -0.054093
           },
           {
             "date": "2022-09-13",
@@ -929,7 +929,7 @@
           {
             "date": "2022-10-28",
             "score": 0.650288,
-            "daily_return": 0.044133
+            "daily_return": 0.044134
           },
           {
             "date": "2022-11-01",
@@ -959,7 +959,7 @@
           {
             "date": "2023-02-03",
             "score": 0.577077,
-            "daily_return": -0.027474
+            "daily_return": -0.027473
           },
           {
             "date": "2023-02-07",
@@ -999,7 +999,7 @@
           {
             "date": "2023-12-07",
             "score": 0.594273,
-            "daily_return": 0.053145
+            "daily_return": 0.053146
           },
           {
             "date": "2024-01-31",
@@ -1014,7 +1014,7 @@
           {
             "date": "2024-04-26",
             "score": 0.65214,
-            "daily_return": 0.102244
+            "daily_return": 0.102243
           },
           {
             "date": "2024-04-29",
@@ -1029,7 +1029,7 @@
           {
             "date": "2024-05-02",
             "score": 0.576705,
-            "daily_return": 0.016843
+            "daily_return": 0.016844
           },
           {
             "date": "2024-08-05",
@@ -1049,7 +1049,7 @@
           {
             "date": "2024-12-11",
             "score": 0.593273,
-            "daily_return": 0.055247
+            "daily_return": 0.055246
           },
           {
             "date": "2025-02-05",
@@ -1084,7 +1084,7 @@
           {
             "date": "2025-04-11",
             "score": 0.582784,
-            "daily_return": 0.028269
+            "daily_return": 0.028268
           },
           {
             "date": "2025-05-07",
@@ -1318,7 +1318,7 @@
           {
             "date": "2022-02-24",
             "score": 0.694835,
-            "daily_return": 0.051093
+            "daily_return": 0.051094
           },
           {
             "date": "2022-03-09",
@@ -1328,7 +1328,7 @@
           {
             "date": "2022-04-27",
             "score": 0.622018,
-            "daily_return": 0.048109
+            "daily_return": 0.048108
           },
           {
             "date": "2022-04-28",
@@ -1353,12 +1353,12 @@
           {
             "date": "2022-05-18",
             "score": 0.565983,
-            "daily_return": -0.045529
+            "daily_return": -0.04553
           },
           {
             "date": "2022-07-12",
             "score": 0.640313,
-            "daily_return": -0.040981
+            "daily_return": -0.040982
           },
           {
             "date": "2022-07-27",
@@ -1368,7 +1368,7 @@
           {
             "date": "2022-07-28",
             "score": 0.580316,
-            "daily_return": 0.028541
+            "daily_return": 0.02854
           },
           {
             "date": "2022-08-26",
@@ -1393,7 +1393,7 @@
           {
             "date": "2022-10-26",
             "score": 0.686353,
-            "daily_return": -0.077157
+            "daily_return": -0.077156
           },
           {
             "date": "2022-10-27",
@@ -1403,7 +1403,7 @@
           {
             "date": "2022-10-28",
             "score": 0.651811,
-            "daily_return": 0.04022
+            "daily_return": 0.040221
           },
           {
             "date": "2022-10-31",
@@ -1458,7 +1458,7 @@
           {
             "date": "2023-04-27",
             "score": 0.574125,
-            "daily_return": 0.032028
+            "daily_return": 0.032027
           },
           {
             "date": "2023-07-18",
@@ -1493,12 +1493,12 @@
           {
             "date": "2025-04-07",
             "score": 0.599589,
-            "daily_return": -0.005502
+            "daily_return": -0.005503
           },
           {
             "date": "2025-04-08",
             "score": 0.595947,
-            "daily_return": -0.009222
+            "daily_return": -0.009221
           },
           {
             "date": "2025-04-09",
@@ -1518,7 +1518,7 @@
           {
             "date": "2025-04-14",
             "score": 0.574435,
-            "daily_return": -0.001647
+            "daily_return": -0.001648
           },
           {
             "date": "2025-04-15",
@@ -1542,7 +1542,7 @@
           },
           {
             "date": "2025-12-22",
-            "score": 0.562119,
+            "score": 0.562165,
             "daily_return": -0.002058
           },
           {
@@ -1573,7 +1573,7 @@
           {
             "date": "2026-04-15",
             "score": 0.573767,
-            "daily_return": 0.046069
+            "daily_return": 0.046068
           },
           {
             "date": "2026-04-30",
@@ -1718,7 +1718,7 @@
           {
             "date": "2022-02-24",
             "score": 0.694835,
-            "daily_return": 0.051093,
+            "daily_return": 0.051094,
             "intraday_range": 0.080247,
             "volume_change": 0.410265,
             "close": 294.59
@@ -1742,7 +1742,7 @@
           {
             "date": "2022-10-26",
             "score": 0.686353,
-            "daily_return": -0.077157,
+            "daily_return": -0.077156,
             "intraday_range": 0.035622,
             "volume_change": 0.864409,
             "close": 231.32
