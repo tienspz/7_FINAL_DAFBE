@@ -74,3 +74,26 @@ Cách bật (Settings → Secrets and variables → Actions, 3 secret):
 3. `VERCEL_ORG_ID` — Vercel → Team Settings → Team ID (CLI chạy không tương tác cần giá trị này).
 
 Chi tiết và cách xử lý khi domain cũ trả `DEPLOYMENT_NOT_FOUND`: xem `web/GAPS.md` mục 5.
+
+## Pha 11 — Đo cron thật và thêm đường trigger dự phòng (2026-11-30)
+
+| Việc | Trạng thái | Bằng chứng |
+|---|---|---|
+| Khảo sát vì sao dữ liệu không đều | Xong | 54 run `schedule` từ 2026-11-13 đến 2026-11-30: **3,18 run/ngày** thay vì 24; gap median **8,12h**, mean 7,69h, max 12,32h; **0/53** gap ≤ 1,5h; phút khởi động rải 2–59 |
+| Trigger dự phòng ngoài GitHub scheduler | Xong | `repository_dispatch` event `refresh-snapshot` trong `hourly-crawl.yml`; `scripts/trigger_refresh.py` (7 test); ghi trigger + lý do vào Step Summary |
+| Sửa lỗi race khi hai run crawl chạy chồng | Xong | run `46355205065` fail ở bước commit; sửa `scripts/ci_sync_data.py` (autostash + nhận snapshot remote mới hơn); 2 test mới |
+| Kiểm chứng end-to-end bằng dispatch thật | Xong | `python -m scripts.trigger_refresh` → HTTP 204 → run [`46356970761`](https://github.com/tienspz/7_FINAL_DAFBE/actions/runs/46356970761) success sau 12,5 phút, commit `1014e6d` snapshot **v20261127.15** |
+| Gắn dịch vụ cron bên ngoài | **Chưa** | cần tài khoản dịch vụ (cron-job.org / VPS / Vercel cron); hướng dẫn ở `GAPS.md` mục 6 |
+
+Nguyên nhân đo được: GitHub chỉ chạy một phần các mốc `schedule` cho repo công khai — run xuất hiện ở
+phút ngẫu nhiên (2–59) chứ không dồn về phút 17, và số run/ngày chỉ bằng ~13% yêu cầu, nên dữ liệu già đi
+6–12 giờ giữa hai lần cập nhật. Bản thân workflow chạy đúng: 55/60 run kết thúc success (5 failure là lỗi dữ
+liệu/race đã xử lý), thời lượng ~3,4–12,4 phút.
+
+Lỗi thật phát hiện trong lúc kiểm chứng: lần dispatch đầu (`46355205065`) crawl + acceptance đều pass nhưng
+chết ở bước commit vì một run push vừa publish trước — push bị reject rồi `pull --rebase` từ chối chạy vì
+cây làm việc còn file pipeline ghi sau commit. Đã sửa: retry rebase có `--autostash`, và nếu snapshot trên
+`origin/main` đã mới hơn hoặc bằng thì coi như thành công (dữ liệu không hề cũ).
+
+Lệnh kiểm tra: `python -m pytest -q` → **226 passed, 2 skipped**; `python -m scripts.rebuild_ml --check` →
+`ML artifact is current`.

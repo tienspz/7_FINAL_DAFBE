@@ -53,3 +53,29 @@ Tài liệu này ghi nhận các trường dữ liệu được đặc tả tron
   `snapshot_version` trên live khớp `web/public/data/manifest.json`; checksum `ml_models.json` khớp; và
   domain cũ phải được gán lại cho project (hoặc cập nhật lại URL trong `README`/repo homepage).
   Workflow đã tự làm bước so khớp này và fail nếu live lệch snapshot trong repo.
+
+## 6. Cron dữ liệu không đều — số đo và cách bật trigger dự phòng (2026-11-30)
+
+- **Số đo thật** (GitHub Actions API, 54 run `schedule` từ 2026-11-13 đến 2026-11-30): 3,18 run/ngày
+  trong khi workflow khai báo `17 * * * *` (24 run/ngày); gap giữa hai run: min 3,95h, median 8,12h,
+  mean 7,69h, max 12,32h; không có gap nào ≤ 1,5h; phút khởi động rải từ 2 đến 59.
+- **Nguyên nhân**: `schedule` của GitHub Actions là best-effort, không phải cron thật. Với repo công khai,
+  GitHub gộp/bỏ phần lớn mốc giờ khi hệ thống tải cao; run vẫn “đúng lịch” ở nghĩa GitHub tự chọn thời điểm,
+  nên không có cách nào trong YAML bắt nó chạy đủ 24 lần/ngày. Workflow không lỗi: 55/60 run success.
+- **Đã bổ sung**: `repository_dispatch` (`refresh-snapshot`) trong `hourly-crawl.yml` và
+  `scripts/trigger_refresh.py` để một cron bên ngoài yêu cầu refresh đúng giờ.
+- **Đã kiểm chứng thật**: `python -m scripts.trigger_refresh --reason "..."` → HTTP 204 → run
+  `46356970761` success sau 12,5 phút, publish snapshot v20261127.15.
+- **Cần người dùng chọn một nguồn cron** (repo không tự tạo được tài khoản dịch vụ):
+  1. cron-job.org / UptimeRobot (miễn phí): mỗi 60 phút gọi
+     `POST https://api.github.com/repos/tienspz/7_FINAL_DAFBE/dispatches`,
+     header `Authorization: Bearer <token>` + `Accept: application/vnd.github+json`,
+     body `{"event_type":"refresh-snapshot","client_payload":{"reason":"cron-job.org"}}`.
+  2. VPS/PC có crontab: `17 * * * * cd /path/7_FINAL && GITHUB_TOKEN_DISPATCH=... python -m scripts.trigger_refresh`.
+  3. Vercel Cron (sau khi site deploy xong): thêm route serverless gọi cùng endpoint bằng token.
+- **Token**: fine-grained PAT cho repo này với quyền **Actions: read and write** (hoặc classic token có scope
+  `workflow`); đặt ở secret của dịch vụ cron, không commit. `python -m scripts.trigger_refresh --check`
+  xác nhận token đọc được repo trước khi bật lịch.
+- **Giới hạn còn lại**: cho đến khi một nguồn cron ngoài được bật, dữ liệu vẫn có thể già 6–12 giờ. Nếu
+  workflow `hourly-crawl` không chạy 60 ngày, GitHub cũng tự tắt `schedule`, nên cron ngoài còn giữ repo
+  “hoạt động”.
