@@ -11,6 +11,19 @@ on:
         required: false
         default: false
         type: boolean
+      refresh_reason:
+        description: "Free-text reason recorded in the run summary (set by external cron)"
+        required: false
+        default: ""
+        type: string
+  # GitHub honours only a fraction of schedule events for public repositories:
+  # measured 2026-11-13..2026-11-30 this workflow ran 3.18 times a day (median
+  # gap 8.1h, max 12.3h) instead of 24. An external cron can call
+  # ``python -m scripts.trigger_refresh`` (or POST /repos/{repo}/dispatches with
+  # this event type) to get an on-time refresh; GitHub then starts the run within
+  # seconds.
+  repository_dispatch:
+    types: [refresh-snapshot]
   push:
     branches: [main]
     paths-ignore:
@@ -44,6 +57,15 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: true
+
+      - name: Record trigger source
+        run: |
+          reason="${{ inputs.refresh_reason || github.event.client_payload.reason }}"
+          {
+            echo "### Snapshot refresh"
+            echo "- trigger: \`${{ github.event_name }}\`"
+            if [ -n "$reason" ]; then echo "- reason: $reason"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Validate SEC contact user agent
         id: validate

@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Trigger the snapshot refresh workflow from outside GitHub's scheduler.
+
+GitHub only honours a fraction of ``schedule`` crons for public repositories:
+between 2026-11-13 and 2026-11-30 the hourly crawl ran 3.18 times a day with a
+median gap of 8.1 hours, not 24 times a day. This helper lets an external cron
+(cron-job.org, UptimeRobot, a Vercel cron, a VPS crontab) ask for a refresh on
+time; GitHub runs the dispatched workflow within seconds.
+
+The token is read from ``GITHUB_TOKEN_DISPATCH`` and is never printed. Use a
+fine-grained token with *Actions: read and write* on this repository, or a
+classic token with the ``workflow`` scope.
+
+Usage:
+    python -m scripts.trigger_refresh                     # workflow_dispatch
+    python -m scripts.trigger_refresh --event refresh-snapshot   # repository_dispatch
+    python -m scripts.trigger_refresh --check             # authenticate only
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+from typing import Any, Callable
+
+REPOSITORY = "tienspz/7_FINAL_DAFBE"
+WORKFLOW = "hourly-crawl.yml"
+REF = "main"
+EVENT = "refresh-snapshot"
+API_BASE = "https://api.github.com"
+TOKEN_ENV = "GITHUB_TOKEN_DISPATCH"
+USER_AGENT = "aicor-refresh-trigger"
+
+Opener = Callable[..., Any]
+
+
+def _request(
+    url: str,
+    *,
+    token: str,
+    payload: dict[str, Any] | None = None,
+    opener: Opener | None = None,
+    timeout: float = 30.0,
+) -> tuple[int, bytes]:
+    """Return ``(status, body)``; HTTP errors are returned instead of raised."""
+    request = urllib.request.Request(
+        url,
+        data=None if payload is None else json.dumps(payload).encode("utf-8"),
+        method="GET" if payload is None else "POST",
+        headers={
+            "Accept": "application/vnd.github+json",
+            "Authorization": f"Bearer {token}",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": USER_AGENT,
+        },
+    )
+    if payload is not None:
+        request.add_header("Content-Type", "application/json")
+    try:
+        with (opener or urllib.request.urlopen)(request, timeout=timeout) as response:
+            return int(response.status), response.read()
+    except urllib.error.HTTPError as error:
+        return int(error.code), error.read() or b""
+    except urllib.error.URLError as error:
+        return 0, str(error.reason).encode("utf-8", "replace")
+
+
+def dispatch(
+    *,
+    token: str,
+    repository: str = REPOSITORY,
+    workflow: str = WORKFLOW,
+    ref: str = REF,
+    event: str | None = None,
+    reason: str = "external-cron",
+    opener: Opener | None = None,
+) -> int:
+    """Ask GitHub to run the crawl now; 0 when the request was accepted."""
+    if event:
+        # Any cron service can POST /repos/{repo}/dispatches with this event type;
+        # the crawl workflow listens for it alongside schedule/workflow_dispatch.
+        url = f"{API_BASE}/repos/{repository}/dispatches"
+        payload: dict[str, Any] = {
+            "event_type": event,
+            "client_payload": {"reason": reason, "source": "scripts.trigger_refresh"},
+        }
+        expected = (204,)
+    else:
+        url = f"{API_BASE}/repos/{repository}/actions/workflows/{workflow}/dispatches"
+        payload = {"ref": ref, "inputs": {"refresh_reason": reason[:200]}}
+        expected = (204,)
+
+    status, body = _request(url, token=token, payload=payload, opener=opener)
+    if status in expected:
+        print(f"refresh accepted (HTTP {status})")
+        print(f"watch: https://github.com/{repository}/actions/workflows/{workflow}")
+        return 0
+    detail = body.decode("utf-8", "replace").strip()[:400]
+    print(f"refresh rejected (HTTP {status or 'network error'}): {detail}", file=sys.stderr)
+    return 1
+
+
+def check_token(*, token: str, opener: Opener | None = None) -> int:
+    """Confirm the token can see the repository before a cron relies on it."""
+    status, body = _request(f"{API_BASE}/repos/{REPOSITORY}", token=token, opener=opener)
+    if status != 200:
+        print(f"token check failed (HTTP {status or 'network error'})", file=sys.stderr)
+        return 1
+    try:
+        name = json.loads(body)["full_name"]
+    except (KeyError, json.JSONDecodeError):
+        name = REPOSITORY
+    print(f"token can read {name}")
+    return 0
+
+
+def main(argv: list[str] | None = None, opener: Opener | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--event", default=None, help="Use repository_dispatch with this event type")
+    parser.add_argument("--reason", default="external-cron", help="Recorded in the run's payload")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Only verify that the token can read the repository",
+    )
+    args = parser.parse_args(argv)
+
+    token = os.environ.get(TOKEN_ENV, "").strip()
+    if not token:
+        print(
+            f"{TOKEN_ENV} is not set; create a token with Actions: read and write "
+            "and export it before running this script.",
+            file=sys.stderr,
+        )
+        return 2
+    if args.check:
+        return check_token(token=token, opener=opener)
+    return dispatch(token=token, event=args.event, reason=args.reason, opener=opener)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
