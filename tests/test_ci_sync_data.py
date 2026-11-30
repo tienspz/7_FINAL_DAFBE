@@ -47,6 +47,64 @@ def test_changed_semantic_data_is_committed_even_if_today_already_has_commit(mon
     assert ci_sync_data._read_text(ci_sync_data.LAST_COMMIT_PATH) == today
 
 
+def test_rejected_push_defers_to_a_newer_snapshot_already_published(monkeypatch, tmp_path):
+    """Two crawl runs race; the loser must not fail when the winner is fresher."""
+    data_file = _configure_fixture(monkeypatch, tmp_path)
+    ci_sync_data._write_text(ci_sync_data.FINGERPRINT_PATH, "stale-fingerprint")
+    data_file.write_text("symbol,value\nAICOR,9\n", encoding="utf-8")
+
+    commands: list[list[str]] = []
+
+    def fake_run(args: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
+        commands.append(args)
+        if args[:2] == ["git", "push"]:
+            return subprocess.CompletedProcess(args, 1, "", "! [rejected] non-fast-forward")
+        if args[:3] == ["git", "diff", "--cached"]:
+            return subprocess.CompletedProcess(args, 1, "", "")
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr(ci_sync_data, "_run", fake_run)
+    monkeypatch.setattr(ci_sync_data, "_snapshot_generated_at", lambda: "2026-11-30T04:51:00Z")
+    monkeypatch.setattr(
+        ci_sync_data, "_remote_snapshot_generated_at", lambda: "2026-11-30T04:51:30Z"
+    )
+
+    assert ci_sync_data.commit(force=False) == 0
+    assert ["git", "fetch", "origin", "main"] in commands
+    # The newer remote snapshot is kept; no rebase of the losing commit.
+    assert not any(args[:4] == ["git", "pull", "--rebase", "--autostash"] for args in commands)
+
+
+def test_rejected_push_rebases_with_autostash_when_remote_is_older(monkeypatch, tmp_path):
+    """A dirty tree after the commit must not block the retry, as it did on run 46355205065."""
+    data_file = _configure_fixture(monkeypatch, tmp_path)
+    ci_sync_data._write_text(ci_sync_data.FINGERPRINT_PATH, "stale-fingerprint")
+    data_file.write_text("symbol,value\nAICOR,7\n", encoding="utf-8")
+
+    commands: list[list[str]] = []
+    pushes = {"count": 0}
+
+    def fake_run(args: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
+        commands.append(args)
+        if args[:2] == ["git", "push"]:
+            pushes["count"] += 1
+            if pushes["count"] == 1:
+                return subprocess.CompletedProcess(args, 1, "", "! [rejected]")
+        if args[:3] == ["git", "diff", "--cached"]:
+            return subprocess.CompletedProcess(args, 1, "", "")
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr(ci_sync_data, "_run", fake_run)
+    monkeypatch.setattr(ci_sync_data, "_snapshot_generated_at", lambda: "2026-11-30T05:00:00Z")
+    monkeypatch.setattr(
+        ci_sync_data, "_remote_snapshot_generated_at", lambda: "2026-11-30T04:00:00Z"
+    )
+
+    assert ci_sync_data.commit(force=False) == 0
+    assert ["git", "pull", "--rebase", "--autostash", "origin", "main"] in commands
+    assert pushes["count"] == 2
+
+
 def test_unchanged_semantic_data_does_not_create_a_commit(monkeypatch, tmp_path):
     _configure_fixture(monkeypatch, tmp_path)
     fingerprint = ci_sync_data.compute_fingerprint()

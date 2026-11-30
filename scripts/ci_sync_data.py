@@ -147,6 +147,30 @@ def _snapshot_version() -> str:
         return "unknown"
 
 
+def _snapshot_generated_at() -> str:
+    """Return this run's snapshot timestamp, or ``""`` when it is unreadable."""
+    manifest = ROOT / "web" / "public" / "data" / "manifest.json"
+    if not manifest.exists():
+        return ""
+    try:
+        return str(json.loads(manifest.read_text(encoding="utf-8")).get("generated_at", ""))
+    except (OSError, json.JSONDecodeError):
+        return ""
+
+
+def _remote_snapshot_generated_at() -> str:
+    """Return the snapshot timestamp already published on ``origin/main``."""
+    result = _run(
+        ["git", "show", "origin/main:web/public/data/manifest.json"], check=False
+    )
+    if result.returncode != 0:
+        return ""
+    try:
+        return str(json.loads(result.stdout).get("generated_at", ""))
+    except json.JSONDecodeError:
+        return ""
+
+
 def check() -> int:
     current = compute_fingerprint()
     saved = _read_text(FINGERPRINT_PATH)
@@ -190,7 +214,24 @@ def commit(*, force: bool) -> int:
         print(f"push attempt {attempt} failed:\n{pushed.stderr.strip()}", file=sys.stderr)
         if attempt == 3:
             break
-        rebased = _run(["git", "pull", "--rebase", "origin", "main"], check=False)
+        _run(["git", "fetch", "origin", "main"], check=False)
+        # Two crawl runs overlap easily (a push-triggered one and a scheduled or
+        # dispatched one), and the loser's push is rejected. When the winner
+        # already published a snapshot at least as new as this run's, the data is
+        # fresh and there is nothing left to publish.
+        remote_generated_at = _remote_snapshot_generated_at()
+        if remote_generated_at and remote_generated_at >= _snapshot_generated_at():
+            print(
+                "another run already published a newer snapshot "
+                f"({remote_generated_at}); nothing to publish"
+            )
+            return 0
+        # ``--autostash`` matters: the pipeline keeps rewriting artifacts after
+        # they were staged, and plain ``pull --rebase`` refuses to run with a
+        # dirty tree, which is how a rejected push used to become a failed run.
+        rebased = _run(
+            ["git", "pull", "--rebase", "--autostash", "origin", "main"], check=False
+        )
         if rebased.returncode != 0:
             _run(["git", "rebase", "--abort"], check=False)
             print(f"rebase failed:\n{rebased.stderr.strip()}", file=sys.stderr)
