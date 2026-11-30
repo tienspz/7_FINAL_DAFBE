@@ -39,8 +39,20 @@ def _encoded(payload: dict[str, Any]) -> str:
     return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
 
 
+def _normalized_newlines(text: str) -> str:
+    """Return ``text`` with CRLF and lone CR folded to LF.
+
+    A git checkout on Windows with ``core.autocrlf=true`` rewrites every LF to
+    CRLF in the working tree while the stored blob keeps LF, so hashing the raw
+    bytes made ``--check`` report a stale artifact even though the committed
+    file matched the manifest. The checksum is over content, not line endings.
+    """
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
 def _content_checksum(text: str) -> str:
-    return "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest()
+    normalized = _normalized_newlines(text)
+    return "sha256:" + hashlib.sha256(normalized.encode("utf-8")).hexdigest()
 
 
 # Fields that vary by machine but say nothing about the models themselves.
@@ -133,6 +145,9 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return 1
+        # Decode raw bytes (no universal-newline translation) and let
+        # ``_content_checksum`` normalise line endings, so a CRLF checkout and
+        # the LF blob in git produce the same digest.
         artifact_text = artifact_path.read_bytes().decode("utf-8")
         current = _read_json(artifact_path)
         manifest_checksum = manifest.get("checksums", {}).get(ARTIFACT)

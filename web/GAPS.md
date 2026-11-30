@@ -30,3 +30,26 @@ Tài liệu này ghi nhận các trường dữ liệu được đặc tả tron
   `scripts.acceptance_check` cần `SEC_USER_AGENT` nên chỉ chạy được trên CI.
 - Vercel deployment của bản này **chưa có bằng chứng**: môi trường không có `vercel` CLI/token.
   Cron GitHub trên thực tế chạy 5,5–10 giờ/lần dù lịch là mỗi giờ, nên dữ liệu không phải realtime.
+
+## 5. Vercel production — điều gì đang chặn và cách mở khoá (2026-11-30)
+
+- **Hiện trạng**: `https://7-final-dafbe.vercel.app/` trả `404 DEPLOYMENT_NOT_FOUND`
+  ("The deployment could not be found on Vercel").
+- **Nguyên nhân đã kiểm tra**: máy này không có `vercel` CLI, không có biến `VERCEL_*`, không có `.vercel/`
+  (chưa link project) và repo chỉ có hai workflow `ci.yml` + `hourly-crawl.yml` — không có bước deploy nào.
+  Domain đang trỏ tới một deployment/project không còn tồn tại, nên kể cả build đúng cũng không có gì để phục vụ.
+- **Đã bổ sung**: `.github/workflows/deploy-web.yml` (deploy `web/` lên production, chỉ cần secret là chạy).
+- **Cần người dùng làm** (một lần):
+  1. Vercel → Account Settings → **Tokens** → Create Token (scope đúng team chứa site) ⇒ lưu vào secret
+     `VERCEL_TOKEN`.
+  2. Vercel → Project → Settings → General → copy **Project ID** ⇒ secret `VERCEL_PROJECT_ID`.
+  3. Vercel → Team Settings → copy **Team ID** ⇒ secret `VERCEL_ORG_ID` (CLI không tương tác cần giá trị này;
+     workflow vẫn chạy nếu thiếu nhưng có thể lỗi thiếu scope).
+  4. Chạy `Deploy web to Vercel` bằng `workflow_dispatch` (hoặc push bất kỳ thay đổi nào trong `web/**`).
+- **Cách khác không cần token trong repo**: Vercel Dashboard → Add New Project → import
+  `tienspz/7_FINAL_DAFBE`, đặt **Root Directory = `web`**, Framework = Vite, Build = `npm run build`,
+  Output = `dist`. Git integration sẽ tự deploy mỗi push, kể cả commit dữ liệu của bot.
+- **Sau khi deploy, phải xác minh**: `/`, `/ml`, `/data/manifest.json`, `/data/ml_models.json` trả 200;
+  `snapshot_version` trên live khớp `web/public/data/manifest.json`; checksum `ml_models.json` khớp; và
+  domain cũ phải được gán lại cho project (hoặc cập nhật lại URL trong `README`/repo homepage).
+  Workflow đã tự làm bước so khớp này và fail nếu live lệch snapshot trong repo.

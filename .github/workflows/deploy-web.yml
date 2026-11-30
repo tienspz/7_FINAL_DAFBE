@@ -1,0 +1,123 @@
+name: Deploy web to Vercel
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aicor-deploy-web
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+
+    steps:
+      # Deploying needs a token; without it the job reports the specific missing
+      # secret instead of failing with an opaque CLI authentication error.
+      - name: Validate Vercel credentials
+        id: validate
+        working-directory: .
+        run: |
+          missing=""
+          [ -z "$VERCEL_TOKEN" ] && missing="$missing VERCEL_TOKEN"
+          [ -z "$VERCEL_PROJECT_ID" ] && missing="$missing VERCEL_PROJECT_ID"
+          if [ -n "$missing" ]; then
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Skipping Vercel deploy: missing repository secret(s):$missing"
+            {
+              echo "## Vercel deploy skipped"
+              echo "Missing repository secret(s): \`$missing\`."
+              echo "Add them in Settings → Secrets and variables → Actions (see web/GAPS.md §5)."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ -z "$VERCEL_ORG_ID" ]; then
+            echo "::warning::VERCEL_ORG_ID is empty; the CLI will try to infer the team from the token. Add the Team ID if the deploy reports a missing scope."
+          fi
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout repository
+        if: steps.validate.outputs.deploy == 'true'
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        if: steps.validate.outputs.deploy == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        if: steps.validate.outputs.deploy == 'true'
+        run: npm ci
+
+      # The local build is the gate: broken TypeScript or a failing bundle must
+      # stop before a production deployment is requested.
+      - name: Typecheck
+        if: steps.validate.outputs.deploy == 'true'
+        run: npm run typecheck
+
+      - name: Build
+        if: steps.validate.outputs.deploy == 'true'
+        run: npm run build
+
+      - name: Deploy to Vercel production
+        if: steps.validate.outputs.deploy == 'true'
+        id: deploy
+        run: |
+          set -o pipefail
+          npx --yes vercel@68 deploy --prod --yes --token="$VERCEL_TOKEN" 2>&1 | tee deploy.log
+          url="$(grep -Eo 'https://[a-z0-9.-]+\.vercel\.app' deploy.log | tail -n 1)"
+          if [ -z "$url" ]; then
+            echo "::error::Vercel CLI did not print a deployment URL."
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployed: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      # A printed URL is not proof that the site serves the newest snapshot.
+      - name: Smoke test the deployment
+        if: steps.validate.outputs.deploy == 'true'
+        working-directory: .
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          set -euo pipefail
+          for path in / /ml /data/manifest.json /data/ml_models.json; do
+            code="$(curl -sS -o /dev/null -w '%{http_code}' --retry 5 --retry-delay 5 --retry-all-errors "$DEPLOY_URL$path")"
+            echo "$path -> $code"
+            [ "$code" = "200" ]
+          done
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          base = os.environ["DEPLOY_URL"]
+          with urllib.request.urlopen(f"{base}/data/manifest.json") as response:
+              deployed = json.load(response)
+          with open("web/public/data/manifest.json", encoding="utf-8") as handle:
+              committed = json.load(handle)
+          assert deployed["snapshot_version"] == committed["snapshot_version"], (
+              deployed["snapshot_version"],
+              committed["snapshot_version"],
+          )
+          assert deployed["checksums"]["ml_models.json"] == committed["checksums"]["ml_models.json"]
+          print(f"live snapshot {deployed['snapshot_version']} matches the repository")
+          PY

@@ -47,3 +47,30 @@ baseline; `/data/overview.json` và mọi con số hiển thị vẫn lấy từ
 - Lần push đầu fail vì `requirements.txt` thiếu `scikit-learn`; đã sửa và thêm test guard.
 - Vercel: `7-final-dafbe.vercel.app` trả `404 DEPLOYMENT_NOT_FOUND`; chưa có CLI/token ⇒ production
   **chưa xác minh**.
+
+## Pha 10 — Checksum trên Windows + deploy Vercel tự động (2026-11-30)
+
+| Việc | Trạng thái | Bằng chứng |
+|---|---|---|
+| `python -m scripts.rebuild_ml --check` chuẩn hoá newline trước khi băm | Xong | `scripts/rebuild_ml.py` (`_normalized_newlines`); test `test_rebuild_check_hashes_content_not_line_endings`, `test_rebuild_check_still_rejects_a_wrong_checksum` |
+| Workflow deploy `web/` lên Vercel production | Xong, **chờ secret** | `.github/workflows/deploy-web.yml` |
+| Production live đúng snapshot | Chưa có | thiếu `VERCEL_TOKEN` / `VERCEL_PROJECT_ID` (và thường cần `VERCEL_ORG_ID`) |
+
+Bối cảnh: checkout Windows với `core.autocrlf=true` ghi `web/public/data/ml_models.json` thành CRLF
+(96 274 byte, 3 273 CRLF) trong khi blob trong git là LF (93 001 byte, sha256 `967fa285…41a7ab4`).
+`--check` cũ băm bytes của working tree nên báo stale sai dù dữ liệu đúng; giờ cả hai phía băm nội dung sau
+khi quy CRLF/CR về LF, nên blob trong git, bản checkout Linux của CI và bản checkout Windows cho cùng digest.
+
+Workflow `deploy-web` chạy khi push `main` có thay đổi trong `web/**` (bao gồm commit dữ liệu của bot) hoặc
+dispatch tay: kiểm tra secret → `npm ci` → `typecheck` → `build` → `vercel deploy --prod` → smoke test
+`/`, `/ml`, `/data/manifest.json`, `/data/ml_models.json` trả 200 và so `snapshot_version` cùng checksum
+`ml_models.json` của bản live với bản trong repo. Thiếu secret thì job ghi cảnh báo + Step Summary thay vì
+fail khó hiểu.
+
+Cách bật (Settings → Secrets and variables → Actions, 3 secret):
+
+1. `VERCEL_TOKEN` — Vercel → Account Settings → Tokens → Create Token (chọn scope là team/project chứa site).
+2. `VERCEL_PROJECT_ID` — Vercel → Project → Settings → General → Project ID.
+3. `VERCEL_ORG_ID` — Vercel → Team Settings → Team ID (CLI chạy không tương tác cần giá trị này).
+
+Chi tiết và cách xử lý khi domain cũ trả `DEPLOYMENT_NOT_FOUND`: xem `web/GAPS.md` mục 5.

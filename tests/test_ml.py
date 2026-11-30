@@ -218,6 +218,51 @@ def test_ml_runtime_dependencies_are_declared() -> None:
         assert package in declared, f"{package} is imported by pipeline/ml but missing from requirements.txt"
 
 
+def test_rebuild_check_hashes_content_not_line_endings(tmp_path: Path, monkeypatch) -> None:
+    """A CRLF checkout must not look stale next to the LF blob in git.
+
+    Windows runs with ``core.autocrlf=true`` receive ``ml_models.json`` with CRLF
+    while the committed blob and the manifest checksum use LF. Hashing the raw
+    working-tree bytes made ``--check`` fail on correct data.
+    """
+    from scripts import rebuild_ml
+
+    payload = json.loads((DATA_DIR / "ml_models.json").read_text(encoding="utf-8"))
+    lf_text = rebuild_ml._encoded(payload)
+    crlf_text = lf_text.replace("\n", "\r\n")
+    assert rebuild_ml._content_checksum(lf_text) == rebuild_ml._content_checksum(crlf_text)
+
+    checksum = rebuild_ml._content_checksum(lf_text)
+    (tmp_path / "ml_models.json").write_bytes(crlf_text.encode("utf-8"))
+    (tmp_path / "manifest.json").write_text(
+        json.dumps({"checksums": {"ml_models.json": checksum}}), encoding="utf-8"
+    )
+    monkeypatch.setattr(rebuild_ml, "WEB_DATA_DIR", tmp_path)
+    monkeypatch.setattr(
+        rebuild_ml, "build_ml_payload_from_snapshot", lambda *args, **kwargs: payload
+    )
+    assert rebuild_ml.main(["--check"]) == 0
+
+
+def test_rebuild_check_still_rejects_a_wrong_checksum(tmp_path: Path, monkeypatch) -> None:
+    """Normalising newlines must not turn the check into a rubber stamp."""
+    from scripts import rebuild_ml
+
+    payload = json.loads((DATA_DIR / "ml_models.json").read_text(encoding="utf-8"))
+    (tmp_path / "ml_models.json").write_text(
+        rebuild_ml._encoded(payload), encoding="utf-8", newline="\n"
+    )
+    (tmp_path / "manifest.json").write_text(
+        json.dumps({"checksums": {"ml_models.json": "sha256:" + "0" * 64}}),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(rebuild_ml, "WEB_DATA_DIR", tmp_path)
+    monkeypatch.setattr(
+        rebuild_ml, "build_ml_payload_from_snapshot", lambda *args, **kwargs: payload
+    )
+    assert rebuild_ml.main(["--check"]) == 1
+
+
 def test_rebuild_check_ignores_interpreter_patch_version() -> None:
     """Cross-machine checks must not fail on a runtime version string alone."""
     from scripts.rebuild_ml import _comparable
