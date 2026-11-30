@@ -8,9 +8,15 @@ calls ``POST /repos/tienspz/7_FINAL_DAFBE/dispatches`` with event type
 This helper drives the cron-job.org REST API (free tier, 100 API calls/day):
 
 * ``--status``  show the job, its schedule and its last executions
-* ``--verify``  create/update the job, let cron-job.org fire it once on a
-  one-minute schedule, confirm the execution reached GitHub, then restore the
-  hourly schedule
+* ``--verify``  create/update the job, arm one single execution in the next
+  minute, confirm that execution reached GitHub, then restore the hourly
+  schedule
+
+The verification deliberately never widens the schedule to "every minute":
+every cron-job.org execution starts a full crawl run on GitHub, so a one-minute
+schedule plus a polling window used to launch 2-3 overlapping runs. Arming a
+single minute-of-hour fires at most once per hour, so the window can be short
+without creating duplicates.
 
 Credentials are read from the environment and never printed:
 
@@ -41,6 +47,13 @@ GITHUB_TOKEN_ENV = "GITHUB_TOKEN_DISPATCH"
 
 # cron-job.org RequestMethod: 1 = POST.
 _POST = 1
+# How long ``--verify`` waits for the single armed execution. A one-minute
+# schedule with a 6 s poll used to sit through 2-3 fires; the minute-of-hour
+# schedule below fires at most once per hour, and the window stays well under
+# that so a missed execution is reported instead of retried.
+VERIFY_WINDOW_SECONDS = 90
+POLL_SECONDS = 5
+VERIFY_ATTEMPTS = max(1, VERIFY_WINDOW_SECONDS // POLL_SECONDS)
 Opener = Callable[..., Any]
 
 
@@ -82,8 +95,12 @@ def _decode(body: bytes) -> Any:
         return body.decode("utf-8", "replace")[:400]
 
 
-def build_job(github_token: str, *, every_minute: bool = False) -> dict[str, Any]:
-    """Return the job payload: POST to the dispatch API with a Bearer token."""
+def build_job(github_token: str, *, minute: int | None = None) -> dict[str, Any]:
+    """Return the job payload: POST to the dispatch API with a Bearer token.
+
+    ``minute`` defaults to the hourly schedule (``[0]``); pass one minute of the
+    hour to arm a single verification execution.
+    """
     schedule: dict[str, Any] = {
         "timezone": "UTC",
         "expiresAt": 0,
@@ -91,7 +108,7 @@ def build_job(github_token: str, *, every_minute: bool = False) -> dict[str, Any
         "mdays": [-1],
         "months": [-1],
         "wdays": [-1],
-        "minutes": [-1] if every_minute else [0],
+        "minutes": [0 if minute is None else int(minute) % 60],
     }
     return {
         "job": {
@@ -118,6 +135,16 @@ def build_job(github_token: str, *, every_minute: bool = False) -> dict[str, Any
             "notification": {"onFailure": True, "onDisable": True},
         }
     }
+
+
+def next_minute(now: float | None = None) -> int:
+    """Return the minute-of-hour of the next cron-job.org tick.
+
+    A single minute-of-hour repeats only once an hour, so arming it triggers at
+    most one crawl run no matter how long the caller watches the history.
+    """
+    current = time.time() if now is None else float(now)
+    return int(current // 60 + 1) % 60
 
 
 def find_job(jobs: list[dict[str, Any]]) -> dict[str, Any] | None:
@@ -149,8 +176,8 @@ def _ensure_job(api_key: str, token: str, *, opener: Opener | None) -> int:
     return int(body["jobId"])
 
 
-def _set_every_minute(api_key: str, job_id: int, *, every_minute: bool, opener: Opener | None) -> None:
-    payload = build_job("placeholder", every_minute=every_minute)
+def _set_schedule(api_key: str, job_id: int, *, minute: int, opener: Opener | None) -> None:
+    payload = build_job("placeholder", minute=minute)
     # Only the schedule is patched here; the stored token stays untouched.
     status, _ = _call(
         "PATCH",
@@ -170,18 +197,24 @@ def _wait_for_execution(
     since: int,
     opener: Opener | None,
     sleep: Callable[[float], None],
-    attempts: int = 30,
-) -> dict[str, Any] | None:
+    attempts: int = VERIFY_ATTEMPTS,
+) -> tuple[dict[str, Any] | None, int]:
+    """Return the earliest execution since ``since`` and how many were seen."""
     for _ in range(attempts):
         status, body = _call(
             "GET", f"/jobs/{job_id}/history", api_key=api_key, opener=opener
         )
         if status == 200 and isinstance(body, dict):
-            for item in body.get("history", []):
-                if int(item.get("date", 0)) >= since and item.get("httpStatus"):
-                    return item
-        sleep(6)
-    return None
+            runs = [
+                item
+                for item in body.get("history", [])
+                if int(item.get("date", 0)) >= since and item.get("httpStatus")
+            ]
+            if runs:
+                runs.sort(key=lambda item: int(item.get("date", 0)))
+                return runs[0], len(runs)
+        sleep(POLL_SECONDS)
+    return None, 0
 
 
 def status(api_key: str, *, opener: Opener | None = None) -> int:
@@ -220,24 +253,38 @@ def verify(
     opener: Opener | None = None,
     sleep: Callable[[float], None] = time.sleep,
 ) -> int:
-    """Create the hourly job, prove one real execution, then restore hourly."""
+    """Create the hourly job, prove exactly one real execution, restore hourly."""
     job_id = _ensure_job(api_key, token, opener=opener)
+    minute = next_minute()
     since = int(time.time()) - 5
-    print("switching the job to every-minute for one verification run")
-    _set_every_minute(api_key, job_id, every_minute=True, opener=opener)
+    print(
+        f"arming one verification run at minute {minute:02d} UTC "
+        f"(waiting up to {VERIFY_WINDOW_SECONDS}s)"
+    )
+    _set_schedule(api_key, job_id, minute=minute, opener=opener)
     try:
-        item = _wait_for_execution(
+        item, observed = _wait_for_execution(
             api_key, job_id, since=since, opener=opener, sleep=sleep
         )
     finally:
-        _set_every_minute(api_key, job_id, every_minute=False, opener=opener)
+        _set_schedule(api_key, job_id, minute=0, opener=opener)
     if item is None:
         print("no cron-job.org execution observed; check the job in the console", file=sys.stderr)
         return 1
+    if observed > 1:
+        # Should not happen with a single minute-of-hour, but say so instead of
+        # silently starting several crawl runs.
+        print(
+            f"warning: {observed} executions observed since arming the job; "
+            "only the earliest is reported",
+            file=sys.stderr,
+        )
     print(
         json.dumps(
             {
                 "jobId": job_id,
+                "verification_minute": minute,
+                "executions_observed": observed,
                 "executed_at": item.get("date"),
                 "planned_at": item.get("datePlanned"),
                 "httpStatus": item.get("httpStatus"),

@@ -106,10 +106,16 @@ Lệnh kiểm tra: `python -m pytest -q` → **226 passed, 2 skipped**; `python 
 | Cấu hình job (URL dispatch, POST, Bearer token, body `refresh-snapshot`, mỗi giờ phút 0 UTC) | Xong trong code, **chờ credential** | `scripts/setup_cron_job.py`, `docs/ops/external-cron.md` |
 | Kiểm chứng bằng run thật đến từ cron-job.org | **Chưa** | cần `CRONJOB_API_KEY` + GitHub PAT (tài khoản của bạn) |
 
-`scripts/setup_cron_job.py --verify` tạo/ cập nhật job qua REST API, tạm đặt lịch **mỗi phút** để cron-job.org
-thực thi ngay, chờ lần chạy thật (`httpStatus 204`), in `executed_at`/`duration_ms`, rồi trả job về lịch mỗi giờ.
-6 test trong `tests/test_setup_cron_job.py` phủ payload, đường tạo mới, đường cập nhật, trường hợp dispatch lỗi
-401 và việc thiếu credential. Token không bao giờ được in ra.
+`scripts/setup_cron_job.py --verify` tạo/ cập nhật job qua REST API, **chỉ đặt job vào một phút duy nhất trong
+giờ** (phút kế tiếp), chờ tối đa 90 giây cho lần chạy thật (`httpStatus 204`), in `executed_at`/`duration_ms`/
+`executions_observed`, rồi trả job về lịch mỗi giờ. Lịch “mỗi phút” trước đây kích hoạt 2–3 run crawl chồng
+nhau; phút-đơn-chọn lặp lại sau 60 phút nên tối đa một run. 8 test trong `tests/test_setup_cron_job.py` phủ
+payload, phút kế tiếp (kể cả wrap), đường tạo mới, đường cập nhật, cảnh báo khi thấy nhiều hơn một execution,
+dispatch lỗi 401 và việc thiếu credential. Token không bao giờ được in ra.
+
+| Việc | Trạng thái | Bằng chứng |
+|---|---|---|
+| Cảnh báo snapshot quá cũ (cron chết im lặng) | Xong | `scripts/check_snapshot_age.py` + bước `Warn when the previous snapshot is too old` trong `hourly-crawl.yml`; 8 test trong `tests/test_check_snapshot_age.py` |
 
 Hai giá trị cần bạn tạo (hướng dẫn từng bước: `docs/ops/external-cron.md`): API key của cron-job.org, và
 GitHub fine-grained PAT chỉ cho repo này với quyền **Actions: Read and write**. Sau đó:

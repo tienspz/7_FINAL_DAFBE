@@ -67,6 +67,14 @@ jobs:
             if [ -n "$reason" ]; then echo "- reason: $reason"; fi
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # A silent cron death (disabled job, expired dispatch token, schedule only)
+      # looks like a healthy site serving an old snapshot. Warn on the run that
+      # finally happens, and keep it non-fatal so the crawl still runs.
+      - name: Warn when the previous snapshot is too old
+        if: always()
+        # setup-python has not run yet, so use the runner's system python3.
+        run: python3 -m scripts.check_snapshot_age --max-age-hours 3
+
       - name: Validate SEC contact user agent
         id: validate
         run: |

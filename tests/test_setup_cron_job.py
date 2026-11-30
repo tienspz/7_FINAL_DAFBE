@@ -54,10 +54,18 @@ def test_build_job_posts_the_repository_dispatch_event() -> None:
     assert job["notification"]["onFailure"] is True
 
 
-def test_build_job_can_run_every_minute_for_verification() -> None:
-    job = setup_cron_job.build_job(TOKEN, every_minute=True)["job"]
+def test_build_job_can_arm_a_single_minute_for_verification() -> None:
+    job = setup_cron_job.build_job(TOKEN, minute=37)["job"]
 
-    assert job["schedule"]["minutes"] == [-1]
+    assert job["schedule"]["minutes"] == [37]
+    assert job["schedule"]["hours"] == [-1]
+
+
+def test_next_minute_wraps_inside_the_hour() -> None:
+    assert setup_cron_job.next_minute(now=0) == 1
+    assert setup_cron_job.next_minute(now=30 * 60 + 20) == 31
+    # 23:59 is the last tick of the hour; the next one restarts at minute 0.
+    assert setup_cron_job.next_minute(now=59 * 60 + 59) == 0
 
 
 def test_find_job_matches_the_refresh_job_only() -> None:
@@ -89,6 +97,12 @@ def test_verify_creates_the_job_proves_one_execution_and_restores_hourly(monkeyp
     assert methods[1][0] == "PUT"
     created = json.loads(transport.requests[1].data)["job"]
     assert created["extendedData"]["headers"]["Authorization"] == f"Bearer {TOKEN}"
+    # Verification must arm exactly one minute of the hour, never every minute:
+    # each cron-job.org execution starts a full crawl run on GitHub.
+    armed = json.loads(transport.requests[2].data)["job"]["schedule"]
+    assert armed["minutes"] != [-1]
+    assert len(armed["minutes"]) == 1
+    assert 0 <= armed["minutes"][0] <= 59
     # The last call must put the job back on the hourly schedule.
     restored = json.loads(transport.requests[-1].data)["job"]["schedule"]
     assert restored["minutes"] == [0]
@@ -99,7 +113,7 @@ def test_verify_creates_the_job_proves_one_execution_and_restores_hourly(monkeyp
     assert "204" in output.out
 
 
-def test_verify_reports_a_failed_dispatch(monkeypatch) -> None:
+def test_verify_reports_a_failed_dispatch() -> None:
     transport = _Transport(
         [
             (200, {"jobs": [{"jobId": 7, "title": setup_cron_job.JOB_TITLE}]}),
@@ -110,6 +124,27 @@ def test_verify_reports_a_failed_dispatch(monkeypatch) -> None:
     )
 
     assert setup_cron_job.verify(API_KEY, TOKEN, opener=transport, sleep=lambda _: None) == 1
+
+
+def test_verify_warns_when_more_than_one_execution_is_observed(capsys) -> None:
+    transport = _Transport(
+        [
+            (200, {"jobs": [{"jobId": 7, "title": setup_cron_job.JOB_TITLE}]}),
+            (200, {}),   # PATCH updating the job payload
+            (200, {}),   # PATCH arming the single minute
+            (200, {"history": [
+                {"date": 4102444800, "httpStatus": 204, "status": 1},
+                {"date": 4102444860, "httpStatus": 204, "status": 1},
+            ]}),
+            (200, {}),   # PATCH back to hourly
+        ]
+    )
+
+    assert setup_cron_job.verify(API_KEY, TOKEN, opener=transport, sleep=lambda _: None) == 0
+
+    captured = capsys.readouterr()
+    assert "2 executions observed" in captured.err
+    assert "\"executions_observed\": 2" in captured.out
 
 
 def test_main_requires_both_credentials(monkeypatch, capsys) -> None:

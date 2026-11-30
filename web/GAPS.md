@@ -69,9 +69,16 @@ Tài liệu này ghi nhận các trường dữ liệu được đặc tả tron
 - **Dịch vụ đã chọn**: **cron-job.org** (miễn phí, không cần thẻ, POST + header/body tùy biến, lịch mỗi phút,
   có REST API để cấu hình và lấy lịch sử thực thi). Cấu hình chi tiết: `docs/ops/external-cron.md`.
 - **Đã có sẵn trong repo**: `scripts/setup_cron_job.py` tạo/cập nhật job qua REST API của cron-job.org và
-  **tự kiểm chứng** bằng cách cho job chạy ở lịch mỗi phút, chờ một lần thực thi thật (`httpStatus 204`) rồi
-  trả về lịch mỗi giờ; 6 test trong `tests/test_setup_cron_job.py`. `scripts/trigger_refresh.py` là đường dự
-  phòng thủ công/cho VPS crontab.
+  **tự kiểm chứng** bằng cách đặt job vào **một phút duy nhất** của giờ, chờ (tối đa 90 giây) một lần thực thi
+  thật (`httpStatus 204`) rồi trả về lịch mỗi giờ; 8 test trong `tests/test_setup_cron_job.py`.
+  `scripts/trigger_refresh.py` là đường dự phòng thủ công/cho VPS crontab.
+- **Sửa rủi ro chồng run**: lịch “mỗi phút” trong lúc verify kích hoạt 2–3 run crawl, và các run này tranh nhau
+  push dữ liệu. Nay verify chỉ dùng một phút của giờ (lặp lại sau 60 phút) và cửa sổ chờ 90 giây, nên tối đa
+  một run cho mỗi lần verify.
+- **Cảnh báo cron chết im lặng**: `scripts/check_snapshot_age.py` (+ bước đầu tiên của `hourly-crawl`,
+  `--max-age-hours 3`, mặc định không fail run) cảnh báo khi `generated_at` của snapshot đã publish cũ hơn 3 giờ
+  — tức ba nhịp refresh bị lỡ — vì site vẫn trả 200 dù cron đã ngừng. 8 test trong
+  `tests/test_check_snapshot_age.py`.
 - **Cần bạn cung cấp** (repo không tự tạo được tài khoản dịch vụ hay token):
   1. Tài khoản cron-job.org → Console → **Settings** → **API key**.
   2. GitHub **fine-grained PAT** chỉ cho `tienspz/7_FINAL_DAFBE`, quyền **Actions: Read and write**.

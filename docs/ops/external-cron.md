@@ -56,8 +56,11 @@ token không thấy repo hoặc workflow.
    python -m scripts.setup_cron_job --status     # xem lịch và lần chạy kế tiếp
    ```
 
-`--verify` tạo/ cập nhật job ở lịch **mỗi phút**, chờ cron-job.org thực thi thật, in ra `executed_at`,
-`httpStatus` (`204` là đạt) rồi **trả job về lịch mỗi giờ**. Không in token ra màn hình.
+`--verify` chỉ đặt job vào **một phút duy nhất trong giờ** (phút kế tiếp) rồi chờ tối đa 90 giây để
+cron-job.org thực thi thật, in ra `executed_at`, `httpStatus` (`204` là đạt), `executions_observed` rồi
+**trả job về lịch mỗi giờ**. Vì mỗi lần cron-job.org gọi dispatch là một run crawl đầy đủ trên GitHub, lịch
+“mỗi phút” trước đây tạo ra 2–3 run chồng nhau; phút-đơn-chọn lặp lại sau 60 phút nên chỉ kích hoạt tối đa
+một run. Không in token ra màn hình.
 
 ### B. Bạn tự bấm trong Console
 
@@ -75,11 +78,29 @@ Lần kiểm chứng đầu tiên (dispatch thủ công bằng `scripts/trigger_
 [`46356970761`](https://github.com/tienspz/7_FINAL_DAFBE/actions/runs/46356970761): success sau 12,5 phút,
 publish snapshot `v20261127.15`.
 
+## Cảnh báo khi cron chết im lặng
+
+Site vẫn trả 200 dù cron đã ngừng: dữ liệu chỉ cũ dần. Vì vậy mỗi run `hourly-crawl` bắt đầu bằng
+`python -m scripts.check_snapshot_age --max-age-hours 3`: nếu `generated_at` của snapshot đã publish cũ hơn
+3 giờ (ba nhịp refresh bị lỡ) thì run ghi annotation `::warning::` và một dòng trong Step Summary, nhưng
+không làm fail run. Chạy tay:
+
+```sh
+python -m scripts.check_snapshot_age                    # ngưỡng mặc định 3 giờ
+python -m scripts.check_snapshot_age --strict           # exit 1 khi quá cũ
+AICOR_SNAPSHOT_ALERT_HOURS=2 python -m scripts.check_snapshot_age
+```
+
+Ngưỡng 3 giờ vừa đủ: cron ngoài chạy mỗi giờ nên snapshot bình thường trẻ hơn 1,2 giờ (đo trên 40 commit
+gần nhất của `web/public/data/manifest.json`), còn lịch `schedule` mặc định của GitHub có gap median 8,1 giờ
+nên sẽ bị cảnh báo đúng.
+
 ## Bảo mật và vận hành
 
 - Token nằm trong header của job ở cron-job.org; dùng token riêng, chỉ quyền Actions trên đúng repo này, và
   thu hồi (revoke) nếu nghi ngờ lộ. Không dùng token cá nhân đang lưu cho `git push`.
 - Token hết hạn thì job trả `401`; cron-job.org gửi email cảnh báo và tự tắt sau hơn 25 lần lỗi liên tiếp.
 - Nếu một giờ không có run nào trong Actions, xem lịch sử job ở Console trước; lỗi thường là token hết hạn
-  hoặc GitHub đổi endpoint.
+  hoặc GitHub đổi endpoint. Warning `Snapshot … đã cũ … giờ` trong Step Summary của run kế tiếp là dấu hiệu
+  đã có một quãng không publish snapshot nào.
 - Workflow `hourly-crawl` vẫn giữ `schedule` để làm lớp dự phòng ngược lại (cron ngoài chết thì vẫn có dữ liệu).
