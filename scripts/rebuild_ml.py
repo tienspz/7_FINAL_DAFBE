@@ -20,7 +20,7 @@ from typing import Any
 
 from pipeline.config import WEB_DATA_DIR, load_yaml
 from pipeline.ml.runner import build_ml_payload_from_snapshot
-from pipeline.util import atomic_write_text, write_json
+from pipeline.util import atomic_write_text, json_safe, write_json
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 VERIFIED_MANIFEST = PROJECT_ROOT / "data" / "verified" / "manifest.json"
@@ -41,6 +41,25 @@ def _encoded(payload: dict[str, Any]) -> str:
 
 def _content_checksum(text: str) -> str:
     return "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+# Fields that vary by machine but say nothing about the models themselves.
+_RUNTIME_FIELDS = ("python",)
+
+
+def _comparable(payload: dict[str, Any]) -> dict[str, Any]:
+    """Drop runtime-only metadata before comparing two builds of one snapshot.
+
+    The interpreter patch version differs between a laptop and the CI runner, so
+    comparing it made every cross-machine ``--check`` report a false stale
+    artifact even when each model output was identical.
+    """
+    clone = json.loads(json.dumps(payload, ensure_ascii=False))
+    environment = clone.get("environment")
+    if isinstance(environment, dict):
+        for name in _RUNTIME_FIELDS:
+            environment.pop(name, None)
+    return clone
 
 
 def refresh_snapshot(
@@ -65,7 +84,10 @@ def refresh_snapshot(
     if payload.get("snapshot_version") != manifest.get("snapshot_version"):
         raise ValueError("ML payload snapshot does not match the manifest")
 
-    text = _encoded(payload)
+    # Hash exactly the bytes that are written. Serializing once for the checksum
+    # and again inside write_json produced a manifest checksum that did not match
+    # the published file.
+    text = _encoded(json_safe(payload))
     checksums = dict(manifest.get("checksums", {}))
     checksums[ARTIFACT] = _content_checksum(text)
     files = dict(manifest.get("files", {}))
@@ -81,7 +103,7 @@ def refresh_snapshot(
     }
     encoded_manifest = _encoded(updated_manifest)
 
-    write_json(web_data_dir / ARTIFACT, payload)
+    atomic_write_text(web_data_dir / ARTIFACT, text)
     atomic_write_text(web_data_dir / "manifest.json", encoded_manifest)
     if verified_manifest_path.is_file():
         atomic_write_text(verified_manifest_path, encoded_manifest)
@@ -104,14 +126,32 @@ def main(argv: list[str] | None = None) -> int:
         payload = build_ml_payload_from_snapshot(
             WEB_DATA_DIR, load_yaml("thresholds.yaml").get("ml")
         )
-        current = _read_json(artifact_path) if artifact_path.is_file() else None
         manifest = _read_json(WEB_DATA_DIR / "manifest.json")
-        expected = _content_checksum(_encoded(payload))
-        if current == payload and manifest.get("checksums", {}).get(ARTIFACT) == expected:
+        if not artifact_path.is_file():
+            print(
+                "ML artifact is missing; run python -m scripts.rebuild_ml",
+                file=sys.stderr,
+            )
+            return 1
+        artifact_text = artifact_path.read_bytes().decode("utf-8")
+        current = _read_json(artifact_path)
+        manifest_checksum = manifest.get("checksums", {}).get(ARTIFACT)
+        file_checksum = _content_checksum(artifact_text)
+        content_matches = _comparable(current) == _comparable(payload)
+        checksum_matches = manifest_checksum == file_checksum
+        if content_matches and checksum_matches:
             print(f"ML artifact is current: {payload['snapshot_version']}")
             return 0
+        reasons: list[str] = []
+        if not content_matches:
+            reasons.append("model inputs or outputs changed")
+        if not checksum_matches:
+            reasons.append(
+                f"manifest checksum {manifest_checksum!r} != file {file_checksum!r}"
+            )
         print(
-            "ML artifact is stale; run python -m scripts.rebuild_ml to refresh.",
+            "ML artifact is stale (" + "; ".join(reasons) + "); "
+            "run python -m scripts.rebuild_ml to refresh.",
             file=sys.stderr,
         )
         return 1

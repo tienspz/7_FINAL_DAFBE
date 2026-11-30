@@ -216,3 +216,15 @@ def test_ml_runtime_dependencies_are_declared() -> None:
         if module not in imported:
             continue
         assert package in declared, f"{package} is imported by pipeline/ml but missing from requirements.txt"
+
+
+def test_rebuild_check_ignores_interpreter_patch_version() -> None:
+    """Cross-machine checks must not fail on a runtime version string alone."""
+    from scripts.rebuild_ml import _comparable
+
+    base = {"environment": {"python": "3.14.7", "numpy": "2.4.6"}, "value": 1}
+    other = {"environment": {"python": "3.14.10", "numpy": "2.4.6"}, "value": 1}
+    assert _comparable(base) == _comparable(other)
+
+    changed = {"environment": {"python": "3.14.7", "numpy": "2.4.6"}, "value": 2}
+    assert _comparable(base) != _comparable(changed)

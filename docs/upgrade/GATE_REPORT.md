@@ -124,3 +124,11 @@ Bottleneck còn lại (chưa xử lý được trong repo):
 Bài học vận hành: ML code được port nhưng thiếu khai báo dependency đã làm **cả** CI và crawl fail
 ngay lần push đầu; chỉ lộ ra ở runner sạch. Test `test_ml_runtime_dependencies_are_declared` giờ chặn
 đúng lớp lỗi này. Tỉ lệ cron thực tế 5,5–10 giờ/lần vẫn là giới hạn của GitHub, không phải của code.
+
+## 7. Hai lỗi artifact phát hiện khi đối chiếu bản bot tạo (v20261127.9)
+
+1. `rebuild_ml --check` so cả `environment.python` (local 3.14.7 vs CI 3.14.10) nên báo "stale" sai
+   trên mọi máy khác. Nay check bỏ qua trường runtime và so phần mô hình còn lại.
+2. `checksums["ml_models.json"]` được băm từ chuỗi serialize khác với chuỗi thực sự ghi ra file, nên
+   hash trong manifest **không khớp byte** của artifact. Nay `refresh_snapshot` serialize một lần bằng
+   `json_safe`, ghi đúng chuỗi đó và băm chính nó; `--check` xác minh cả nội dung lẫn checksum của file.
