@@ -74,7 +74,12 @@ def test_unreadable_manifest_warns_and_strict_fails(tmp_path, capsys) -> None:
 
 
 def test_env_threshold_is_used_by_main(tmp_path, monkeypatch, capsys) -> None:
-    manifest = write_manifest(tmp_path / "manifest.json", "2026-11-30T05:00:00Z")
+    # main() evaluates against the wall clock, so the fixture must be relative to
+    # it: a hard-coded date turns this test red as soon as that date is 12h old.
+    recent = (datetime.now(timezone.utc) - timedelta(hours=5)).strftime(
+        "%Y-%m-%dT%H:%M:%SZ"
+    )
+    manifest = write_manifest(tmp_path / "manifest.json", recent)
     monkeypatch.setenv(check_snapshot_age.MAX_AGE_ENV, "12")
 
     assert check_snapshot_age.main(["--manifest", str(manifest), "--strict"]) == 0
