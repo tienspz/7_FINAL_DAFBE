@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { apiUrl } from './base';
 import { Freshness } from './types';
 
 export interface SnapshotStreamState {
@@ -25,7 +26,7 @@ export function useSnapshotStream(): SnapshotStreamState {
 
     function connect() {
       try {
-        eventSource = new EventSource('/api/events');
+        eventSource = new EventSource(apiUrl('/api/events'));
 
         eventSource.onopen = () => {
           setConnected(true);

@@ -2,6 +2,7 @@
  * API client with ETag revalidation and automatic static fallback.
  */
 
+import { apiUrl } from './base';
 import { HealthResponse, Manifest } from './types';
 
 interface CacheEntry<T> {
@@ -112,7 +113,7 @@ async function fetchDatasetUncached<T>(key: string): Promise<FetchResult<T>> {
 
   // 1. Try Backend API
   try {
-    const response = await fetch(`/api/data/${key}`, { headers, cache: 'no-cache' });
+    const response = await fetch(apiUrl(`/api/data/${key}`), { headers, cache: 'no-cache' });
     
     // 304 Not Modified -> return cached data
     if (response.status === 304 && cached) {
@@ -204,7 +205,7 @@ async function fetchDatasetUncached<T>(key: string): Promise<FetchResult<T>> {
  */
 export async function fetchHealth(): Promise<HealthResponse | null> {
   try {
-    const res = await fetch('/api/health', { cache: 'no-store' });
+    const res = await fetch(apiUrl('/api/health'), { cache: 'no-store' });
     if (res.ok) {
       return (await res.json()) as HealthResponse;
     }
