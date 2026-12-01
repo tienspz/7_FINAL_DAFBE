@@ -89,7 +89,10 @@ test.describe('Resilience and Data Layer Fallback', () => {
         });
       }
 
-      const staticResponse = await route.fetch({ url: 'http://localhost:5173/data/overview.json' });
+      // Derive the origin from the page: CI serves the built site through
+      // `vite preview` (4173), local runs use the dev server (5173).
+      const origin = new URL(page.url()).origin;
+      const staticResponse = await route.fetch({ url: `${origin}/data/overview.json` });
       const dataset = await staticResponse.json();
       dataset.snapshot_version = 'manual-refresh-test';
       dataset.kpis.MSFT.stock_return_1y = 0.222;

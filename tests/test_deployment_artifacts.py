@@ -209,6 +209,26 @@ def test_vercel_health_function_guards_the_secret_and_dispatches_the_crawl():
     assert "api" in tsconfig["include"]
 
 
+def test_ci_runs_playwright_against_the_production_build():
+    """The e2e suite only protects the build if CI runs it on `dist/`."""
+    document = yaml.safe_load(
+        (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    )
+    steps = document["jobs"]["web"]["steps"]
+    runs = [step.get("run", "") for step in steps]
+    joined = " ".join(runs)
+
+    build = next(index for index, run in enumerate(runs) if "npm run build" in run)
+    e2e = next(index for index, run in enumerate(runs) if "npm run test:e2e" in run)
+    assert build < e2e, "the build must run before the preview server is used"
+    assert "playwright install" in joined
+    assert any(step.get("if") == "failure()" for step in steps), "keep traces for failures"
+
+    config = (ROOT / "web" / "playwright.config.ts").read_text(encoding="utf-8")
+    assert "npm run preview" in config
+    assert (ROOT / "web" / "e2e" / "a11y.spec.ts").is_file()
+
+
 def test_ci_enforces_the_snapshot_retention_rule_with_full_history():
     """DP-07: the rule needs a job, and a shallow clone would hide history."""
     document = yaml.safe_load(
