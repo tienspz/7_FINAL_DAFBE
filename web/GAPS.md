@@ -49,6 +49,11 @@ Tài liệu này ghi nhận các trường dữ liệu được đặc tả tron
 - **Cách khác không cần token trong repo**: Vercel Dashboard → Add New Project → import
   `tienspz/7_FINAL_DAFBE`, đặt **Root Directory = `web`**, Framework = Vite, Build = `npm run build`,
   Output = `dist`. Git integration sẽ tự deploy mỗi push, kể cả commit dữ liệu của bot.
+- **2026-12-01 (DP-05/DP-07)**: đã bổ sung function `web/api/health.ts` (bảo vệ bằng `CRON_SECRET`,
+  đọc `/data/manifest.json` của chính domain, gọi `repository_dispatch` khi snapshot cũ) và `crons`
+  hằng ngày trong `web/vercel.json`; quy trình rollback + quy định giữ ≥ 10 snapshot ở
+  `docs/ops/vercel.md` kèm `python -m scripts.snapshot_history`. Phần còn thiếu để chạy thật vẫn là
+  secret Vercel và việc gán domain.
 - **Sau khi deploy, phải xác minh**: `/`, `/ml`, `/data/manifest.json`, `/data/ml_models.json` trả 200;
   `snapshot_version` trên live khớp `web/public/data/manifest.json`; checksum `ml_models.json` khớp; và
   domain cũ phải được gán lại cho project (hoặc cập nhật lại URL trong `README`/repo homepage).

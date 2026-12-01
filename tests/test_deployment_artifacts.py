@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import yaml
@@ -152,3 +153,52 @@ def test_crawl_workflow_annotates_failing_contracts_and_samples():
     # carries counts as "- source samples: ..." bullets above them.
     assert '"### Failed "*) in_failures=1' in text
     assert 'if [ "$in_failures" -ne 1 ]; then continue; fi' in text
+
+
+def test_vercel_config_runs_the_health_probe_daily():
+    """DP-05: a Vercel Cron must call /api/health on the deployed site."""
+    document = json.loads((ROOT / "web" / "vercel.json").read_text(encoding="utf-8"))
+
+    assert {"path": "/api/health", "schedule": "0 6 * * *"} in document["crons"]
+    # The SPA rewrite must keep excluding /api, otherwise the function is shadowed.
+    assert document["rewrites"] == [
+        {"source": "/((?!api/).*)", "destination": "/index.html"}
+    ]
+    assert (ROOT / "web" / "api" / "health.ts").is_file()
+
+
+def test_vercel_health_function_guards_the_secret_and_dispatches_the_crawl():
+    text = (ROOT / "web" / "api" / "health.ts").read_text(encoding="utf-8")
+
+    for token in (
+        "CRON_SECRET",
+        "timingSafeEqual",
+        "/data/manifest.json",
+        "refresh-snapshot",
+        "GITHUB_TOKEN_DISPATCH",
+        "AICOR_GITHUB_REPOSITORY",
+        "AICOR_STALE_AFTER_SECONDS",
+        "no-store",
+        "503",
+    ):
+        assert token in text
+
+    # The function lives outside src/, so typecheck has to include it explicitly.
+    tsconfig = json.loads((ROOT / "web" / "tsconfig.json").read_text(encoding="utf-8"))
+    assert "api" in tsconfig["include"]
+
+
+def test_vercel_rollback_runbook_covers_promote_revert_and_retention():
+    """DP-07: rollback must be written down with an enforceable retention rule."""
+    text = (ROOT / "docs" / "ops" / "vercel.md").read_text(encoding="utf-8")
+
+    for token in (
+        "/api/health",
+        "Promote to Production",
+        "git revert",
+        "push origin main",
+        "≥ 10",
+        "python -m scripts.snapshot_history --min 10",
+        "fetch-depth",
+    ):
+        assert token in text
