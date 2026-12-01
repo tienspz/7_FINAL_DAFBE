@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "checked_at": "2026-12-01T18:28:26Z",
+  "checked_at": "2026-12-01T18:47:25Z",
   "summary": {
     "total": 21,
     "ok": 18,
@@ -213,10 +213,10 @@
     {
       "check": "adjusted_close_selfcheck",
       "status": "ok",
-      "detail": "MSFT: adjusted close recomputed from close + dividends; max relative difference 0.012922% (tolerance 0.100%); split continuity=True",
+      "detail": "MSFT: adjusted close recomputed from close + dividends; max relative difference 0.012907% (tolerance 0.100%); split continuity=True",
       "ticker": "MSFT",
-      "max_relative_difference": 0.00012922140885125851,
-      "mean_relative_difference": 6.323665877341921e-05,
+      "max_relative_difference": 0.0001290652382204039,
+      "mean_relative_difference": 6.314909774018923e-05,
       "tolerance": 0.001,
       "dividend_events": 24,
       "split_events": [],
@@ -226,10 +226,10 @@
     {
       "check": "adjusted_close_selfcheck",
       "status": "ok",
-      "detail": "GOOGL: adjusted close recomputed from close + dividends; max relative difference 0.006163% (tolerance 0.100%); split continuity=True",
+      "detail": "GOOGL: adjusted close recomputed from close + dividends; max relative difference 0.006146% (tolerance 0.100%); split continuity=True",
       "ticker": "GOOGL",
-      "max_relative_difference": 6.16326124913453e-05,
-      "mean_relative_difference": 1.618181532712778e-05,
+      "max_relative_difference": 6.14611469011279e-05,
+      "mean_relative_difference": 1.6191381975727054e-05,
       "tolerance": 0.001,
       "dividend_events": 10,
       "split_events": [

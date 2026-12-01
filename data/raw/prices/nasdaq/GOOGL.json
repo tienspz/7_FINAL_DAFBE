@@ -2,7 +2,7 @@
   "ticker": "GOOGL",
   "source_url": "https://api.nasdaq.com/api/quote/GOOGL/historical?assetclass=stocks&fromdate=2026-09-02&todate=2026-12-01&limit=120",
   "http_status": 200,
-  "fetched_at": "2026-12-01T18:27:24Z",
+  "fetched_at": "2026-12-01T18:46:09Z",
   "response_sha256": "c19bc0c884567b2ddb37d854a31bdd71f8877f7fa33ca0e6f34843f22bf1b433",
   "window": {
     "start": "2026-09-02",
