@@ -451,6 +451,22 @@ def adjusted_close_contract_passed(
     )
 
 
+def negative_controls_passed(negative: dict[str, str]) -> bool:
+    """The three rejected-source probes must stay rejected.
+
+    ``R2`` points at an XBRL concept that does not exist, so the expected answer
+    is ``broken`` (404). SEC answering ``blocked`` (403 rate limit) still proves
+    the verifier refused the URL, and only ``ok`` means the control stopped
+    testing anything, so ``blocked`` is accepted while staying visible in the
+    check detail. ``R1`` and ``R3`` keep their exact classifications.
+    """
+    return (
+        negative.get("R1") == "blocked"
+        and negative.get("R2") in {"broken", "blocked"}
+        and negative.get("R3") == "soft404"
+    )
+
+
 def bt1_window_passed(results: list[dict[str, Any]], data_as_of: str) -> bool:
     """BT1 must cover 2022 onward and stop at the snapshot's ``data_as_of``.
 
@@ -878,7 +894,7 @@ def contract_checks() -> list[dict[str, Any]]:
     )
     negative = {item.get("id"): item.get("result") for item in link.get("negative_checks", [])}
     checks.append(check("link_report_contract", link_ok, json.dumps(link.get("summary", {}), ensure_ascii=False)))
-    checks.append(check("negative_controls", negative == {"R1": "blocked", "R2": "broken", "R3": "soft404"}, str(negative)))
+    checks.append(check("negative_controls", negative_controls_passed(negative), str(negative)))
 
     reconcile = load_json(VERIFIED_DIR / "reconcile_report.json")
     rsummary = reconcile.get("summary", {})

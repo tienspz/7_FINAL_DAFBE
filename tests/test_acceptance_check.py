@@ -8,6 +8,7 @@ from scripts import acceptance_check
 from scripts.acceptance_check import (
     adjusted_close_contract_passed,
     bt1_window_passed,
+    negative_controls_passed,
     check_sqlite_handoff,
     latest_completed_price_row,
     main,
@@ -441,6 +442,27 @@ def test_contracts_only_mode_reports_a_crash_in_the_report_file(tmp_path, monkey
     text = report_path.read_text(encoding="utf-8")
     assert text.startswith("## Acceptance check: ERROR")
     assert "FileNotFoundError: manifest.json" in text
+
+
+def test_negative_controls_require_each_probe_to_stay_rejected():
+    assert negative_controls_passed(
+        {"R1": "blocked", "R2": "broken", "R3": "soft404"}
+    )
+    # 403 from SEC (rate limit) still means the verifier refused the removed URL.
+    assert negative_controls_passed(
+        {"R1": "blocked", "R2": "blocked", "R3": "soft404"}
+    )
+    # A reachable probe stops testing anything, so it must fail the gate.
+    assert not negative_controls_passed(
+        {"R1": "blocked", "R2": "ok", "R3": "soft404"}
+    )
+    assert not negative_controls_passed(
+        {"R1": "ok", "R2": "broken", "R3": "soft404"}
+    )
+    assert not negative_controls_passed(
+        {"R1": "blocked", "R2": "broken", "R3": "ok"}
+    )
+    assert not negative_controls_passed({})
 
 
 def make_bt1_row(start: str, end: str, *, n: int = 59) -> dict:

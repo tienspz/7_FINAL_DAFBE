@@ -1,6 +1,14 @@
 """Link classification, verification, and negative-control tests."""
 
-from pipeline.verify.links import classify_html, page_title, verify_concepts
+from types import SimpleNamespace
+
+from pipeline.http import HttpError
+from pipeline.verify.links import (
+    classify_html,
+    page_title,
+    run_negative_checks,
+    verify_concepts,
+)
 
 
 LONG_BODY = "<html><body><p>" + ("filed financial statement " * 40) + "</p></body></html>"
@@ -68,6 +76,47 @@ def _fact(fact_id: str, accession: str, period_end: str, value: float) -> dict:
         "value_usd": value,
         "is_original": True,
     }
+
+
+class NegativeClient:
+    """Answers the SEC probe with ``r2_status`` and every other control with a bot wall."""
+
+    def __init__(self, r2_status: int):
+        self.r2_status = r2_status
+        self.urls: list[str] = []
+
+    def get(self, url: str, **kwargs):
+        self.urls.append(url)
+        if "data.sec.gov" in url:
+            if self.r2_status >= 400:
+                raise HttpError(url, self.r2_status, f"HTTP {self.r2_status}")
+            return SimpleNamespace(text='{"units": {}}', status=self.r2_status)
+        return SimpleNamespace(
+            text="<html><head><title>Just a moment</title></head><body>enable js</body></html>",
+            status=200,
+        )
+
+
+def test_negative_controls_probe_a_removed_sec_concept_not_a_news_page():
+    """news.microsoft.com turned 404 into 301/403, so R2 uses a stable SEC 404."""
+    client = NegativeClient(404)
+
+    results = {item["id"]: item for item in run_negative_checks(client)}
+
+    assert results["R2"]["result"] == "broken"
+    assert results["R2"]["url"].startswith("https://data.sec.gov/api/xbrl/companyconcept/")
+    assert "AICORRemovedConceptProbe" in results["R2"]["url"]
+    assert "news.microsoft.com" not in results["R2"]["url"]
+    assert results["R1"]["result"] == "blocked"
+
+
+def test_negative_controls_report_a_sec_rate_limit_as_blocked():
+    client = NegativeClient(403)
+
+    results = {item["id"]: item for item in run_negative_checks(client)}
+
+    assert results["R2"]["result"] == "blocked"
+    assert results["R2"]["http_status"] == 403
 
 
 def test_verify_concepts_checks_each_fact_in_a_tag_group():

@@ -124,10 +124,10 @@ negative_sources:
     status: rejected_for_server_side_crawler
     reason: HTTP 200 but a 796-byte JavaScript challenge; no CSV rows.
   - id: R2
-    name: Guessed Microsoft Source OpenAI announcement URL
-    url: https://news.microsoft.com/2023/01/23/microsoft-and-openai-announce-multiyear-multibillion-dollar-investment/
+    name: Removed XBRL concept probe (SEC)
+    url: https://data.sec.gov/api/xbrl/companyconcept/CIK0000789019/us-gaap/AICORRemovedConceptProbe.json
     status: broken
-    reason: HTTP 404; title "Page not found - Source".
+    reason: HTTP 404 for a concept that does not exist. Replaced the guessed news.microsoft.com announcement URL, which answered 301 then 403 from 2026-12-01 and stopped proving 404 detection.
   - id: R3
     name: Microsoft IR earnings page
     url: https://www.microsoft.com/en-us/investor/earnings

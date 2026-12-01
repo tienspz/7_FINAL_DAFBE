@@ -260,7 +260,15 @@ def run_negative_checks(client: CachedHttpClient) -> list[dict[str, Any]]:
 
     checks = [
         ("R1", "stooq", "https://stooq.com/q/d/l/?s=msft.us&i=d"),
-        ("R2", "microsoft_source", "https://news.microsoft.com/2023/01/23/microsoft-and-openai-announce-multiyear-multibillion-dollar-investment/"),
+        # The old R2 target (a removed news.microsoft.com post) started answering
+        # 301 and then 403 instead of 404 on 2026-12-01, so the control stopped
+        # testing 404 detection. SEC returns a stable 404 for an unknown XBRL
+        # concept, which keeps the negative control deterministic.
+        (
+            "R2",
+            "sec_api",
+            "https://data.sec.gov/api/xbrl/companyconcept/CIK0000789019/us-gaap/AICORRemovedConceptProbe.json",
+        ),
         ("R3", "microsoft_ir_earnings", "https://www.microsoft.com/en-us/investor/earnings"),
     ]
     for check_id, source_type, url in checks:
