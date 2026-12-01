@@ -9,10 +9,17 @@ This script does two things:
 
 Usage:
     python -m scripts.acceptance_check
+    python -m scripts.acceptance_check --contracts-only
+
+``--contracts-only`` runs only the offline contract checks. It does not need
+``SEC_USER_AGENT``, does not draw or verify the 10 live samples, and never
+writes a ``docs/evidence/acceptance_*.json`` file, so it is safe for local
+reproduction of the acceptance gate.
 """
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
@@ -995,7 +1002,70 @@ def contract_checks() -> list[dict[str, Any]]:
     return checks
 
 
-def main() -> int:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Verify AICOR acceptance contracts and live samples."
+    )
+    parser.add_argument(
+        "--contracts-only",
+        action="store_true",
+        help=(
+            "run only the offline contract checks; skips the live SEC/Yahoo "
+            "samples, needs no SEC_USER_AGENT, and writes no evidence file"
+        ),
+    )
+    return parser.parse_args(argv)
+
+
+def contracts_only_main() -> int:
+    """Run the offline contract checks without live samples or evidence output."""
+    for directory in (DATA_DIR, VERIFIED_DIR, RAW_DIR):
+        if not directory.exists():
+            print(f"Missing required directory: {directory}", file=sys.stderr)
+            return 2
+
+    try:
+        checks = contract_checks()
+    except Exception as error:  # noqa: BLE001 - local reproduction must explain, not crash
+        print(
+            f"Contract checks could not run: {type(error).__name__}: {error}",
+            file=sys.stderr,
+        )
+        return 2
+
+    failed_checks = [item for item in checks if item["result"] != "ok"]
+    contract_summary = {
+        "total": len(checks),
+        "passed": len(checks) - len(failed_checks),
+        "failed": len(failed_checks),
+        "passed_all": not failed_checks,
+    }
+    overall = "PASS" if not failed_checks else "FAIL"
+    print()
+    print(
+        json.dumps(
+            {
+                "mode": "contracts-only",
+                "source_checks": {"skipped": "contracts-only mode needs no SEC_USER_AGENT"},
+                "contract_checks": contract_summary,
+                "overall": overall,
+                "evidence": "not written (contracts-only mode)",
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
+    if failed_checks:
+        print("\nFailed contract checks:")
+        for item in failed_checks:
+            print(f"- {item['name']}: {item['detail']}")
+    return 0 if overall == "PASS" else 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    if args.contracts_only:
+        return contracts_only_main()
     if not os.environ.get("SEC_USER_AGENT", "").strip():
         print(
             "SEC_USER_AGENT is not configured; live SEC/Yahoo source checks cannot run. "

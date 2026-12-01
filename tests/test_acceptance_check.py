@@ -1,13 +1,17 @@
+import json
 import sqlite3
 from datetime import date
 
 import pytest
 
+from scripts import acceptance_check
 from scripts.acceptance_check import (
     adjusted_close_contract_passed,
     check_sqlite_handoff,
     latest_completed_price_row,
+    main,
     manifest_checksum,
+    parse_args,
     sha256_bytes,
 )
 
@@ -62,6 +66,113 @@ def test_manifest_checksum_normalizes_windows_json_line_endings(tmp_path):
     path.write_bytes(canonical.replace(b"\n", b"\r\n"))
 
     assert manifest_checksum(path) == "sha256:" + sha256_bytes(canonical)
+
+
+def test_contracts_only_flag_is_opt_in():
+    assert parse_args([]).contracts_only is False
+    assert parse_args(["--contracts-only"]).contracts_only is True
+
+
+def test_contracts_only_mode_runs_without_sec_user_agent(
+    tmp_path, monkeypatch, capsys
+):
+    monkeypatch.delenv("SEC_USER_AGENT", raising=False)
+    monkeypatch.setattr(
+        acceptance_check,
+        "contract_checks",
+        lambda: [{"name": "dashboard_files", "result": "ok", "detail": "all present"}],
+    )
+    evidence_dir = tmp_path / "evidence"
+    monkeypatch.setattr(acceptance_check, "EVIDENCE_DIR", evidence_dir)
+
+    assert main(["--contracts-only"]) == 0
+
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["mode"] == "contracts-only"
+    assert summary["source_checks"] == {
+        "skipped": "contracts-only mode needs no SEC_USER_AGENT"
+    }
+    assert summary["contract_checks"] == {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "passed_all": True,
+    }
+    assert summary["overall"] == "PASS"
+    assert summary["evidence"] == "not written (contracts-only mode)"
+    assert not evidence_dir.exists()
+
+
+def test_contracts_only_mode_reports_failed_checks_and_exits_nonzero(
+    monkeypatch, capsys
+):
+    monkeypatch.delenv("SEC_USER_AGENT", raising=False)
+    monkeypatch.setattr(
+        acceptance_check,
+        "contract_checks",
+        lambda: [
+            {"name": "dashboard_files", "result": "ok", "detail": "all present"},
+            {"name": "sqlite_handoff", "result": "fail", "detail": "database is missing"},
+        ],
+    )
+
+    assert main(["--contracts-only"]) == 1
+
+    stdout = capsys.readouterr().out
+    summary_text, _, failures = stdout.partition("Failed contract checks:")
+    summary = json.loads(summary_text.strip())
+    assert summary["contract_checks"]["failed"] == 1
+    assert summary["overall"] == "FAIL"
+    assert "- sqlite_handoff: database is missing" in failures
+
+
+def test_contracts_only_mode_leaves_existing_evidence_untouched(
+    tmp_path, monkeypatch
+):
+    evidence_dir = tmp_path / "evidence"
+    evidence_dir.mkdir()
+    evidence_file = evidence_dir / "acceptance_2026-11-27.json"
+    evidence_file.write_text('{"overall": "PASS"}\n', encoding="utf-8")
+    monkeypatch.setattr(acceptance_check, "EVIDENCE_DIR", evidence_dir)
+    monkeypatch.setattr(acceptance_check, "contract_checks", lambda: [])
+
+    assert main(["--contracts-only"]) == 0
+
+    assert [path.name for path in evidence_dir.iterdir()] == [evidence_file.name]
+    assert evidence_file.read_text(encoding="utf-8") == '{"overall": "PASS"}\n'
+
+
+def test_contracts_only_mode_reports_missing_data_directory(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(acceptance_check, "DATA_DIR", tmp_path / "missing")
+
+    assert main(["--contracts-only"]) == 2
+    assert "Missing required directory" in capsys.readouterr().err
+
+
+def test_contracts_only_mode_reports_unreadable_dashboard_data(
+    tmp_path, monkeypatch, capsys
+):
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    verified_dir = tmp_path / "verified"
+    verified_dir.mkdir()
+    raw_dir = tmp_path / "raw"
+    raw_dir.mkdir()
+    monkeypatch.setattr(acceptance_check, "DATA_DIR", data_dir)
+    monkeypatch.setattr(acceptance_check, "VERIFIED_DIR", verified_dir)
+    monkeypatch.setattr(acceptance_check, "RAW_DIR", raw_dir)
+    # contract_checks() requires manifest.json; without it the gate must explain
+    # instead of raising a traceback, and must exit with the setup-error code.
+
+    assert main(["--contracts-only"]) == 2
+    assert "Contract checks could not run" in capsys.readouterr().err
+
+
+def test_full_mode_still_requires_sec_user_agent(monkeypatch, capsys):
+    monkeypatch.delenv("SEC_USER_AGENT", raising=False)
+
+    assert main([]) == 2
+    assert "SEC_USER_AGENT is not configured" in capsys.readouterr().err
 
 
 def test_sqlite_handoff_requires_manifest_metadata_match(tmp_path):

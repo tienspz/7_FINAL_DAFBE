@@ -54,11 +54,14 @@ python -m pip install -r requirements.txt
 python -m pytest -q
 python -m pipeline.run --mode full
 python -m scripts.acceptance_check
+python -m scripts.acceptance_check --contracts-only
 ```
 
 `python -m pipeline.run --mode full` crawl raw rồi preprocess trong **cùng một lần chạy**: SEC filings/facts/segments, giá yfinance, close Nasdaq, adjusted close có điều kiện, sự kiện AI, reconcile, quality report, rồi ghi JSON dashboard + SQLite handoff. Dữ liệu mutable SEC/Yahoo/Nasdaq/Tiingo có cache tối đa 55 phút; filing archive bất biến dùng cache lâu dài. SEC requests được giãn cách tối thiểu 0,2 giây (tối đa 5 requests/giây); yfinance lấy tuần tự, cách nhau ít nhất 1 giây. Mỗi fact XBRL được đối chiếu theo accession, kỳ, đơn vị và giá trị trước khi đưa vào số liệu đã xác minh. Raw artifact được archive theo `run_id`; `manifest.json` gắn `run_id` với handoff và sync log.
 
 Sau khi tạo JSON dashboard, pipeline tự xuất mỗi mảng bản ghi thành một CSV trong `DataProcessedView/` (ví dụ `financials__quarters.csv` và `prices/GOOGL__rows.csv`). Các object lồng nhau được trải thành cột có tên phân cấp như `metrics.revenue`; mỗi lần chạy cập nhật CSV và dọn các CSV sinh ra trước đó mà không còn nguồn tương ứng. CSV dùng UTF-8 có BOM để Excel hiển thị tiếng Việt đúng hơn; JSON dashboard vẫn được giữ nguyên.
+
+`python -m scripts.acceptance_check --contracts-only` chỉ chạy 41 contract dashboard đã commit (bỏ 10 mẫu nguồn trực tiếp), không cần `SEC_USER_AGENT` và không ghi đè `docs/evidence/acceptance_*.json`, dùng để tái hiện cổng acceptance ngay trên máy local. Lệnh trả mã thoát `0` khi mọi contract đạt, `1` khi có contract lỗi (in danh sách lỗi) và `2` khi thiếu thư mục dữ liệu hoặc không đọc được JSON dashboard.
 
 Nếu cần cập nhật riêng kết quả thống kê từ snapshot đã xác minh mà không crawl lại nguồn, chạy `python -m scripts.rebuild_stats`; lệnh giữ nguyên snapshot/run/date, quality mode và provenance tài chính, rồi cập nhật checksum trong cả hai manifest. Dùng `python -m scripts.rebuild_stats --check` để kiểm tra tính tái lập mà không ghi file. Đây không thay thế live crawl hoặc acceptance nguồn trực tiếp.
 
