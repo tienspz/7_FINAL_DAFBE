@@ -14,7 +14,11 @@ Usage:
 ``--contracts-only`` runs only the offline contract checks. It does not need
 ``SEC_USER_AGENT``, does not draw or verify the 10 live samples, and never
 writes a ``docs/evidence/acceptance_*.json`` file, so it is safe for local
-reproduction of the acceptance gate.
+reproduction of the acceptance gate. Contracts that fail only because this
+machine lacks gitignored inputs (``TIINGO_API_KEY``, ``data/raw/runs/<run_id>``,
+a missing or stale ``data/db/aicor.sqlite``) are reported as
+``environment_dependency`` instead of as regressions; their conditions are not
+relaxed.
 """
 
 from __future__ import annotations
@@ -42,6 +46,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "web" / "public" / "data"
 VERIFIED_DIR = ROOT / "data" / "verified"
 RAW_DIR = ROOT / "data" / "raw"
+DB_PATH = ROOT / "data" / "db" / "aicor.sqlite"
 EVIDENCE_DIR = ROOT / "docs" / "evidence"
 SEED = 20261104
 CIKS = {"MSFT": "0000789019", "GOOGL": "0001652044"}
@@ -986,8 +991,7 @@ def contract_checks() -> list[dict[str, Any]]:
         actions_ok = any(row.get("ticker") == "GOOGL" and row.get("action_date") == "2022-07-18" and row.get("action_type") == "split" and abs(float(row.get("value", 0)) - 20.0) < 1e-9 for row in actions)
     checks.append(check("googl_split_2022_07_18", actions_ok, "20:1 split recorded"))
 
-    db_path = ROOT / "data" / "db" / "aicor.sqlite"
-    db_ok, db_detail = check_sqlite_handoff(db_path, manifest)
+    db_ok, db_detail = check_sqlite_handoff(DB_PATH, manifest)
     checks.append(check("sqlite_handoff", db_ok, db_detail))
 
     total_bytes = sum(path.stat().st_size for path in DATA_DIR.rglob("*.json"))
@@ -1000,6 +1004,82 @@ def contract_checks() -> list[dict[str, Any]]:
     checks.append(check("no_future_market_data", max_price_date <= manifest.get("data_as_of", ""), f"max_price_date={max_price_date}, data_as_of={manifest.get('data_as_of')}"))
 
     return checks
+
+
+def _display_path(path: Path) -> str:
+    try:
+        return path.relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(path)
+
+
+def handoff_provenance(db_path: Path) -> tuple[Any, Any, Any] | None:
+    """Return the run provenance stored in the handoff DB, or None if unreadable."""
+    try:
+        connection = sqlite3.connect(f"file:{db_path.as_posix()}?mode=ro", uri=True)
+    except sqlite3.Error:
+        return None
+    try:
+        rows = connection.execute(
+            "SELECT run_id, snapshot_version, data_as_of FROM handoff_metadata"
+        ).fetchall()
+    except sqlite3.Error:
+        return None
+    finally:
+        connection.close()
+    return rows[0] if len(rows) == 1 else None
+
+
+def environment_blockers() -> dict[str, str]:
+    """Name the contract failures that only this machine's inputs can cause.
+
+    The contract conditions are unchanged. Each entry points at an input that is
+    not committed to the repository, so ``--contracts-only`` can separate a
+    machine missing that input from a real regression in the data pipeline.
+    """
+    blockers: dict[str, str] = {}
+    if not os.environ.get("TIINGO_API_KEY", "").strip():
+        blockers["adjusted_close_contract"] = (
+            "TIINGO_API_KEY is not set, so the four adjusted-close rows cannot be "
+            "cross-checked against Tiingo and stay 'unverified'"
+        )
+
+    manifest: dict[str, Any] = {}
+    manifest_path = DATA_DIR / "manifest.json"
+    if manifest_path.exists():
+        try:
+            manifest = load_json(manifest_path)
+        except (OSError, ValueError):
+            manifest = {}
+    run_id = manifest.get("run_id")
+    run_dir = RAW_DIR / "runs" / str(run_id) if run_id else RAW_DIR / "runs"
+    if not run_dir.is_dir():
+        blockers["run_audit_trail"] = (
+            f"no crawl archive at {_display_path(run_dir)}; "
+            f"{_display_path(RAW_DIR / 'runs')} is gitignored and a local crawl creates it"
+        )
+
+    if not DB_PATH.exists():
+        blockers["sqlite_handoff"] = (
+            f"{_display_path(DB_PATH)} is missing; {_display_path(DB_PATH.parent)} is "
+            "gitignored and a local pipeline run creates the handoff database"
+        )
+    else:
+        provenance = handoff_provenance(DB_PATH)
+        expected = (
+            manifest.get("run_id"),
+            manifest.get("snapshot_version"),
+            manifest.get("data_as_of"),
+        )
+        if provenance is not None and provenance != expected:
+            blockers["sqlite_handoff"] = (
+                f"{_display_path(DB_PATH)} was built by run {provenance[0]} "
+                f"(snapshot {provenance[1]}, {provenance[2]}), not the committed run "
+                f"{expected[0]} (snapshot {expected[1]}); "
+                f"{_display_path(DB_PATH.parent)} is gitignored, so only a local "
+                "pipeline run replaces it"
+            )
+    return blockers
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -1034,10 +1114,23 @@ def contracts_only_main() -> int:
         return 2
 
     failed_checks = [item for item in checks if item["result"] != "ok"]
+    blockers = environment_blockers()
+    environment_failures: list[dict[str, Any]] = []
+    regressions: list[dict[str, Any]] = []
+    for item in failed_checks:
+        reason = blockers.get(item["name"])
+        if reason is None:
+            regressions.append(item)
+            continue
+        item["environment_dependency"] = reason
+        environment_failures.append(item)
+
     contract_summary = {
         "total": len(checks),
         "passed": len(checks) - len(failed_checks),
         "failed": len(failed_checks),
+        "failed_environment_dependency": len(environment_failures),
+        "failed_regression": len(regressions),
         "passed_all": not failed_checks,
     }
     overall = "PASS" if not failed_checks else "FAIL"
@@ -1048,6 +1141,7 @@ def contracts_only_main() -> int:
                 "mode": "contracts-only",
                 "source_checks": {"skipped": "contracts-only mode needs no SEC_USER_AGENT"},
                 "contract_checks": contract_summary,
+                "environment_dependencies": blockers,
                 "overall": overall,
                 "evidence": "not written (contracts-only mode)",
             },
@@ -1055,9 +1149,17 @@ def contracts_only_main() -> int:
             indent=2,
         )
     )
-    if failed_checks:
-        print("\nFailed contract checks:")
-        for item in failed_checks:
+    if environment_failures:
+        print(
+            "\nFailed contract checks caused by this machine's missing local inputs "
+            "(not a regression; the contract conditions are unchanged):"
+        )
+        for item in environment_failures:
+            print(f"- {item['name']}: {item['detail']}")
+            print(f"  environment: {item['environment_dependency']}")
+    if regressions:
+        print("\nFailed contract checks that need investigation (regression):")
+        for item in regressions:
             print(f"- {item['name']}: {item['detail']}")
     return 0 if overall == "PASS" else 1
 

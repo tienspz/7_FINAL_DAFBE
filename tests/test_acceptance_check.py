@@ -96,6 +96,8 @@ def test_contracts_only_mode_runs_without_sec_user_agent(
         "total": 1,
         "passed": 1,
         "failed": 0,
+        "failed_environment_dependency": 0,
+        "failed_regression": 0,
         "passed_all": True,
     }
     assert summary["overall"] == "PASS"
@@ -115,15 +117,149 @@ def test_contracts_only_mode_reports_failed_checks_and_exits_nonzero(
             {"name": "sqlite_handoff", "result": "fail", "detail": "database is missing"},
         ],
     )
+    monkeypatch.setattr(acceptance_check, "environment_blockers", lambda: {})
 
     assert main(["--contracts-only"]) == 1
 
     stdout = capsys.readouterr().out
-    summary_text, _, failures = stdout.partition("Failed contract checks:")
+    summary_text, _, failures = stdout.partition(
+        "Failed contract checks that need investigation (regression):"
+    )
     summary = json.loads(summary_text.strip())
     assert summary["contract_checks"]["failed"] == 1
+    assert summary["contract_checks"]["failed_regression"] == 1
+    assert summary["contract_checks"]["failed_environment_dependency"] == 0
     assert summary["overall"] == "FAIL"
     assert "- sqlite_handoff: database is missing" in failures
+
+
+def test_contracts_only_mode_separates_environment_failures_from_regressions(
+    monkeypatch, capsys
+):
+    monkeypatch.delenv("SEC_USER_AGENT", raising=False)
+    monkeypatch.setattr(
+        acceptance_check,
+        "contract_checks",
+        lambda: [
+            {"name": "sqlite_handoff", "result": "fail", "detail": "database is missing"},
+            {
+                "name": "p_value_display_contract",
+                "result": "fail",
+                "detail": "raw and display p-values merged",
+            },
+        ],
+    )
+    monkeypatch.setattr(
+        acceptance_check,
+        "environment_blockers",
+        lambda: {"sqlite_handoff": "data/db/aicor.sqlite is missing"},
+    )
+
+    assert main(["--contracts-only"]) == 1
+
+    stdout = capsys.readouterr().out
+    summary = json.loads(
+        stdout.partition("Failed contract checks caused by")[0].strip()
+    )
+    assert summary["contract_checks"]["failed"] == 2
+    assert summary["contract_checks"]["failed_environment_dependency"] == 1
+    assert summary["contract_checks"]["failed_regression"] == 1
+    assert summary["environment_dependencies"] == {
+        "sqlite_handoff": "data/db/aicor.sqlite is missing"
+    }
+    environment_section, _, regression_section = stdout.partition(
+        "Failed contract checks that need investigation (regression):"
+    )
+    assert "- sqlite_handoff: database is missing" in environment_section
+    assert "environment: data/db/aicor.sqlite is missing" in environment_section
+    assert "p_value_display_contract" not in environment_section
+    assert "- p_value_display_contract: raw and display p-values merged" in regression_section
+
+
+def test_environment_blockers_name_the_missing_local_inputs(tmp_path, monkeypatch):
+    monkeypatch.delenv("TIINGO_API_KEY", raising=False)
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    (data_dir / "manifest.json").write_text('{"run_id": "run_local"}\n', encoding="utf-8")
+    raw_dir = tmp_path / "raw"
+    raw_dir.mkdir()
+    db_path = tmp_path / "db" / "aicor.sqlite"
+    monkeypatch.setattr(acceptance_check, "DATA_DIR", data_dir)
+    monkeypatch.setattr(acceptance_check, "RAW_DIR", raw_dir)
+    monkeypatch.setattr(acceptance_check, "DB_PATH", db_path)
+
+    blockers = acceptance_check.environment_blockers()
+
+    assert set(blockers) == {
+        "adjusted_close_contract",
+        "run_audit_trail",
+        "sqlite_handoff",
+    }
+    assert "TIINGO_API_KEY" in blockers["adjusted_close_contract"]
+    assert "run_local" in blockers["run_audit_trail"]
+    assert "aicor.sqlite" in blockers["sqlite_handoff"]
+
+    monkeypatch.setenv("TIINGO_API_KEY", "tiingo-key")
+    (raw_dir / "runs" / "run_local").mkdir(parents=True)
+    db_path.parent.mkdir(parents=True)
+    db_path.write_bytes(b"")
+
+    assert acceptance_check.environment_blockers() == {}
+
+
+def test_environment_blockers_flag_a_stale_local_handoff_database(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setenv("TIINGO_API_KEY", "tiingo-key")
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    (data_dir / "manifest.json").write_text(
+        json.dumps(
+            {
+                "run_id": "run_current",
+                "snapshot_version": "v20261127.19",
+                "data_as_of": "2026-11-27",
+            }
+        ),
+        encoding="utf-8",
+    )
+    raw_dir = tmp_path / "raw"
+    (raw_dir / "runs" / "run_current").mkdir(parents=True)
+    db_path = tmp_path / "db" / "aicor.sqlite"
+    db_path.parent.mkdir()
+    monkeypatch.setattr(acceptance_check, "DATA_DIR", data_dir)
+    monkeypatch.setattr(acceptance_check, "RAW_DIR", raw_dir)
+    monkeypatch.setattr(acceptance_check, "DB_PATH", db_path)
+
+    def write_provenance(run_id: str, snapshot_version: str, data_as_of: str) -> None:
+        if db_path.exists():
+            db_path.unlink()
+        connection = sqlite3.connect(db_path)
+        try:
+            connection.execute(
+                "CREATE TABLE handoff_metadata "
+                "(run_id TEXT, snapshot_version TEXT, data_as_of TEXT)"
+            )
+            connection.execute(
+                "INSERT INTO handoff_metadata VALUES (?, ?, ?)",
+                (run_id, snapshot_version, data_as_of),
+            )
+            connection.commit()
+        finally:
+            connection.close()
+
+    write_provenance("run_previous", "v20261106.9", "2026-11-06")
+
+    blockers = acceptance_check.environment_blockers()
+
+    assert set(blockers) == {"sqlite_handoff"}
+    assert "run_previous" in blockers["sqlite_handoff"]
+    assert "run_current" in blockers["sqlite_handoff"]
+
+    # Same run as the manifest: a row-count mismatch is then a real regression.
+    write_provenance("run_current", "v20261127.19", "2026-11-27")
+
+    assert acceptance_check.environment_blockers() == {}
 
 
 def test_contracts_only_mode_leaves_existing_evidence_untouched(
