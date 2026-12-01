@@ -89,6 +89,9 @@ snapshot là bằng chứng của DP-07 và là thứ để rollback.
   python -m scripts.snapshot_history --min 10   # exit 1 nếu ít hơn 10
   ```
 
+- **Thực thi tự động:** job `retention` trong `.github/workflows/ci.yml` checkout với `fetch-depth: 0`
+  (mặc định `1` sẽ chỉ thấy commit mới nhất) rồi chạy `python -m scripts.snapshot_history --min 10`;
+  run CI đỏ nếu lịch sử còn ít hơn 10 snapshot.
 - **Khi nào được dọn:** chỉ dọn (nếu có) sau khi `snapshot_history --min 10` vẫn `ok: true`; hiện repo
   không có bước tự động xoá snapshot nào, nên quy định này là ràng buộc khi thao tác tay.
 - Lưu ý: CI checkout mặc định `fetch-depth: 1` nên script chỉ đếm đúng khi chạy trên máy có đủ lịch sử

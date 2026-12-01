@@ -444,34 +444,23 @@ def test_contracts_only_mode_reports_a_crash_in_the_report_file(tmp_path, monkey
     assert "FileNotFoundError: manifest.json" in text
 
 
-def test_negative_controls_require_each_probe_to_stay_rejected():
-    assert negative_controls_passed(
-        {"R1": "blocked", "R2": "broken", "R3": "soft404"}
-    )
-    # 403 from SEC (rate limit) still means the verifier refused the removed URL.
-    assert negative_controls_passed(
-        {"R1": "blocked", "R2": "blocked", "R3": "soft404"}
-    )
+def test_negative_controls_only_relax_the_drifting_r2_probe():
+    """R1/R3 keep their exact taxonomy; only R2 accepts "blocked" (SEC 403)."""
+    assert negative_controls_passed({"R1": "blocked", "R2": "broken", "R3": "soft404"})
+    assert negative_controls_passed({"R1": "blocked", "R2": "blocked", "R3": "soft404"})
+
     # A reachable probe stops testing anything, so it must fail the gate.
-    assert not negative_controls_passed(
-        {"R1": "blocked", "R2": "ok", "R3": "soft404"}
-    )
-    assert not negative_controls_passed(
-        {"R1": "ok", "R2": "broken", "R3": "soft404"}
-    )
-    assert not negative_controls_passed(
-        {"R1": "blocked", "R2": "broken", "R3": "ok"}
-    )
-    assert not negative_controls_passed({})
-
-
-def test_negative_controls_tolerate_another_rejection_form():
-    """stooq/microsoft.com may answer 403 or 404 instead of a bot wall/soft-404."""
-    assert negative_controls_passed({"R1": "broken", "R2": "soft404", "R3": "blocked"})
-    assert negative_controls_passed({"R1": "soft404", "R2": "blocked", "R3": "broken"})
-    # "low" means the verifier partially accepted a page, so the control is gone.
+    assert not negative_controls_passed({"R1": "blocked", "R2": "ok", "R3": "soft404"})
     assert not negative_controls_passed({"R1": "blocked", "R2": "low", "R3": "soft404"})
-    assert not negative_controls_passed({"R1": "blocked", "R2": "broken"})
+
+    # R1 must stay a JavaScript-challenge refusal, R3 a soft-404.
+    assert not negative_controls_passed({"R1": "broken", "R2": "broken", "R3": "soft404"})
+    assert not negative_controls_passed({"R1": "soft404", "R2": "broken", "R3": "soft404"})
+    assert not negative_controls_passed({"R1": "ok", "R2": "broken", "R3": "soft404"})
+    assert not negative_controls_passed({"R1": "blocked", "R2": "broken", "R3": "blocked"})
+    assert not negative_controls_passed({"R1": "blocked", "R2": "broken", "R3": "broken"})
+    assert not negative_controls_passed({"R1": "blocked", "R2": "broken", "R3": "ok"})
+    assert not negative_controls_passed({})
 
 
 def make_bt1_row(start: str, end: str, *, n: int = 59) -> dict:

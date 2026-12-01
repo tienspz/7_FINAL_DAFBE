@@ -209,6 +209,21 @@ def test_vercel_health_function_guards_the_secret_and_dispatches_the_crawl():
     assert "api" in tsconfig["include"]
 
 
+def test_ci_enforces_the_snapshot_retention_rule_with_full_history():
+    """DP-07: the rule needs a job, and a shallow clone would hide history."""
+    document = yaml.safe_load(
+        (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    )
+    job = document["jobs"]["retention"]
+    checkout = next(
+        step for step in job["steps"] if step.get("uses", "").startswith("actions/checkout")
+    )
+
+    assert checkout["with"]["fetch-depth"] == 0
+    runs = " ".join(step.get("run", "") for step in job["steps"])
+    assert "python -m scripts.snapshot_history --min 10" in runs
+
+
 def test_vercel_rollback_runbook_covers_promote_revert_and_retention():
     """DP-07: rollback must be written down with an enforceable retention rule."""
     text = (ROOT / "docs" / "ops" / "vercel.md").read_text(encoding="utf-8")

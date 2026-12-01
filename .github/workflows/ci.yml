@@ -39,6 +39,25 @@ jobs:
       - name: Run the test suite
         run: python -m pytest -q
 
+  retention:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The rule counts snapshot commits, so the default depth of 1 hides them.
+      - name: Checkout repository with snapshot history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      # DP-07: keep at least ten published snapshots reachable for rollback.
+      - name: Require the ten-snapshot retention rule
+        run: python -m scripts.snapshot_history --min 10
+
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 20
