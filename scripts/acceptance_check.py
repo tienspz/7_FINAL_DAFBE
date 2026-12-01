@@ -451,6 +451,28 @@ def adjusted_close_contract_passed(
     )
 
 
+def bt1_window_passed(results: list[dict[str, Any]], data_as_of: str) -> bool:
+    """BT1 must cover 2022 onward and stop at the snapshot's ``data_as_of``.
+
+    The upper bound used to be a frozen date, so the gate turned red the first
+    time the crawl produced a window ending after it (2026-11-30 vs. the baked
+    in 2026-10-31) even though the data was correct. Comparing against the
+    manifest keeps the anti-future-data intent without a time bomb.
+    """
+    if len(results) != 2 or not data_as_of:
+        return False
+    for result in results:
+        start = result.get("window_start") or ""
+        end = result.get("window_end") or ""
+        if not start or not end:
+            return False
+        if result.get("n", 0) < 30:
+            return False
+        if start < "2022-01-01" or end > data_as_of:
+            return False
+    return True
+
+
 def contract_checks() -> list[dict[str, Any]]:
     checks: list[dict[str, Any]] = []
     required = [
@@ -738,22 +760,14 @@ def contract_checks() -> list[dict[str, Any]]:
     )
     checks.append(check("bt2_normality_rule", bt2_ok, "Shapiro-Wilk p and chosen test reported"))
     bt1 = [result for result in results if result.get("bt_code") == "BT1"]
-    bt1_ok = (
-        len(bt1) == 2
-        and all(result.get("n", 0) >= 30 for result in bt1)
-        and all(result.get("window_start", "") >= "2022-01-01" for result in bt1)
-        and all(result.get("window_end", "") <= "2026-10-31" for result in bt1)
-    )
-    checks.append(
-        check(
-            "bt1_analysis_window",
-            bt1_ok,
-            "; ".join(
-                f"{result.get('test_name')}: {result.get('window_start')}..{result.get('window_end')} n={result.get('n')}"
-                for result in bt1
-            ),
-        )
-    )
+    data_as_of = manifest.get("data_as_of") or ""
+    bt1_ok = bt1_window_passed(bt1, data_as_of)
+    bt1_detail = [
+        f"{result.get('test_name')}: {result.get('window_start')}..{result.get('window_end')} n={result.get('n')}"
+        for result in bt1
+    ]
+    bt1_detail.append(f"data_as_of={data_as_of or 'missing'}")
+    checks.append(check("bt1_analysis_window", bt1_ok, "; ".join(bt1_detail)))
     modes = tests.get("quality_mode_comparison", [])
     quality_mode_ok = (
         tests.get("quality_mode") == "label_low"

@@ -7,6 +7,7 @@ import pytest
 from scripts import acceptance_check
 from scripts.acceptance_check import (
     adjusted_close_contract_passed,
+    bt1_window_passed,
     check_sqlite_handoff,
     latest_completed_price_row,
     main,
@@ -440,3 +441,52 @@ def test_contracts_only_mode_reports_a_crash_in_the_report_file(tmp_path, monkey
     text = report_path.read_text(encoding="utf-8")
     assert text.startswith("## Acceptance check: ERROR")
     assert "FileNotFoundError: manifest.json" in text
+
+
+def make_bt1_row(start: str, end: str, *, n: int = 59) -> dict:
+    return {
+        "bt_code": "BT1",
+        "test_name": "MSFT monthly excess return vs SPY",
+        "window_start": start,
+        "window_end": end,
+        "n": n,
+    }
+
+
+def test_bt1_window_accepts_a_window_ending_after_the_old_frozen_bound():
+    """The crawl on 2026-12-01 produced 2026-11-30 and the frozen 2026-10-31 failed."""
+    rows = [
+        make_bt1_row("2022-01-31", "2026-11-30"),
+        make_bt1_row("2022-01-31", "2026-11-30"),
+    ]
+
+    assert bt1_window_passed(rows, "2026-12-01")
+    assert bt1_window_passed(rows, "2026-11-30")
+
+
+def test_bt1_window_fails_when_window_end_is_after_data_as_of():
+    rows = [
+        make_bt1_row("2022-01-31", "2026-11-30"),
+        make_bt1_row("2022-01-31", "2026-11-30"),
+    ]
+
+    assert not bt1_window_passed(rows, "2026-11-27")
+    assert not bt1_window_passed(rows, "2026-11-29")
+
+
+def test_bt1_window_fails_without_the_inputs_it_needs():
+    rows = [
+        make_bt1_row("2022-01-31", "2026-11-30"),
+        make_bt1_row("2022-01-31", "2026-11-30"),
+    ]
+
+    assert not bt1_window_passed(rows, "")
+    assert not bt1_window_passed(rows[:1], "2026-12-01")
+    assert not bt1_window_passed([{**rows[0], "window_end": ""}, rows[1]], "2026-12-01")
+    assert not bt1_window_passed([{**rows[0], "window_start": ""}, rows[1]], "2026-12-01")
+    assert not bt1_window_passed(
+        [make_bt1_row("2021-12-31", "2026-11-30"), rows[1]], "2026-12-01"
+    )
+    assert not bt1_window_passed(
+        [make_bt1_row("2022-01-31", "2026-11-30", n=29), rows[1]], "2026-12-01"
+    )
