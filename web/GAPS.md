@@ -76,7 +76,8 @@ Tài liệu này ghi nhận các trường dữ liệu được đặc tả tron
   có REST API để cấu hình và lấy lịch sử thực thi). Cấu hình chi tiết: `docs/ops/external-cron.md`.
 - **Đã có sẵn trong repo**: `scripts/setup_cron_job.py` tạo/cập nhật job qua REST API của cron-job.org và
   **tự kiểm chứng** bằng cách đặt job vào **một phút duy nhất** của giờ, chờ (tối đa 90 giây) một lần thực thi
-  thật (`httpStatus 204`) rồi trả về lịch mỗi giờ; 8 test trong `tests/test_setup_cron_job.py`.
+  thật (`httpStatus 204`) rồi trả về lịch mỗi giờ của cron **ngoài** (tuỳ chọn, dày hơn 2 slot/ngày mặc định);
+  8 test trong `tests/test_setup_cron_job.py`.
   `scripts/trigger_refresh.py` là đường dự phòng thủ công/cho VPS crontab.
 - **Sửa rủi ro chồng run**: lịch “mỗi phút” trong lúc verify kích hoạt 2–3 run crawl, và các run này tranh nhau
   push dữ liệu. Nay verify chỉ dùng một phút của giờ (lặp lại sau 60 phút) và cửa sổ chờ 90 giây, nên tối đa

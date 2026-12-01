@@ -36,9 +36,9 @@ curl -sS -H "Authorization: Bearer $CRON_SECRET" https://<domain>/api/health | p
 ```
 
 Giới hạn gói Vercel Hobby: 2 cron job/project và tần suất tối đa **1 lần/ngày** mỗi job. Vì vậy lịch ở
-trên là hằng ngày, không phải hằng giờ; nhịp làm mới thật vẫn do GitHub crawl (và cron ngoài ở
-`docs/ops/external-cron.md`) đảm nhiệm. Đổi sang gói trả phí thì có thể tăng tần suất bằng cách sửa
-`crons[].schedule`.
+trên là hằng ngày; nhịp làm mới thật do workflow GitHub `data-crawl` đảm nhiệm với **2 slot/ngày**
+(`17 22` và `17 13` UTC — xem `docs/ops/external-cron.md` nếu cần dày hơn). Đổi sang gói trả phí thì có thể
+tăng tần suất bằng cách sửa `crons[].schedule`.
 
 Biến môi trường cần đặt trong Vercel → Project → Settings → Environment Variables (không commit giá trị):
 `CRON_SECRET`, `GITHUB_TOKEN_DISPATCH` (fine-grained PAT, chỉ quyền `Actions: write` trên repo này),

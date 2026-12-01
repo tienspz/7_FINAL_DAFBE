@@ -6,6 +6,8 @@ median **7,9 giờ**, p90 **11,5 giờ**, max **21 giờ**, và 9,9% run lỗi. 
 **2 slot/ngày** (`17 22` và `17 13` UTC); muốn dữ liệu mới hơn thì dùng cron ngoài dưới đây.
 
 Cách xử lý: một cron bên ngoài gọi GitHub mỗi 60 phút, GitHub chạy workflow ngay (không phụ thuộc scheduler).
+Đây là **tuỳ chọn dày hơn lịch mặc định**: workflow `data-crawl` hiện chạy 2 slot/ngày, nên chỉ bật cron
+ngoài khi thật sự cần dữ liệu mới hơn 15 giờ; bật rồi thì mỗi giờ sẽ có một run crawl đầy đủ.
 
 ## Dịch vụ đã chọn
 

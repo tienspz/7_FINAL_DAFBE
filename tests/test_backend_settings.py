@@ -7,6 +7,26 @@ from pathlib import Path
 from backend.settings import load_backend_config
 
 
+def test_default_stale_threshold_matches_the_twice_daily_schedule(tmp_path):
+    """Two slots a day make a normal 15 h gap; 16 h marks a real stall."""
+    config = load_backend_config({"AICOR_DATA_DIR": str(tmp_path)})
+
+    assert config.stale_after_seconds == 16 * 3600
+
+    health = (Path(__file__).resolve().parents[1] / "web" / "api" / "health.ts").read_text(
+        encoding="utf-8"
+    )
+    assert "DEFAULT_STALE_AFTER_SECONDS = 57600" in health
+
+
+def test_stale_threshold_can_still_be_overridden(tmp_path):
+    config = load_backend_config(
+        {"AICOR_DATA_DIR": str(tmp_path), "AICOR_STALE_AFTER_SECONDS": "600"}
+    )
+
+    assert config.stale_after_seconds == 600
+
+
 def test_post_refresh_command_is_parsed_from_the_environment(tmp_path):
     config = load_backend_config(
         {

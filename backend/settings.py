@@ -16,7 +16,10 @@ from typing import Mapping
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATA_DIR = PROJECT_ROOT / "web" / "public" / "data"
-DEFAULT_STALE_AFTER_SECONDS = 21600
+# The scheduled crawl runs two slots a day (22:17 and 13:17 UTC), so the normal
+# worst-case age is 15 hours; 16 hours marks a real stall. Keep this in sync with
+# web/api/health.ts (DEFAULT_STALE_AFTER_SECONDS).
+DEFAULT_STALE_AFTER_SECONDS = 57600
 DEFAULT_REFRESH_INTERVAL_SECONDS = 900
 DEFAULT_REFRESH_TIMEOUT_SECONDS = 2100
 DEFAULT_SSE_HEARTBEAT_SECONDS = 15
