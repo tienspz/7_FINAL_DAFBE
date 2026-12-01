@@ -46,9 +46,17 @@ class EventBroker:
         self._lock = threading.Lock()
         self._subscribers: set[Subscription] = set()
 
-    def subscribe(self) -> Subscription:
+    def subscribe(self, *, limit: int | None = None) -> Subscription | None:
+        """Register a subscriber, or return ``None`` when ``limit`` is reached.
+
+        The capacity check and the registration happen under one lock. Checking
+        ``subscribers()`` before calling this method would let two simultaneous
+        ``/api/events`` requests both pass the check and overshoot the limit.
+        """
         subscription = Subscription(queue=queue.Queue(maxsize=self._max_queue))
         with self._lock:
+            if limit is not None and len(self._subscribers) >= max(0, int(limit)):
+                return None
             self._subscribers.add(subscription)
         return subscription
 

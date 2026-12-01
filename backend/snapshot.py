@@ -8,14 +8,23 @@ shown as verified data.
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 MANIFEST_NAME = "manifest.json"
+COMPRESS_MIN_BYTES = 1024
+# Serving a dataset used to re-read the file, re-hash it and re-compress it on
+# every request. Those three steps depend only on the file's bytes, so the
+# result is cached per (path, mtime, size, expected digest).
+DEFAULT_RESPONSE_CACHE_ENTRIES = 64
+DEFAULT_RESPONSE_CACHE_BYTES = 64 * 1024 * 1024
+DEFAULT_RESPONSE_CACHE_MAX_DATASET_BYTES = 8 * 1024 * 1024
 
 
 def parse_timestamp(value: Any) -> datetime | None:
@@ -56,6 +65,15 @@ def expected_digest(expected: str | None) -> str | None:
     _, _, digest = str(expected).partition("sha256:")
     digest = digest or str(expected)
     return digest.strip().lower() or None
+
+
+def weak_etag(body: bytes) -> str:
+    """Weak validator for a response body.
+
+    The identity and gzip representations are semantically equivalent, so they
+    share one ETag, which keeps ``If-None-Match`` correct for both.
+    """
+    return 'W/"' + hashlib.sha256(body).hexdigest() + '"'
 
 
 def expected_checksum_matches(body: bytes, expected: str | None, name: str) -> bool:
@@ -125,6 +143,21 @@ class _ManifestCache:
             data_as_of=_text(manifest.get("data_as_of")),
             problems=tuple(problems),
         )
+
+
+@dataclass(frozen=True)
+class DatasetRead:
+    """Outcome of one dataset read, with the response artifacts already built."""
+
+    status: str  # "ok" | "unreadable" | "mismatch"
+    name: str
+    body: bytes = b""
+    etag: str | None = None
+    gzipped: bytes | None = None
+
+    @property
+    def ok(self) -> bool:
+        return self.status == "ok"
 
 
 @dataclass(frozen=True)
@@ -225,7 +258,15 @@ def snapshot_event(freshness: dict[str, Any], *, changed: bool) -> dict[str, Any
 class SnapshotStore:
     """Load and cache snapshot metadata for the published dashboard directory."""
 
-    def __init__(self, data_dir: Path, *, max_cache_entries: int = 256) -> None:
+    def __init__(
+        self,
+        data_dir: Path,
+        *,
+        max_cache_entries: int = 256,
+        max_response_cache_entries: int = DEFAULT_RESPONSE_CACHE_ENTRIES,
+        max_cached_dataset_bytes: int = DEFAULT_RESPONSE_CACHE_MAX_DATASET_BYTES,
+        max_response_cache_bytes: int = DEFAULT_RESPONSE_CACHE_BYTES,
+    ) -> None:
         self.data_dir = Path(data_dir)
         self._root = self.data_dir.resolve()
         self._max_cache_entries = max(1, max_cache_entries)
@@ -235,11 +276,31 @@ class SnapshotStore:
         self._manifest_key: tuple[int, int] | None = None
         self._manifest_value: _ManifestCache | None = None
         self._manifest_reads = 0
+        # Verified response bodies, ETags and gzip variants. The key carries the
+        # file's stat signature, so a replaced or edited file is never served
+        # from this cache. The checksum is verified before an entry is stored.
+        self._max_response_cache_entries = max(1, max_response_cache_entries)
+        self._max_cached_dataset_bytes = max(0, max_cached_dataset_bytes)
+        self._max_response_cache_bytes = max(0, max_response_cache_bytes)
+        self._response_cache: OrderedDict[
+            tuple[str, int, int, str, int], DatasetRead
+        ] = OrderedDict()
+        self._response_cache_bytes = 0
+        self._dataset_reads = 0
+        # Containment is a property of (root, manifest name), not of the file
+        # contents, so resolving every published path on every request is pure
+        # overhead. The cache is bounded by the manifest's own file index.
+        self._contained_cache: dict[str, Path | None] = {}
 
     @property
     def manifest_reads(self) -> int:
         """How many times the manifest body was read (cache observability)."""
         return self._manifest_reads
+
+    @property
+    def dataset_reads(self) -> int:
+        """How many times a dataset body was read from disk (cache observability)."""
+        return self._dataset_reads
 
     def load(self) -> Snapshot:
         manifest_path = self.data_dir / MANIFEST_NAME
@@ -331,27 +392,81 @@ class SnapshotStore:
             return None
         return name, contained, expected
 
-    def read_dataset(self, snapshot: Snapshot, key: str) -> bytes | None:
-        """Read a dataset that is listed in the manifest and matches its checksum."""
+    def dataset_read(
+        self, snapshot: Snapshot, key: str, *, compress_min_bytes: int = COMPRESS_MIN_BYTES
+    ) -> DatasetRead | None:
+        """Resolve, verify and cache one dataset response.
+
+        Returns ``None`` for an unknown key. ``status`` distinguishes an
+        unreadable file, a checksum mismatch, and a verified body so the HTTP
+        layer can answer 503, 502 and 200 respectively.
+        """
         resolved = self.dataset_entry(snapshot, key)
         if resolved is None:
             return None
         name, path, expected = resolved
         try:
+            stat = path.stat()
+        except OSError:
+            return DatasetRead(status="unreadable", name=name)
+
+        # ``compress_min_bytes`` is part of the key: a response built without a
+        # gzip variant must never be reused for a caller that asked for one.
+        cache_key = (
+            str(path),
+            stat.st_mtime_ns,
+            stat.st_size,
+            expected_digest(expected) or "",
+            int(compress_min_bytes),
+        )
+        cached = self._response_cache.get(cache_key)
+        if cached is not None:
+            self._response_cache.move_to_end(cache_key)
+            return cached
+
+        try:
             body = path.read_bytes()
         except OSError:
-            return None
+            return DatasetRead(status="unreadable", name=name)
+        self._dataset_reads += 1
         if not expected_checksum_matches(body, expected, name):
+            return DatasetRead(status="mismatch", name=name)
+
+        read = DatasetRead(
+            status="ok",
+            name=name,
+            body=body,
+            etag=weak_etag(body),
+            gzipped=(
+                gzip.compress(body, compresslevel=6, mtime=0)
+                if len(body) >= compress_min_bytes
+                else None
+            ),
+        )
+        if len(body) <= self._max_cached_dataset_bytes:
+            self._remember_response(cache_key, read)
+        return read
+
+    def read_dataset(self, snapshot: Snapshot, key: str) -> bytes | None:
+        """Read a dataset that is listed in the manifest and matches its checksum."""
+        read = self.dataset_read(snapshot, key)
+        if read is None or not read.ok:
             return None
-        return body
+        return read.body
 
     def _contained(self, path: Path) -> Path | None:
         """Return the resolved path when it is inside the data directory."""
+        key = str(path)
+        if key in self._contained_cache:
+            return self._contained_cache[key]
         try:
-            candidate = Path(path).resolve()
+            candidate: Path | None = Path(path).resolve()
             candidate.relative_to(self._root)
         except (OSError, ValueError):
-            return None
+            candidate = None
+        if len(self._contained_cache) >= self._max_cache_entries:
+            self._contained_cache.clear()
+        self._contained_cache[key] = candidate
         return candidate
 
     def read_json(self, snapshot: Snapshot, key: str) -> Any | None:
@@ -362,6 +477,21 @@ class SnapshotStore:
             return json.loads(body.decode("utf-8"))
         except ValueError:
             return None
+
+    def _remember_response(
+        self, key: tuple[str, int, int, str, int], value: DatasetRead
+    ) -> None:
+        existing = self._response_cache.pop(key, None)
+        if existing is not None:
+            self._response_cache_bytes -= _cached_bytes(existing)
+        self._response_cache[key] = value
+        self._response_cache_bytes += _cached_bytes(value)
+        while self._response_cache and (
+            len(self._response_cache) > self._max_response_cache_entries
+            or self._response_cache_bytes > self._max_response_cache_bytes
+        ):
+            _, evicted = self._response_cache.popitem(last=False)
+            self._response_cache_bytes -= _cached_bytes(evicted)
 
     def _check_file(
         self, name: str, expected: str | None, problems: list[str]
@@ -397,6 +527,10 @@ class SnapshotStore:
         if len(self._integrity_cache) >= self._max_cache_entries:
             self._integrity_cache.clear()
         self._integrity_cache[key] = value
+
+
+def _cached_bytes(read: DatasetRead) -> int:
+    return len(read.body) + len(read.gzipped or b"")
 
 
 def _text(value: Any) -> str | None:

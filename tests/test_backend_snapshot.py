@@ -111,6 +111,54 @@ def test_tampered_dataset_read_is_refused(tmp_path):
     assert store.read_json(snapshot, "overview") is None
 
 
+def test_dataset_read_is_cached_until_the_file_changes(tmp_path):
+    root = write_dashboard_snapshot(tmp_path / "data", generated_at=_now())
+    store = SnapshotStore(root)
+    snapshot = store.load()
+
+    first = store.dataset_read(snapshot, "overview")
+    second = store.dataset_read(snapshot, "overview")
+
+    assert first is not None and first.ok and first.etag is not None
+    assert second == first
+    # The second read is served from the cache: the body is hashed and gzipped
+    # once per file version, not once per request.
+    assert store.dataset_reads == 1
+
+
+def test_dataset_cache_is_invalidated_when_bytes_change(tmp_path):
+    root = write_dashboard_snapshot(tmp_path / "data", generated_at=_now())
+    store = SnapshotStore(root)
+    snapshot = store.load()
+
+    assert store.dataset_read(snapshot, "overview") is not None
+    (root / "overview.json").write_bytes(b'{"schema_version": "1.0", "kpis": [1]}\n')
+
+    tampered = store.dataset_read(snapshot, "overview")
+
+    assert tampered is not None
+    assert tampered.status == "mismatch"
+    assert store.dataset_reads == 2
+
+
+def test_dataset_read_gzips_only_when_asked_and_reports_unreadable(tmp_path):
+    root = write_dashboard_snapshot(tmp_path / "data", generated_at=_now())
+    store = SnapshotStore(root)
+    snapshot = store.load()
+
+    plain = store.dataset_read(snapshot, "overview")
+    compressed = store.dataset_read(snapshot, "overview", compress_min_bytes=1)
+
+    assert plain is not None and plain.gzipped is None
+    assert compressed is not None and compressed.gzipped is not None
+    assert compressed.etag == plain.etag
+    assert compressed.gzipped != compressed.body
+
+    (root / "overview.json").unlink()
+    missing = store.dataset_read(snapshot, "overview")
+    assert missing is not None and missing.status == "unreadable"
+
+
 def test_missing_dataset_file_is_reported(tmp_path):
     root = write_dashboard_snapshot(tmp_path / "data", generated_at=_now())
     (root / "prices" / "MSFT.json").unlink()

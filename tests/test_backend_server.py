@@ -610,6 +610,22 @@ def test_unsupported_method_returns_405_with_allow(fresh_service):
     assert json.loads(body)["error"] == "method_not_allowed"
 
 
+def test_broker_enforces_capacity_atomically():
+    """Capacity is reserved under the broker lock, not checked before it."""
+    broker = EventBroker(max_queue=4)
+
+    first = broker.subscribe(limit=1)
+    assert first is not None
+    assert broker.subscribe(limit=1) is None
+    assert broker.subscribers() == 1
+
+    broker.unsubscribe(first)
+    replacement = broker.subscribe(limit=1)
+    assert replacement is not None
+    assert broker.subscribers() == 1
+    broker.unsubscribe(replacement)
+
+
 def test_health_reports_uptime_and_event_capacity(fresh_service):
     status, _, body = request(fresh_service.port, "/api/health")
     payload = json.loads(body)

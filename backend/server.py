@@ -8,7 +8,6 @@ revalidates instead of caching a stale snapshot.
 from __future__ import annotations
 
 import gzip
-import hashlib
 import hmac
 import json
 import time
@@ -27,8 +26,8 @@ from backend.runner import (
 from backend.settings import BackendConfig
 from backend.snapshot import (
     SnapshotStore,
-    expected_checksum_matches,
     snapshot_event,
+    weak_etag,
 )
 from pipeline.util import utc_now_iso
 
@@ -250,49 +249,49 @@ class AicorRequestHandler(BaseHTTPRequestHandler):
         key = unquote(path[len(DATA_PREFIX):]) if path.startswith(DATA_PREFIX) else ""
         store = self.server.store
         snapshot = store.load()
-        resolved = store.dataset_entry(snapshot, key) if key else None
-        if resolved is None:
+        read = store.dataset_read(snapshot, key) if key else None
+        if read is None:
             self._send_json(
                 HTTPStatus.NOT_FOUND,
                 {"error": "unknown_dataset", "datasets": sorted(snapshot.files)},
             )
             return
-
-        name, file_path, expected = resolved
-        try:
-            body = file_path.read_bytes()
-        except OSError:
+        if read.status == "unreadable":
             self._send_json(
                 HTTPStatus.SERVICE_UNAVAILABLE,
-                {"error": "dataset_unreadable", "dataset": name},
+                {"error": "dataset_unreadable", "dataset": read.name},
             )
             return
-        if not expected_checksum_matches(body, expected, name):
+        if not read.ok or read.etag is None:
             self._send_json(
                 HTTPStatus.BAD_GATEWAY,
                 {
                     "error": "checksum_mismatch",
-                    "dataset": name,
+                    "dataset": read.name,
                     "detail": "served bytes do not match the manifest checksum",
                 },
             )
             return
 
-        etag = _etag(body)
-        if _etag_matches(self.headers.get("If-None-Match"), etag):
-            self._send_not_modified(etag, vary_encoding=True)
+        if _etag_matches(self.headers.get("If-None-Match"), read.etag):
+            self._send_not_modified(read.etag, vary_encoding=True)
             return
         self._send_bytes(
             HTTPStatus.OK,
-            body,
+            read.body,
             content_type="application/json; charset=utf-8",
-            etag=etag,
+            etag=read.etag,
             cache_control="no-cache, must-revalidate",
             extra={"X-AICOR-Snapshot": snapshot.version or ""},
+            gzip_body=read.gzipped,
         )
 
     def _handle_events(self) -> None:
-        if self.server.broker.subscribers() >= self.server.config.max_sse_subscribers:
+        broker = self.server.broker
+        subscription = broker.subscribe(
+            limit=self.server.config.max_sse_subscribers
+        )
+        if subscription is None:
             self._send_json(
                 HTTPStatus.SERVICE_UNAVAILABLE,
                 {
@@ -302,17 +301,22 @@ class AicorRequestHandler(BaseHTTPRequestHandler):
             )
             return
         self.close_connection = True
-        self.send_response(HTTPStatus.OK)
-        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("Connection", "close")
-        self.send_header("X-Accel-Buffering", "no")
-        self._apply_cors()
-        self.end_headers()
+        try:
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "close")
+            self.send_header("X-Accel-Buffering", "no")
+            self._apply_cors()
+            self.end_headers()
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            # The client vanished before the stream opened; do not leak a slot.
+            broker.unsubscribe(subscription)
+            return
         if self._head_only:
+            broker.unsubscribe(subscription)
             return
 
-        subscription = self.server.broker.subscribe()
         heartbeat = self.server.config.sse_heartbeat_seconds
         try:
             self.wfile.write(b"retry: 3000\n\n")
@@ -357,7 +361,7 @@ class AicorRequestHandler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError, TimeoutError, OSError):
             pass
         finally:
-            self.server.broker.unsubscribe(subscription)
+            broker.unsubscribe(subscription)
 
     def _handle_refresh(self, route: Any) -> None:
         refusal = self._refresh_refusal()
@@ -426,14 +430,18 @@ class AicorRequestHandler(BaseHTTPRequestHandler):
         etag: str | None = None,
         cache_control: str = "no-store",
         extra: dict[str, str] | None = None,
+        gzip_body: bytes | None = None,
     ) -> None:
         compressible = len(body) >= COMPRESS_MIN_BYTES
         encoding = "gzip" if compressible and self._accepts_gzip() else None
-        payload = (
-            gzip.compress(body, compresslevel=6, mtime=0)
-            if encoding == "gzip"
-            else body
-        )
+        if encoding == "gzip":
+            payload = (
+                gzip_body
+                if gzip_body is not None
+                else gzip.compress(body, compresslevel=6, mtime=0)
+            )
+        else:
+            payload = body
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(payload)))
@@ -509,7 +517,7 @@ class AicorRequestHandler(BaseHTTPRequestHandler):
 def _etag(body: bytes) -> str:
     # Weak validator: the identity and gzip representations are semantically
     # equivalent and may share the same ETag.
-    return 'W/"' + hashlib.sha256(body).hexdigest() + '"'
+    return weak_etag(body)
 
 
 def _etag_matches(header: str | None, etag: str) -> bool:
