@@ -220,6 +220,8 @@ def test_ci_enforces_the_snapshot_retention_rule_with_full_history():
     )
 
     assert checkout["with"]["fetch-depth"] == 0
+    # Trees and commits are still fetched, so `git log -- <path>` keeps working.
+    assert checkout["with"]["filter"] == "blob:none"
     runs = " ".join(step.get("run", "") for step in job["steps"])
     assert "python -m scripts.snapshot_history --min 10" in runs
 

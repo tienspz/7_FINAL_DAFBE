@@ -44,10 +44,13 @@ jobs:
     timeout-minutes: 10
     steps:
       # The rule counts snapshot commits, so the default depth of 1 hides them.
+      # `blob:none` keeps every commit and tree (all `git log` needs) but fetches
+      # the data blobs lazily, so each push does not download the whole history.
       - name: Checkout repository with snapshot history
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          filter: blob:none
 
       - name: Set up Python
         uses: actions/setup-python@v5
