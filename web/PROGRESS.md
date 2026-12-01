@@ -80,7 +80,7 @@ Chi tiết và cách xử lý khi domain cũ trả `DEPLOYMENT_NOT_FOUND`: xem `
 | Việc | Trạng thái | Bằng chứng |
 |---|---|---|
 | Khảo sát vì sao dữ liệu không đều | Xong | 54 run `schedule` từ 2026-11-13 đến 2026-11-30: **3,18 run/ngày** thay vì 24; gap median **8,12h**, mean 7,69h, max 12,32h; **0/53** gap ≤ 1,5h; phút khởi động rải 2–59 |
-| Trigger dự phòng ngoài GitHub scheduler | Xong | `repository_dispatch` event `refresh-snapshot` trong `hourly-crawl.yml`; `scripts/trigger_refresh.py` (7 test); ghi trigger + lý do vào Step Summary |
+| Trigger dự phòng ngoài GitHub scheduler | Xong | `repository_dispatch` event `refresh-snapshot` trong `data-crawl.yml`; `scripts/trigger_refresh.py` (7 test); ghi trigger + lý do vào Step Summary |
 | Sửa lỗi race khi hai run crawl chạy chồng | Xong | run `46355205065` fail ở bước commit; sửa `scripts/ci_sync_data.py` (autostash + nhận snapshot remote mới hơn); 2 test mới |
 | Kiểm chứng end-to-end bằng dispatch thật | Xong | `python -m scripts.trigger_refresh` → HTTP 204 → run [`46356970761`](https://github.com/tienspz/7_FINAL_DAFBE/actions/runs/46356970761) success sau 12,5 phút, commit `1014e6d` snapshot **v20261127.15** |
 | Gắn dịch vụ cron bên ngoài | **Chưa** | cần tài khoản dịch vụ (cron-job.org / VPS / Vercel cron); hướng dẫn ở `GAPS.md` mục 6 |
@@ -115,7 +115,7 @@ dispatch lỗi 401 và việc thiếu credential. Token không bao giờ đượ
 
 | Việc | Trạng thái | Bằng chứng |
 |---|---|---|
-| Cảnh báo snapshot quá cũ (cron chết im lặng) | Xong | `scripts/check_snapshot_age.py` + bước `Warn when the previous snapshot is too old` trong `hourly-crawl.yml`; 8 test trong `tests/test_check_snapshot_age.py` |
+| Cảnh báo snapshot quá cũ (cron chết im lặng) | Xong | `scripts/check_snapshot_age.py` + bước `Warn when the previous snapshot is too old` trong `data-crawl.yml`; 8 test trong `tests/test_check_snapshot_age.py` |
 
 Hai giá trị cần bạn tạo (hướng dẫn từng bước: `docs/ops/external-cron.md`): API key của cron-job.org, và
 GitHub fine-grained PAT chỉ cho repo này với quyền **Actions: Read and write**. Sau đó:

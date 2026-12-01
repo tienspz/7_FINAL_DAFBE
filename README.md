@@ -40,12 +40,12 @@ web/public/data/        JSON dashboard + manifest/checksum
 web/                    React + TypeScript dashboard (Vite)
 DataProcessedView/      CSV dạng bảng sinh tự động từ các JSON dashboard
 docs/                   Đặc tả frontend, kế hoạch và bằng chứng nghiệm thu
-.github/workflows/      Crawl tự động hằng giờ
+.github/workflows/      Crawl tự động 2 lần/ngày
 ```
 
 Các thư mục sinh tự động như `data/raw/_cache`, `data/raw/runs`, `data/db`, `data/snapshots`, CSV giá theo ngày và `data/verified/prices_processed.csv` không được commit. Với GitHub Actions, mỗi crawl thành công upload `data/raw/runs/<run_id>/` thành artifact `aicor-raw-<run_id>` giữ trong 7 ngày; crawl local giữ archive tại môi trường chạy. `sync_log.jsonl` được giữ trong các commit dữ liệu định kỳ.
 
-Khi bước `Acceptance check` của workflow `Hourly data crawl` thất bại, chi tiết được ghi vào **run summary** của run (mở được trên trang Actions mà không cần quyền admin): danh sách contract fail kèm `detail`, danh sách mẫu nguồn fail (`V01`..`V10`, ticker, metric, lý do), số mẫu khớp và tail log của lần thử cuối. Artifact `aicor-acceptance-log-attempt-<n>` giữ log từng lần thử (`acceptance-attempt-<i>.log`), báo cáo từng lần thử (`acceptance-report-attempt-<i>.md`) và `docs/evidence/acceptance_*.json`. Mỗi contract/mẫu fail còn được phát thành một annotation `::error::` (tối đa 10 dòng, escape `%`), đọc được qua REST `GET /repos/{owner}/{repo}/check-runs/{job_id}/annotations` công khai mà không cần quyền admin hay tải artifact. Có thể tự tạo báo cáo này khi chạy local bằng `python -m scripts.acceptance_check --report acceptance-report.md`.
+Khi bước `Acceptance check` của workflow `Data crawl (twice daily)` thất bại, chi tiết được ghi vào **run summary** của run (mở được trên trang Actions mà không cần quyền admin): danh sách contract fail kèm `detail`, danh sách mẫu nguồn fail (`V01`..`V10`, ticker, metric, lý do), số mẫu khớp và tail log của lần thử cuối. Artifact `aicor-acceptance-log-attempt-<n>` giữ log từng lần thử (`acceptance-attempt-<i>.log`), báo cáo từng lần thử (`acceptance-report-attempt-<i>.md`) và `docs/evidence/acceptance_*.json`. Mỗi contract/mẫu fail còn được phát thành một annotation `::error::` (tối đa 10 dòng, escape `%`), đọc được qua REST `GET /repos/{owner}/{repo}/check-runs/{job_id}/annotations` công khai mà không cần quyền admin hay tải artifact. Có thể tự tạo báo cáo này khi chạy local bằng `python -m scripts.acceptance_check --report acceptance-report.md`.
 
 ## Chạy local
 
@@ -172,19 +172,25 @@ docker compose ps
 
 Image chạy bằng user không phải root và có `HEALTHCHECK` gọi `/api/health`. Trong image, `AICOR_HOST=0.0.0.0` và `AICOR_DATA_DIR=/app/web/public/data`; thêm origin thật của frontend vào `AICOR_ALLOWED_ORIGINS`. `docker-compose.yml` bind cổng vào `127.0.0.1` để reverse proxy trên host phục vụ TLS; mẫu nginx/Caddy, checklist triển khai và smoke test nằm trong [`deploy/README.md`](deploy/README.md). Khi pipeline chạy trên host thay vì trong container, đổi named volume `aicor-data` thành bind mount `./web/public/data:/app/web/public/data` để backend thấy snapshot mới. Workflow `ci.yml` chạy compile và toàn bộ pytest trên mỗi push/PR; kế hoạch hoàn thiện nằm trong [`docs/plans/backend-frontend-readiness/plan.md`](docs/plans/backend-frontend-readiness/plan.md).
 
-## GitHub Actions — crawl hằng giờ
+## GitHub Actions — crawl 2 lần/ngày
 
-Workflow [`.github/workflows/hourly-crawl.yml`](.github/workflows/hourly-crawl.yml):
+Workflow [`.github/workflows/data-crawl.yml`](.github/workflows/data-crawl.yml):
 
-- Chạy theo lịch `17 * * * *` (mỗi giờ, phút 17) và hỗ trợ `workflow_dispatch`.
-- Nguồn mutable được làm mới khi cache quá 55 phút; các filing archive bất biến không bị tải lại mỗi giờ.
+- Chạy theo lịch 2 slot/ngày: `17 22 * * *` (sau phiên Mỹ và cửa sổ nộp filing) và `17 13 * * *`
+  (sáng hôm sau, bắt filing công bố trước giờ mở cửa), kèm `workflow_dispatch` và
+  `repository_dispatch` (`refresh-snapshot`). Lịch cũ `17 * * * *` chỉ tạo ra **3,09 run/ngày**
+  (median gap 7,9 giờ, p90 11,5 giờ, max 21 giờ, 9,9% run lỗi) nên cam kết "hằng giờ" là sai; muốn
+  làm mới dày hơn thì dùng cron ngoài trong [`docs/ops/external-cron.md`](docs/ops/external-cron.md).
+- Bước crawl **tự chạy lại một lần** (chờ 30 giây) trước khi bỏ slot; log từng lần là
+  `crawl-attempt-<n>.log`, log thất bại vẫn vào run summary, annotation và artifact.
+- Nguồn mutable được làm mới khi cache quá 55 phút; các filing archive bất biến không bị tải lại.
 - SEC request pacing tối đa 5/giây; Yahoo ticker requests chạy tuần tự, cách nhau ít nhất một giây.
 - `concurrency` bảo đảm không có hai lần crawl chồng lấn.
 - Cài dependency pinned từ `requirements.txt`, chạy unit tests, crawl đầy đủ (raw + preprocess), rồi nghiệm thu 10/10 nguồn và toàn bộ contract.
 - `permissions: contents: write` để bot có thể commit dữ liệu.
 - Bot chỉ commit khi **fingerprint ngữ nghĩa** thay đổi và tối đa **một lần mỗi ngày UTC**; commit có `[skip ci]` và workflow bỏ qua thay đổi dữ liệu để tránh vòng lặp.
 - Có thể bắt buộc commit khi chạy tay bằng input `force_commit`.
-- Secret: `SEC_USER_AGENT` phải có tên dự án và email liên hệ thật; workflow dừng rõ ràng nếu chưa cấu hình bằng GitHub Secret. Tạo **repository secret** tại **Settings → Secrets and variables → Actions → New repository secret**, đặt tên chính xác `SEC_USER_AGENT` và giá trị theo dạng `AICOR research project (contact: email-liên-hệ-thật)`. Không commit giá trị này vào mã nguồn; pipeline không dùng địa chỉ liên hệ giả. Sau khi thêm secret, push tiếp theo hoặc chạy thủ công **Actions → Hourly data crawl → Run workflow** sẽ kích hoạt lại crawler. `TIINGO_API_KEY` là tùy chọn; khi thiếu token, adjusted-close check được ghi `unverified`.
+- Secret: `SEC_USER_AGENT` phải có tên dự án và email liên hệ thật; workflow dừng rõ ràng nếu chưa cấu hình bằng GitHub Secret. Tạo **repository secret** tại **Settings → Secrets and variables → Actions → New repository secret**, đặt tên chính xác `SEC_USER_AGENT` và giá trị theo dạng `AICOR research project (contact: email-liên-hệ-thật)`. Không commit giá trị này vào mã nguồn; pipeline không dùng địa chỉ liên hệ giả. Sau khi thêm secret, push tiếp theo hoặc chạy thủ công **Actions → Data crawl (twice daily) → Run workflow** sẽ kích hoạt lại crawler. `TIINGO_API_KEY` là tùy chọn; khi thiếu token, adjusted-close check được ghi `unverified`.
 - `data/verified/sync_log.jsonl` lưu thời gian, nguồn, trạng thái, số dòng và thông tin lỗi; acceptance kiểm tra sync log và checksum raw archive theo `run_id`.
 
 ## Kiểm định thống kê

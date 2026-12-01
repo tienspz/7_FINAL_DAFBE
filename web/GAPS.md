@@ -29,14 +29,15 @@ Tài liệu này ghi nhận các trường dữ liệu được đặc tả tron
 - Adjusted close qua Tiingo **chưa xác minh** trong lần chạy này (không có `TIINGO_API_KEY`);
   `scripts.acceptance_check` cần `SEC_USER_AGENT` nên chỉ chạy được trên CI.
 - Vercel deployment của bản này **chưa có bằng chứng**: môi trường không có `vercel` CLI/token.
-  Cron GitHub trên thực tế chạy 5,5–10 giờ/lần dù lịch là mỗi giờ, nên dữ liệu không phải realtime.
+  Cron GitHub chỉ chạy **3,09 lần/ngày** khi lịch là mỗi giờ (median 7,9 giờ, p90 11,5 giờ, max 21 giờ)
+  nên workflow nay cam kết 2 slot/ngày (`17 22`, `17 13` UTC); dữ liệu không phải realtime.
 
 ## 5. Vercel production — điều gì đang chặn và cách mở khoá (2026-11-30)
 
 - **Hiện trạng**: `https://7-final-dafbe.vercel.app/` trả `404 DEPLOYMENT_NOT_FOUND`
   ("The deployment could not be found on Vercel").
 - **Nguyên nhân đã kiểm tra**: máy này không có `vercel` CLI, không có biến `VERCEL_*`, không có `.vercel/`
-  (chưa link project) và repo chỉ có hai workflow `ci.yml` + `hourly-crawl.yml` — không có bước deploy nào.
+  (chưa link project) và repo chỉ có hai workflow `ci.yml` + `data-crawl.yml` — không có bước deploy nào.
   Domain đang trỏ tới một deployment/project không còn tồn tại, nên kể cả build đúng cũng không có gì để phục vụ.
 - **Đã bổ sung**: `.github/workflows/deploy-web.yml` (deploy `web/` lên production, chỉ cần secret là chạy).
 - **Cần người dùng làm** (một lần):
@@ -67,7 +68,7 @@ Tài liệu này ghi nhận các trường dữ liệu được đặc tả tron
 - **Nguyên nhân**: `schedule` của GitHub Actions là best-effort, không phải cron thật. Với repo công khai,
   GitHub gộp/bỏ phần lớn mốc giờ khi hệ thống tải cao; run vẫn “đúng lịch” ở nghĩa GitHub tự chọn thời điểm,
   nên không có cách nào trong YAML bắt nó chạy đủ 24 lần/ngày. Workflow không lỗi: 55/60 run success.
-- **Đã bổ sung**: `repository_dispatch` (`refresh-snapshot`) trong `hourly-crawl.yml` và
+- **Đã bổ sung**: `repository_dispatch` (`refresh-snapshot`) trong `data-crawl.yml` và
   `scripts/trigger_refresh.py` để một cron bên ngoài yêu cầu refresh đúng giờ.
 - **Đã kiểm chứng thật**: `python -m scripts.trigger_refresh --reason "..."` → HTTP 204 → run
   `46356970761` success sau 12,5 phút, publish snapshot v20261127.15.
@@ -80,9 +81,9 @@ Tài liệu này ghi nhận các trường dữ liệu được đặc tả tron
 - **Sửa rủi ro chồng run**: lịch “mỗi phút” trong lúc verify kích hoạt 2–3 run crawl, và các run này tranh nhau
   push dữ liệu. Nay verify chỉ dùng một phút của giờ (lặp lại sau 60 phút) và cửa sổ chờ 90 giây, nên tối đa
   một run cho mỗi lần verify.
-- **Cảnh báo cron chết im lặng**: `scripts/check_snapshot_age.py` (+ bước đầu tiên của `hourly-crawl`,
-  `--max-age-hours 3`, mặc định không fail run) cảnh báo khi `generated_at` của snapshot đã publish cũ hơn 3 giờ
-  — tức ba nhịp refresh bị lỡ — vì site vẫn trả 200 dù cron đã ngừng. 8 test trong
+- **Cảnh báo cron chết im lặng**: `scripts/check_snapshot_age.py` (+ bước đầu tiên của `data-crawl`,
+  `--max-age-hours 16`, mặc định không fail run) cảnh báo khi `generated_at` của snapshot đã publish cũ hơn 16 giờ
+  — quá nhịp 15 giờ xấu nhất của hai slot/ngày — vì site vẫn trả 200 dù cron đã ngừng. 8 test trong
   `tests/test_check_snapshot_age.py`.
 - **Cần bạn cung cấp** (repo không tự tạo được tài khoản dịch vụ hay token):
   1. Tài khoản cron-job.org → Console → **Settings** → **API key**.
@@ -93,4 +94,4 @@ Tài liệu này ghi nhận các trường dữ liệu được đặc tả tron
   `event = repository_dispatch` (không phải `schedule`) tạo ngay sau đó, kết thúc success với `Acceptance check`
   và `Commit and push data` xanh.
 - **Giới hạn còn lại**: cho đến khi job trên cron-job.org được bật, dữ liệu vẫn có thể già 6–12 giờ. Nếu
-  workflow `hourly-crawl` không chạy 60 ngày, GitHub tự tắt `schedule`, nên cron ngoài còn giữ repo “hoạt động”.
+  workflow `data-crawl` không chạy 60 ngày, GitHub tự tắt `schedule`, nên cron ngoài còn giữ repo “hoạt động”.

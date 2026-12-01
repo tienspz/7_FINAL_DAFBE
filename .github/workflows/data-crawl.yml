@@ -1,9 +1,15 @@
-name: Hourly data crawl
+name: Data crawl (twice daily)
 
 on:
   schedule:
-    # GitHub may delay scheduled runs; concurrency prevents overlap.
-    - cron: "17 * * * *"
+    # Two slots a day instead of an hourly promise GitHub cannot keep: measured
+    # 2026-11-08..2026-12-01, ``17 * * * *`` produced 3.09 runs/day (median gap
+    # 7.9 h, p90 11.5 h, max 21 h) and 9.9% of runs failed. 22:17 UTC is after
+    # the 21:00 UTC close (20:00 in summer) and the filing window; 13:17 UTC
+    # catches filings published before the next open. Concurrency still blocks
+    # overlap.
+    - cron: "17 22 * * *"
+    - cron: "17 13 * * *"
   workflow_dispatch:
     inputs:
       force_commit:
@@ -16,9 +22,8 @@ on:
         required: false
         default: ""
         type: string
-  # GitHub honours only a fraction of schedule events for public repositories:
-  # measured 2026-11-13..2026-11-30 this workflow ran 3.18 times a day (median
-  # gap 8.1h, max 12.3h) instead of 24. An external cron can call
+  # GitHub honours only a fraction of schedule events for public repositories,
+  # so the two ``schedule`` slots are best-effort. An external cron can call
   # ``python -m scripts.trigger_refresh`` (or POST /repos/{repo}/dispatches with
   # this event type) to get an on-time refresh; GitHub then starts the run within
   # seconds.
@@ -37,7 +42,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: aicor-hourly-crawl
+  group: aicor-data-crawl
   cancel-in-progress: false
 
 jobs:
@@ -73,7 +78,9 @@ jobs:
       - name: Warn when the previous snapshot is too old
         if: always()
         # setup-python has not run yet, so use the runner's system python3.
-        run: python3 -m scripts.check_snapshot_age --max-age-hours 3
+        # The normal worst case is 15 h (22:17 -> 13:17 UTC), so 16 h still
+        # catches a silent cron death without warning on every run.
+        run: python3 -m scripts.check_snapshot_age --max-age-hours 16
 
       - name: Validate SEC contact user agent
         id: validate
@@ -113,12 +120,31 @@ jobs:
         id: crawl
         run: |
           set -o pipefail
+          # One automatic retry: a single failed run used to cost a whole refresh
+          # slot (7 of 71 scheduled runs failed between 2026-11-08 and
+          # 2026-12-01). The crawl rebuilds data/ and web/public/data from the
+          # sources, so re-running it is safe.
+          crawl_ok=0
+          for attempt in 1 2; do
+            log="crawl-attempt-${attempt}.log"
+            if python -m pipeline.run --mode full 2>&1 | tee "$log"; then
+              cp "$log" crawl.log
+              crawl_ok=1
+              break
+            fi
+            echo "::warning::crawl attempt ${attempt} of 2 failed"
+            if [ "$attempt" -eq 1 ]; then
+              sleep 30
+            else
+              cp "$log" crawl.log
+            fi
+          done
           # The crawl output only lives in the admin-only job log, so a failure
           # publishes its last lines to the run summary and as annotations that
           # the public check-runs REST endpoint exposes.
-          if ! python -m pipeline.run --mode full 2>&1 | tee crawl.log; then
+          if [ "$crawl_ok" -ne 1 ]; then
             {
-              echo "## Crawl failed"
+              echo "## Crawl failed after 2 attempts"
               echo '```'
               tail -n 60 crawl.log
               echo '```'
@@ -205,6 +231,7 @@ jobs:
           name: aicor-acceptance-log-attempt-${{ github.run_attempt }}
           path: |
             crawl.log
+            crawl-attempt-*.log
             acceptance.log
             acceptance-attempt-*.log
             acceptance-report*.md

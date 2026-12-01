@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Warn when the published snapshot has not advanced for too long.
 
-A healthy hourly refresh republishes ``web/public/data/manifest.json`` almost
+A healthy refresh republishes ``web/public/data/manifest.json`` almost
 every hour: prices, filings and the dashboard handoff change on each crawl. When
 that timestamp stops moving while the site still serves fine, the cron died
 quietly - cron-job.org was disabled, the dispatch token expired, or the schedule
 silently fell back to GitHub's ~3 runs a day.
 
 This check only warns; it never fails a crawl run unless ``--strict`` is passed.
-The threshold defaults to 3 hours so that at least three hourly refreshes can be
+The default threshold is conservative for an hourly setup; the twice-daily crawl
+passes ``--max-age-hours 16`` because its normal worst case is 15 hours. At least
 missed before it speaks up, while GitHub's own delayed schedule (~8 hour median
 gap) still trips it.
 
@@ -124,7 +125,7 @@ def check(
         f"Snapshot {version} đã cũ {age:.1f} giờ (ngưỡng {threshold:g} giờ): "
         "cron có thể đã ngừng chạy. Kiểm tra job cron-job.org "
         f"(python -m scripts.setup_cron_job --status) và run gần nhất của "
-        "workflow hourly-crawl."
+        "workflow data-crawl."
     )
     return 1 if strict else 0
 

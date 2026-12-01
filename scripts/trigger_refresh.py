@@ -2,8 +2,9 @@
 """Trigger the snapshot refresh workflow from outside GitHub's scheduler.
 
 GitHub only honours a fraction of ``schedule`` crons for public repositories:
-between 2026-11-13 and 2026-11-30 the hourly crawl ran 3.18 times a day with a
-median gap of 8.1 hours, not 24 times a day. This helper lets an external cron
+between 2026-11-08 and 2026-12-01 an hourly cron ran 3.09 times a day (median
+gap 7.9 hours), so the workflow now schedules two slots a day. This helper lets
+an external cron
 (cron-job.org, UptimeRobot, a Vercel cron, a VPS crontab) ask for a refresh on
 time; GitHub runs the dispatched workflow within seconds.
 
@@ -28,7 +29,7 @@ import urllib.request
 from typing import Any, Callable
 
 REPOSITORY = "tienspz/7_FINAL_DAFBE"
-WORKFLOW = "hourly-crawl.yml"
+WORKFLOW = "data-crawl.yml"
 REF = "main"
 EVENT = "refresh-snapshot"
 API_BASE = "https://api.github.com"

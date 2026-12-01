@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Detect and commit substantive data changes from the hourly crawl.
+"""Detect and commit substantive data changes from the scheduled crawl.
 
 The pipeline writes a fresh ``generated_at`` and snapshot version on every run.
-Committing those fields every hour would create noisy, large history. This
+Committing those fields on every run would create noisy, large history. This
 helper fingerprints only semantic inputs (CSV rows without fetch metadata plus
 pipeline/config code) and commits whenever those inputs change.
 """

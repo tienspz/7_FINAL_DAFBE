@@ -35,27 +35,27 @@ describe('evaluateFreshness', () => {
     const report = evaluateFreshness(
       { snapshot_version: 'v1', data_as_of: '2026-11-30', generated_at: '2026-11-30T00:00:00Z' },
       NOW,
-      6 * 3600,
+      16 * 3600,
     );
 
     expect(report.stale).toBe(true);
     // 2026-11-30T00:00Z -> 2026-12-01T06:00Z is 30 hours, well past the threshold.
     expect(report.age_seconds).toBe(30 * 3600);
     expect(report.data_as_of).toBe('2026-11-30');
-    expect(report.stale_after_seconds).toBe(6 * 3600);
+    expect(report.stale_after_seconds).toBe(16 * 3600);
   });
 
   it('treats a missing or unparseable generated_at as stale', () => {
-    expect(evaluateFreshness({}, NOW, 21600).stale).toBe(true);
-    expect(evaluateFreshness({ generated_at: 'not-a-date' }, NOW, 21600).stale).toBe(true);
-    expect(evaluateFreshness({}, NOW, 21600).age_seconds).toBeNull();
+    expect(evaluateFreshness({}, NOW, 57600).stale).toBe(true);
+    expect(evaluateFreshness({ generated_at: 'not-a-date' }, NOW, 57600).stale).toBe(true);
+    expect(evaluateFreshness({}, NOW, 57600).age_seconds).toBeNull();
   });
 
   it('keeps a fresh snapshot ok', () => {
     const report = evaluateFreshness(
       { generated_at: '2026-12-01T05:30:00Z', snapshot_version: 'v20261201.1' },
       NOW,
-      21600,
+      57600,
     );
 
     expect(report.stale).toBe(false);
@@ -67,9 +67,9 @@ describe('evaluateFreshness', () => {
 describe('staleAfterSeconds', () => {
   it('uses the environment override and falls back to six hours', () => {
     expect(staleAfterSeconds({ AICOR_STALE_AFTER_SECONDS: '900' })).toBe(900);
-    expect(staleAfterSeconds({ AICOR_STALE_AFTER_SECONDS: '0' })).toBe(21600);
-    expect(staleAfterSeconds({ AICOR_STALE_AFTER_SECONDS: 'abc' })).toBe(21600);
-    expect(staleAfterSeconds({})).toBe(21600);
+    expect(staleAfterSeconds({ AICOR_STALE_AFTER_SECONDS: '0' })).toBe(57600);
+    expect(staleAfterSeconds({ AICOR_STALE_AFTER_SECONDS: 'abc' })).toBe(57600);
+    expect(staleAfterSeconds({})).toBe(57600);
   });
 });
 
@@ -94,7 +94,7 @@ describe('buildDispatchPlan', () => {
     const body = JSON.parse(String(plan?.init.body));
     expect(body.event_type).toBe('refresh-snapshot');
     expect(body.client_payload.reason).toBe('vercel-cron-stale');
-    expect(body.client_payload.workflow).toBe('hourly-crawl.yml');
+    expect(body.client_payload.workflow).toBe('data-crawl.yml');
     expect(body.client_payload.ref).toBe('main');
   });
 });

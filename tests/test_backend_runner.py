@@ -225,7 +225,7 @@ def test_github_dispatcher_posts_workflow_dispatch_and_follows_the_run():
     dispatcher = GitHubWorkflowDispatcher(
         repository="owner/aicor",
         token="ghs_secret",
-        workflow="hourly-crawl.yml",
+        workflow="data-crawl.yml",
         ref="main",
         opener=fake,
         poll_interval_seconds=0,
@@ -242,7 +242,7 @@ def test_github_dispatcher_posts_workflow_dispatch_and_follows_the_run():
     assert len(dispatched) == 1
     assert dispatched[0]["url"] == (
         "https://api.github.com/repos/owner/aicor/actions/workflows/"
-        "hourly-crawl.yml/dispatches"
+        "data-crawl.yml/dispatches"
     )
     assert dispatched[0]["method"] == "POST"
     assert dispatched[0]["body"] == {"ref": "main"}

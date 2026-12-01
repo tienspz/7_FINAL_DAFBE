@@ -11,7 +11,7 @@ dữ liệu cũ, và cách rollback khi một snapshot hoặc một bản deploy
 | Cron | `web/vercel.json` → `{"path": "/api/health", "schedule": "0 6 * * *"}` (06:00 UTC mỗi ngày) |
 | Bảo vệ | `Authorization: Bearer $CRON_SECRET` (NFR-11a). Thiếu `CRON_SECRET` ⇒ endpoint trả `503` và tự tắt, giống `backend/server.py` |
 | Ngưỡng cũ | `AICOR_STALE_AFTER_SECONDS` (mặc định `21600` = 6 giờ) |
-| Kích hoạt lại pipeline | `GITHUB_TOKEN_DISPATCH` + `AICOR_GITHUB_REPOSITORY`; gọi `repository_dispatch` event `refresh-snapshot` cho `hourly-crawl.yml` trên `main` |
+| Kích hoạt lại pipeline | `GITHUB_TOKEN_DISPATCH` + `AICOR_GITHUB_REPOSITORY`; gọi `repository_dispatch` event `refresh-snapshot` cho `data-crawl.yml` trên `main` |
 
 Vì sao phải đọc `manifest.json` từ chính domain đang phục vụ: function chạy cùng deployment với site, nên
 `generated_at` nó so sánh là dữ liệu người dùng thật sự nhận được, không phải file trong repo.
@@ -67,7 +67,7 @@ git push origin main
 ```
 
 Sau đó chạy lại pipeline để publish snapshot mới (`python -m scripts.trigger_refresh --reason "rollback"`,
-hoặc Actions → *Hourly data crawl* → *Run workflow*). Không dùng `git reset`/force-push lên `main`: lịch sử
+hoặc Actions → *Data crawl (twice daily)* → *Run workflow*). Không dùng `git reset`/force-push lên `main`: lịch sử
 snapshot là bằng chứng của DP-07 và là thứ để rollback.
 
 ### 2.3 Kiểm tra sau rollback

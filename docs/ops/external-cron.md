@@ -1,9 +1,9 @@
 # Cron ngoài cho snapshot (cron-job.org)
 
-GitHub Actions không chạy đủ lịch `schedule` cho repo công khai: đo từ 2026-11-13 đến 2026-11-30 trên
-workflow `hourly-crawl.yml`, lịch `17 * * * *` chỉ tạo ra **3,18 run/ngày** (54 run / 16,2 ngày), gap giữa
-hai lần chạy có median **8,12 giờ**, max **12,32 giờ**, và run xuất hiện ở phút ngẫu nhiên (2–59) chứ không
-dồn về phút 17. Vì vậy dữ liệu già 6–12 giờ giữa hai lần cập nhật.
+GitHub Actions không chạy đủ lịch `schedule` cho repo công khai: đo từ 2026-11-08 đến 2026-12-01 trên
+workflow `data-crawl.yml`, lịch cũ `17 * * * *` chỉ tạo ra **3,09 run/ngày**, gap giữa hai lần chạy có
+median **7,9 giờ**, p90 **11,5 giờ**, max **21 giờ**, và 9,9% run lỗi. Vì vậy workflow hiện chỉ cam kết
+**2 slot/ngày** (`17 22` và `17 13` UTC); muốn dữ liệu mới hơn thì dùng cron ngoài dưới đây.
 
 Cách xử lý: một cron bên ngoài gọi GitHub mỗi 60 phút, GitHub chạy workflow ngay (không phụ thuộc scheduler).
 
@@ -20,7 +20,7 @@ Yêu cầu của GitHub dispatch chỉ mất ~0,3 giây và trả `204`, nên c�
 
 | Trường | Giá trị |
 |---|---|
-| Title | `AICOR hourly snapshot refresh` |
+| Title | `AICOR scheduled snapshot refresh` |
 | URL | `https://api.github.com/repos/tienspz/7_FINAL_DAFBE/dispatches` |
 | Method | `POST` |
 | Schedule | mỗi giờ, phút `0`, timezone `UTC` (`hours = [-1]`, `minutes = [0]`) |
@@ -80,7 +80,7 @@ publish snapshot `v20261127.15`.
 
 ## Cảnh báo khi cron chết im lặng
 
-Site vẫn trả 200 dù cron đã ngừng: dữ liệu chỉ cũ dần. Vì vậy mỗi run `hourly-crawl` bắt đầu bằng
+Site vẫn trả 200 dù cron đã ngừng: dữ liệu chỉ cũ dần. Vì vậy mỗi run `data-crawl` bắt đầu bằng
 `python -m scripts.check_snapshot_age --max-age-hours 3`: nếu `generated_at` của snapshot đã publish cũ hơn
 3 giờ (ba nhịp refresh bị lỡ) thì run ghi annotation `::warning::` và một dòng trong Step Summary, nhưng
 không làm fail run. Chạy tay:
@@ -91,7 +91,7 @@ python -m scripts.check_snapshot_age --strict           # exit 1 khi quá cũ
 AICOR_SNAPSHOT_ALERT_HOURS=2 python -m scripts.check_snapshot_age
 ```
 
-Ngưỡng 3 giờ vừa đủ: cron ngoài chạy mỗi giờ nên snapshot bình thường trẻ hơn 1,2 giờ (đo trên 40 commit
+Workflow dùng ngưỡng 16 giờ (nhịp 2 slot/ngày); cron ngoài chạy mỗi giờ nên snapshot bình thường trẻ hơn 1,2 giờ (đo trên 40 commit
 gần nhất của `web/public/data/manifest.json`), còn lịch `schedule` mặc định của GitHub có gap median 8,1 giờ
 nên sẽ bị cảnh báo đúng.
 
@@ -103,4 +103,4 @@ nên sẽ bị cảnh báo đúng.
 - Nếu một giờ không có run nào trong Actions, xem lịch sử job ở Console trước; lỗi thường là token hết hạn
   hoặc GitHub đổi endpoint. Warning `Snapshot … đã cũ … giờ` trong Step Summary của run kế tiếp là dấu hiệu
   đã có một quãng không publish snapshot nào.
-- Workflow `hourly-crawl` vẫn giữ `schedule` để làm lớp dự phòng ngược lại (cron ngoài chết thì vẫn có dữ liệu).
+- Workflow `data-crawl` vẫn giữ 2 slot `schedule` để làm lớp dự phòng ngược lại (cron ngoài chết thì vẫn có dữ liệu).

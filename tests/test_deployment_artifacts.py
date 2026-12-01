@@ -104,7 +104,7 @@ def test_deploy_workflow_fails_instead_of_skipping_when_vercel_is_unconfigured()
 
 def test_crawl_step_publishes_its_own_failure_for_diagnosis():
     """A red crawl (before acceptance) is also invisible without admin rights."""
-    text = (ROOT / ".github" / "workflows" / "hourly-crawl.yml").read_text(
+    text = (ROOT / ".github" / "workflows" / "data-crawl.yml").read_text(
         encoding="utf-8"
     )
     document = yaml.safe_load(text)
@@ -115,16 +115,39 @@ def test_crawl_step_publishes_its_own_failure_for_diagnosis():
     )
     run = step["run"]
 
-    assert "tee crawl.log" in run
+    # A failed slot is retried once before the run is marked red.
+    assert "for attempt in 1 2; do" in run
+    assert 'tee "$log"' in run
+    assert 'cp "$log" crawl.log' in run
+    assert 'echo "::warning::crawl attempt ${attempt} of 2 failed"' in run
     assert 'echo "::error::${message}"' in run
     assert "tail -n 60 crawl.log" in run
     assert '$GITHUB_STEP_SUMMARY' in run
     # The failing log must also be uploaded with the acceptance diagnostics.
-    assert "crawl.log" in text.split("path: |", 1)[1]
+    assert "crawl-attempt-*.log" in text.split("path: |", 1)[1]
+
+
+def test_crawl_schedule_names_the_two_slots_it_can_keep():
+    """An hourly cron ran 3.09 times a day, so the schedule must say two slots."""
+    document = yaml.safe_load(
+        (ROOT / ".github" / "workflows" / "data-crawl.yml").read_text(encoding="utf-8")
+    )
+    triggers = document[True] if True in document else document["on"]
+
+    assert document["name"] == "Data crawl (twice daily)"
+    assert [item["cron"] for item in triggers["schedule"]] == [
+        "17 22 * * *",
+        "17 13 * * *",
+    ]
+    assert not (ROOT / ".github" / "workflows" / "hourly-crawl.yml").exists()
+
+    steps = document["jobs"]["crawl"]["steps"]
+    age = next(step for step in steps if step.get("name", "").startswith("Warn when"))
+    assert "--max-age-hours 16" in age["run"]
 
 
 def test_crawl_workflow_keeps_acceptance_evidence_for_diagnosis():
-    text = (ROOT / ".github" / "workflows" / "hourly-crawl.yml").read_text(
+    text = (ROOT / ".github" / "workflows" / "data-crawl.yml").read_text(
         encoding="utf-8"
     )
 
@@ -141,7 +164,7 @@ def test_crawl_workflow_publishes_acceptance_failures_to_the_run_summary():
     acceptance gate has to name the failing contracts/samples there instead of
     only inside the admin-only log.
     """
-    text = (ROOT / ".github" / "workflows" / "hourly-crawl.yml").read_text(
+    text = (ROOT / ".github" / "workflows" / "data-crawl.yml").read_text(
         encoding="utf-8"
     )
 
@@ -161,7 +184,7 @@ def test_crawl_workflow_annotates_failing_contracts_and_samples():
     red gate must also publish one ``::error::`` per failing contract/sample,
     escaped (``%``) and capped at GitHub's 10-annotations-per-step limit.
     """
-    text = (ROOT / ".github" / "workflows" / "hourly-crawl.yml").read_text(
+    text = (ROOT / ".github" / "workflows" / "data-crawl.yml").read_text(
         encoding="utf-8"
     )
 

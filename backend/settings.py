@@ -48,7 +48,7 @@ class BackendConfig:
     post_refresh_command: tuple[str, ...] | None = None
     github_repository: str | None = None
     github_token: str | None = None
-    github_workflow: str = "hourly-crawl.yml"
+    github_workflow: str = "data-crawl.yml"
     github_ref: str = "main"
 
     @property
@@ -170,6 +170,6 @@ def load_backend_config(env: Mapping[str, str] | None = None) -> BackendConfig:
         ),
         github_repository=_optional(values, "AICOR_GITHUB_REPOSITORY"),
         github_token=_optional(values, "GITHUB_TOKEN_DISPATCH"),
-        github_workflow=_optional(values, "AICOR_GITHUB_WORKFLOW") or "hourly-crawl.yml",
+        github_workflow=_optional(values, "AICOR_GITHUB_WORKFLOW") or "data-crawl.yml",
         github_ref=_optional(values, "AICOR_GITHUB_REF") or "main",
     )

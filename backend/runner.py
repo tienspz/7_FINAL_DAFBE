@@ -241,7 +241,7 @@ class GitHubWorkflowDispatcher:
         *,
         repository: str,
         token: str,
-        workflow: str = "hourly-crawl.yml",
+        workflow: str = "data-crawl.yml",
         ref: str = "main",
         api_base: str = "https://api.github.com",
         opener: Callable[..., Any] | None = None,

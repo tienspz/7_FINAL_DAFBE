@@ -11,8 +11,10 @@
 
 import { timingSafeEqual } from "node:crypto";
 
-const DEFAULT_STALE_AFTER_SECONDS = 21600;
-const DEFAULT_WORKFLOW = "hourly-crawl.yml";
+// The crawl now runs two slots a day (22:17 and 13:17 UTC), so the normal
+// worst-case age is 15 h; 16 h marks a real stall instead of every morning.
+const DEFAULT_STALE_AFTER_SECONDS = 57600;
+const DEFAULT_WORKFLOW = "data-crawl.yml";
 const DEFAULT_REF = "main";
 const REFRESH_EVENT = "refresh-snapshot";
 

@@ -52,7 +52,7 @@ def test_trigger_refresh_posts_a_workflow_dispatch(monkeypatch, capsys) -> None:
     assert trigger_refresh.main([], opener=recorder) == 0
 
     request = recorder.requests[0]
-    assert request.full_url.endswith("/actions/workflows/hourly-crawl.yml/dispatches")
+    assert request.full_url.endswith("/actions/workflows/data-crawl.yml/dispatches")
     assert request.get_method() == "POST"
     assert json.loads(request.data) == {
         "ref": "main",

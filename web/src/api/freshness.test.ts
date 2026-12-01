@@ -10,7 +10,7 @@ const freshness = (overrides: Partial<Freshness> = {}): Freshness => ({
   run_id: null,
   age_seconds: 40_000,
   stale: true,
-  stale_after_seconds: 21_600,
+  stale_after_seconds: 57_600,
   checksum_ok: true,
   file_count: 10,
   problems: [],
@@ -45,8 +45,8 @@ describe('selectLatestFreshness', () => {
   });
 
   it('keeps an unchanged old snapshot stale after a health revalidation', () => {
-    const sse = freshness({ age_seconds: 40_000, stale: true });
-    const health = freshness({ age_seconds: 40_010, stale: true });
+    const sse = freshness({ age_seconds: 60_000, stale: true });
+    const health = freshness({ age_seconds: 60_010, stale: true });
 
     expect(selectLatestFreshness(sse, health)?.stale).toBe(true);
   });
