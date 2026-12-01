@@ -121,18 +121,31 @@ jobs:
         run: |
           set -o pipefail
           for attempt in 1 2 3; do
-            if python -m scripts.acceptance_check 2>&1 | tee acceptance.log; then
+            log="acceptance-attempt-${attempt}.log"
+            if python -m scripts.acceptance_check --report acceptance-report.md 2>&1 | tee "$log"; then
+              cp "$log" acceptance.log
               exit 0
             fi
-            echo "acceptance attempt ${attempt} failed; retrying in 30s" >&2
+            cp acceptance-report.md "acceptance-report-attempt-${attempt}.md" 2>/dev/null || true
+            echo "::warning::acceptance attempt ${attempt} failed; retrying in 30s"
             sleep 30
           done
-          # Keep the failing contract visible in the run summary: without this the
-          # job only reported "acceptance failed" with no diagnosable detail.
+          # Reading the job log needs admin rights, so publish the failing
+          # contracts and samples, with their reasons, into the run summary that
+          # the run page shows without signing in. Every attempt's log and report
+          # is uploaded as an artifact as well.
           {
             echo "## Acceptance check failed after 3 attempts"
+            echo
+            if [ -f acceptance-report.md ]; then
+              cat acceptance-report.md
+            else
+              echo "The acceptance script wrote no report; see the log tail below."
+            fi
+            echo
+            echo "### Log tail (attempt 3)"
             echo '```'
-            tail -n 60 acceptance.log
+            tail -n 80 "acceptance-attempt-3.log"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           exit 1
@@ -147,6 +160,8 @@ jobs:
           name: aicor-acceptance-log-attempt-${{ github.run_attempt }}
           path: |
             acceptance.log
+            acceptance-attempt-*.log
+            acceptance-report*.md
             docs/evidence/acceptance_*.json
           retention-days: 7
           if-no-files-found: ignore

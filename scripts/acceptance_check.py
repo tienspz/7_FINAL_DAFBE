@@ -10,6 +10,7 @@ This script does two things:
 Usage:
     python -m scripts.acceptance_check
     python -m scripts.acceptance_check --contracts-only
+    python -m scripts.acceptance_check --report acceptance-report.md
 
 ``--contracts-only`` runs only the offline contract checks. It does not need
 ``SEC_USER_AGENT``, does not draw or verify the 10 live samples, and never
@@ -1006,6 +1007,53 @@ def contract_checks() -> list[dict[str, Any]]:
     return checks
 
 
+def acceptance_report_markdown(
+    *,
+    overall: str,
+    source_summary: dict[str, Any] | None,
+    contract_summary: dict[str, Any],
+    samples: list[dict[str, Any]],
+    checks: list[dict[str, Any]],
+) -> str:
+    """Render the failing samples and contracts as a compact Markdown report."""
+    lines = [f"## Acceptance check: {overall}", ""]
+    if source_summary is not None:
+        lines.append(
+            f"- source samples: {source_summary['matched']}/{source_summary['total']} "
+            f"matched (seed {source_summary['seed']})"
+        )
+    lines.append(
+        f"- contract checks: {contract_summary['passed']}/{contract_summary['total']} passed"
+    )
+
+    failed_samples = [item for item in samples if item.get("result") != "ok"]
+    lines += ["", f"### Failed source samples ({len(failed_samples)})"]
+    if failed_samples:
+        for item in failed_samples:
+            lines.append(
+                f"- `{item.get('id')}` {item.get('type')} {item.get('ticker')} "
+                f"{item.get('metric')}: {item.get('reason') or 'no reason recorded'}"
+            )
+    else:
+        lines.append("- none")
+
+    failed_checks = [item for item in checks if item.get("result") != "ok"]
+    lines += ["", f"### Failed contract checks ({len(failed_checks)})"]
+    if failed_checks:
+        for item in failed_checks:
+            lines.append(f"- `{item['name']}`: {item.get('detail') or 'no detail recorded'}")
+    else:
+        lines.append("- none")
+    return "\n".join(lines) + "\n"
+
+
+def write_report(path: Path | None, text: str) -> None:
+    if path is None:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+
+
 def _display_path(path: Path) -> str:
     try:
         return path.relative_to(ROOT).as_posix()
@@ -1094,10 +1142,19 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             "samples, needs no SEC_USER_AGENT, and writes no evidence file"
         ),
     )
+    parser.add_argument(
+        "--report",
+        type=Path,
+        metavar="PATH",
+        help=(
+            "write a Markdown report naming every failing sample and contract "
+            "with its reason (used by CI without access to the job log)"
+        ),
+    )
     return parser.parse_args(argv)
 
 
-def contracts_only_main() -> int:
+def contracts_only_main(report_path: Path | None = None) -> int:
     """Run the offline contract checks without live samples or evidence output."""
     for directory in (DATA_DIR, VERIFIED_DIR, RAW_DIR):
         if not directory.exists():
@@ -1107,9 +1164,11 @@ def contracts_only_main() -> int:
     try:
         checks = contract_checks()
     except Exception as error:  # noqa: BLE001 - local reproduction must explain, not crash
-        print(
-            f"Contract checks could not run: {type(error).__name__}: {error}",
-            file=sys.stderr,
+        detail = f"{type(error).__name__}: {error}"
+        print(f"Contract checks could not run: {detail}", file=sys.stderr)
+        write_report(
+            report_path,
+            f"## Acceptance check: ERROR\n\n- contract checks could not run: `{detail}`\n",
         )
         return 2
 
@@ -1161,13 +1220,23 @@ def contracts_only_main() -> int:
         print("\nFailed contract checks that need investigation (regression):")
         for item in regressions:
             print(f"- {item['name']}: {item['detail']}")
+    write_report(
+        report_path,
+        acceptance_report_markdown(
+            overall=overall,
+            source_summary=None,
+            contract_summary=contract_summary,
+            samples=[],
+            checks=checks,
+        ),
+    )
     return 0 if overall == "PASS" else 1
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     if args.contracts_only:
-        return contracts_only_main()
+        return contracts_only_main(args.report)
     if not os.environ.get("SEC_USER_AGENT", "").strip():
         print(
             "SEC_USER_AGENT is not configured; live SEC/Yahoo source checks cannot run. "
@@ -1209,7 +1278,12 @@ def main(argv: list[str] | None = None) -> int:
         "selection": "2 core financial + 1 EPS per company, 1 segment per company, 1 price per company",
     }
 
-    checks = contract_checks()
+    try:
+        checks = contract_checks()
+    except Exception as error:  # noqa: BLE001 - CI needs the failing check, not a traceback
+        checks = [
+            check("contract_checks_crashed", False, f"{type(error).__name__}: {error}")
+        ]
     failed_checks = [item for item in checks if item["result"] != "ok"]
     contract_summary = {
         "total": len(checks),
@@ -1244,6 +1318,16 @@ def main(argv: list[str] | None = None) -> int:
         print("\nFailed contract checks:")
         for item in failed_checks:
             print(f"- {item['name']}: {item['detail']}")
+    write_report(
+        args.report,
+        acceptance_report_markdown(
+            overall=overall,
+            source_summary=source_summary,
+            contract_summary=contract_summary,
+            samples=verified_samples,
+            checks=checks,
+        ),
+    )
     return 0 if overall == "PASS" else 1
 
 

@@ -360,3 +360,83 @@ def test_sqlite_handoff_requires_manifest_metadata_match(tmp_path):
 
     assert passed
     assert "run_current" in detail
+
+
+def test_acceptance_report_lists_failed_samples_and_contracts():
+    report = acceptance_check.acceptance_report_markdown(
+        overall="FAIL",
+        source_summary={
+            "total": 10,
+            "matched": 9,
+            "failed": 1,
+            "passed": False,
+            "seed": 20261104,
+        },
+        contract_summary={"total": 2, "passed": 1, "failed": 1, "passed_all": False},
+        samples=[
+            {
+                "id": "V01",
+                "type": "financial",
+                "ticker": "MSFT",
+                "metric": "revenue",
+                "result": "ok",
+                "reason": "",
+            },
+            {
+                "id": "V09",
+                "type": "price",
+                "ticker": "MSFT",
+                "metric": "close",
+                "result": "fail",
+                "reason": "price date not found in Yahoo chart",
+            },
+        ],
+        checks=[
+            {"name": "dashboard_files", "result": "ok", "detail": "all present"},
+            {
+                "name": "adjusted_close_contract",
+                "result": "fail",
+                "detail": "MSFT=unverified",
+            },
+        ],
+    )
+
+    assert report.startswith("## Acceptance check: FAIL")
+    assert "- source samples: 9/10 matched (seed 20261104)" in report
+    assert "### Failed source samples (1)" in report
+    assert "- `V09` price MSFT close: price date not found in Yahoo chart" in report
+    assert "V01" not in report
+    assert "### Failed contract checks (1)" in report
+    assert "- `adjusted_close_contract`: MSFT=unverified" in report
+
+
+def test_contracts_only_mode_writes_the_report_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        acceptance_check,
+        "contract_checks",
+        lambda: [
+            {"name": "sqlite_handoff", "result": "fail", "detail": "database is missing"}
+        ],
+    )
+    monkeypatch.setattr(acceptance_check, "environment_blockers", lambda: {})
+    report_path = tmp_path / "nested" / "acceptance-report.md"
+
+    assert main(["--contracts-only", "--report", str(report_path)]) == 1
+
+    text = report_path.read_text(encoding="utf-8")
+    assert text.startswith("## Acceptance check: FAIL")
+    assert "- `sqlite_handoff`: database is missing" in text
+
+
+def test_contracts_only_mode_reports_a_crash_in_the_report_file(tmp_path, monkeypatch):
+    def explode():
+        raise FileNotFoundError("manifest.json")
+
+    monkeypatch.setattr(acceptance_check, "contract_checks", explode)
+    report_path = tmp_path / "acceptance-report.md"
+
+    assert main(["--contracts-only", "--report", str(report_path)]) == 2
+
+    text = report_path.read_text(encoding="utf-8")
+    assert text.startswith("## Acceptance check: ERROR")
+    assert "FileNotFoundError: manifest.json" in text

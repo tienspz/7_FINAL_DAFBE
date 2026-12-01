@@ -110,3 +110,23 @@ def test_crawl_workflow_keeps_acceptance_evidence_for_diagnosis():
     # the acceptance run writes, so a red gate must publish both.
     assert "docs/evidence/acceptance_*.json" in text
     assert "aicor-acceptance-log-attempt-${{ github.run_attempt }}" in text
+
+
+def test_crawl_workflow_publishes_acceptance_failures_to_the_run_summary():
+    """The job log needs admin rights, so the run summary must carry the detail.
+
+    The run page and its job summary are readable without signing in; a failing
+    acceptance gate has to name the failing contracts/samples there instead of
+    only inside the admin-only log.
+    """
+    text = (ROOT / ".github" / "workflows" / "hourly-crawl.yml").read_text(
+        encoding="utf-8"
+    )
+
+    assert "--report acceptance-report.md" in text
+    assert 'log="acceptance-attempt-${attempt}.log"' in text
+    assert "cat acceptance-report.md" in text
+    assert 'tail -n 80 "acceptance-attempt-3.log"' in text
+    assert "acceptance-attempt-*.log" in text
+    assert "acceptance-report*.md" in text
+    assert "$GITHUB_STEP_SUMMARY" in text

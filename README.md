@@ -45,6 +45,8 @@ docs/                   Đặc tả frontend, kế hoạch và bằng chứng ng
 
 Các thư mục sinh tự động như `data/raw/_cache`, `data/raw/runs`, `data/db`, `data/snapshots`, CSV giá theo ngày và `data/verified/prices_processed.csv` không được commit. Với GitHub Actions, mỗi crawl thành công upload `data/raw/runs/<run_id>/` thành artifact `aicor-raw-<run_id>` giữ trong 7 ngày; crawl local giữ archive tại môi trường chạy. `sync_log.jsonl` được giữ trong các commit dữ liệu định kỳ.
 
+Khi bước `Acceptance check` của workflow `Hourly data crawl` thất bại, chi tiết được ghi vào **run summary** của run (mở được trên trang Actions mà không cần quyền admin): danh sách contract fail kèm `detail`, danh sách mẫu nguồn fail (`V01`..`V10`, ticker, metric, lý do), số mẫu khớp và tail log của lần thử cuối. Artifact `aicor-acceptance-log-attempt-<n>` giữ log từng lần thử (`acceptance-attempt-<i>.log`), báo cáo từng lần thử (`acceptance-report-attempt-<i>.md`) và `docs/evidence/acceptance_*.json`. Có thể tự tạo báo cáo này khi chạy local bằng `python -m scripts.acceptance_check --report acceptance-report.md`.
+
 ## Chạy local
 
 Yêu cầu Python 3.14 (hoặc phiên bản tương thích) và Git.
