@@ -148,6 +148,32 @@ jobs:
             tail -n 80 "acceptance-attempt-3.log"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          # Annotations are served by the public check-runs REST endpoint, so the
+          # failing contracts and samples stay diagnosable without the job log or
+          # the artifact. GitHub keeps only 10 annotations per step.
+          if [ -f acceptance-report.md ]; then
+            emitted=0
+            in_failures=0
+            while IFS= read -r line; do
+              case "$line" in
+                "### Failed "*) in_failures=1; continue ;;
+                "### "*) in_failures=0; continue ;;
+              esac
+              if [ "$in_failures" -ne 1 ]; then continue; fi
+              case "$line" in
+                "- none"|"") continue ;;
+                "- "*)
+                  if [ "$emitted" -ge 10 ]; then break; fi
+                  message="${line#- }"
+                  message="${message//'%'/'%25'}"
+                  message="${message//$'\r'/}"
+                  message="${message//$'\n'/ }"
+                  echo "::error::${message}"
+                  emitted=$((emitted + 1))
+                  ;;
+              esac
+            done < acceptance-report.md
+          fi
           exit 1
 
       # The log names the failing sample/contract, and the evidence JSON holds

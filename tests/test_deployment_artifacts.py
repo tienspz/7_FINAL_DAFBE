@@ -130,3 +130,25 @@ def test_crawl_workflow_publishes_acceptance_failures_to_the_run_summary():
     assert "acceptance-attempt-*.log" in text
     assert "acceptance-report*.md" in text
     assert "$GITHUB_STEP_SUMMARY" in text
+
+
+def test_crawl_workflow_annotates_failing_contracts_and_samples():
+    """Annotations are readable through the public check-runs REST endpoint.
+
+    The job log stays admin-only and artifacts need a signed-in download, so a
+    red gate must also publish one ``::error::`` per failing contract/sample,
+    escaped (``%``) and capped at GitHub's 10-annotations-per-step limit.
+    """
+    text = (ROOT / ".github" / "workflows" / "hourly-crawl.yml").read_text(
+        encoding="utf-8"
+    )
+
+    assert 'echo "::error::${message}"' in text
+    assert '"${line#- }"' in text
+    assert '"${message//\'%\'/\'%25\'}"' in text
+    assert 'if [ "$emitted" -ge 10 ]; then break; fi' in text
+    assert '"- none"|""' in text
+    # Only the two "### Failed ..." sections may be annotated; the report also
+    # carries counts as "- source samples: ..." bullets above them.
+    assert '"### Failed "*) in_failures=1' in text
+    assert 'if [ "$in_failures" -ne 1 ]; then continue; fi' in text
