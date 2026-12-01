@@ -465,6 +465,15 @@ def test_negative_controls_require_each_probe_to_stay_rejected():
     assert not negative_controls_passed({})
 
 
+def test_negative_controls_tolerate_another_rejection_form():
+    """stooq/microsoft.com may answer 403 or 404 instead of a bot wall/soft-404."""
+    assert negative_controls_passed({"R1": "broken", "R2": "soft404", "R3": "blocked"})
+    assert negative_controls_passed({"R1": "soft404", "R2": "blocked", "R3": "broken"})
+    # "low" means the verifier partially accepted a page, so the control is gone.
+    assert not negative_controls_passed({"R1": "blocked", "R2": "low", "R3": "soft404"})
+    assert not negative_controls_passed({"R1": "blocked", "R2": "broken"})
+
+
 def make_bt1_row(start: str, end: str, *, n: int = 59) -> dict:
     return {
         "bt_code": "BT1",

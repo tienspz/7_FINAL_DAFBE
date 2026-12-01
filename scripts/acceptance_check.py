@@ -451,19 +451,23 @@ def adjusted_close_contract_passed(
     )
 
 
-def negative_controls_passed(negative: dict[str, str]) -> bool:
-    """The three rejected-source probes must stay rejected.
+REJECTED_NEGATIVE_RESULTS = frozenset({"broken", "blocked", "soft404"})
 
-    ``R2`` points at an XBRL concept that does not exist, so the expected answer
-    is ``broken`` (404). SEC answering ``blocked`` (403 rate limit) still proves
-    the verifier refused the URL, and only ``ok`` means the control stopped
-    testing anything, so ``blocked`` is accepted while staying visible in the
-    check detail. ``R1`` and ``R3`` keep their exact classifications.
+
+def negative_controls_passed(negative: dict[str, str]) -> bool:
+    """Every negative control must still be refused, in any of its forms.
+
+    ``broken`` (404/410), ``blocked`` (bot wall or rate limit) and ``soft404``
+    (200 without usable content) all mean the verifier refused the URL, and
+    public sites move between them: news.microsoft.com answered 404 and later
+    301/403 from 2026-12-01, which turned the gate red while detection was still
+    correct. Stooq and microsoft.com can drift the same way, so the gate only
+    fails when a control is actually accepted (``ok``/``low``) or missing, which
+    is when the negative control stops testing anything.
     """
-    return (
-        negative.get("R1") == "blocked"
-        and negative.get("R2") in {"broken", "blocked"}
-        and negative.get("R3") == "soft404"
+    return all(
+        negative.get(control) in REJECTED_NEGATIVE_RESULTS
+        for control in ("R1", "R2", "R3")
     )
 
 
