@@ -112,7 +112,26 @@ jobs:
         if: steps.validate.outputs.run_crawl == 'true'
         id: crawl
         run: |
-          python -m pipeline.run --mode full
+          set -o pipefail
+          # The crawl output only lives in the admin-only job log, so a failure
+          # publishes its last lines to the run summary and as annotations that
+          # the public check-runs REST endpoint exposes.
+          if ! python -m pipeline.run --mode full 2>&1 | tee crawl.log; then
+            {
+              echo "## Crawl failed"
+              echo '```'
+              tail -n 60 crawl.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            while IFS= read -r line; do
+              [ -z "$line" ] && continue
+              message="${line}"
+              message="${message//'%'/'%25'}"
+              message="${message//$'\r'/}"
+              echo "::error::${message}"
+            done < <(grep -E '(Error|error|Traceback|Exception|assert|raise)' crawl.log | tail -n 10)
+            exit 1
+          fi
           run_id="$(python -c 'import json; print(json.load(open("web/public/data/manifest.json", encoding="utf-8"))["run_id"])')"
           echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
 
@@ -185,6 +204,7 @@ jobs:
         with:
           name: aicor-acceptance-log-attempt-${{ github.run_attempt }}
           path: |
+            crawl.log
             acceptance.log
             acceptance-attempt-*.log
             acceptance-report*.md

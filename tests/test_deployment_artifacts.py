@@ -102,6 +102,27 @@ def test_deploy_workflow_fails_instead_of_skipping_when_vercel_is_unconfigured()
     assert "Smoke test the deployment" in deploy_steps
 
 
+def test_crawl_step_publishes_its_own_failure_for_diagnosis():
+    """A red crawl (before acceptance) is also invisible without admin rights."""
+    text = (ROOT / ".github" / "workflows" / "hourly-crawl.yml").read_text(
+        encoding="utf-8"
+    )
+    document = yaml.safe_load(text)
+    step = next(
+        item
+        for item in document["jobs"]["crawl"]["steps"]
+        if item.get("name") == "Crawl and rebuild dashboard"
+    )
+    run = step["run"]
+
+    assert "tee crawl.log" in run
+    assert 'echo "::error::${message}"' in run
+    assert "tail -n 60 crawl.log" in run
+    assert '$GITHUB_STEP_SUMMARY' in run
+    # The failing log must also be uploaded with the acceptance diagnostics.
+    assert "crawl.log" in text.split("path: |", 1)[1]
+
+
 def test_crawl_workflow_keeps_acceptance_evidence_for_diagnosis():
     text = (ROOT / ".github" / "workflows" / "hourly-crawl.yml").read_text(
         encoding="utf-8"
