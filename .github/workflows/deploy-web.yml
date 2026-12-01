@@ -15,7 +15,39 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # A deploy that cannot run must not look like a deploy that ran. Without
+  # the Vercel secrets this job fails and names what is missing, so a green
+  # run always means production was actually updated.
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+    steps:
+      - name: Verify Vercel credentials are configured
+        run: |
+          missing=""
+          [ -z "$VERCEL_TOKEN" ] && missing="$missing VERCEL_TOKEN"
+          [ -z "$VERCEL_PROJECT_ID" ] && missing="$missing VERCEL_PROJECT_ID"
+          missing="${missing# }"
+          if [ -n "$missing" ]; then
+            {
+              echo "## Vercel deploy blocked"
+              echo "Missing repository secret(s):\`$missing\`."
+              echo "Add them in Settings → Secrets and variables → Actions (see web/GAPS.md §5)."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::Vercel deploy cannot run: missing repository secret(s):$missing"
+            exit 1
+          fi
+          if [ -z "$VERCEL_ORG_ID" ]; then
+            echo "::warning::VERCEL_ORG_ID is empty; the CLI will try to infer the team from the token. Add the Team ID if the deploy reports a missing scope."
+          fi
+          echo "Vercel credentials present."
+
   deploy:
+    needs: preflight
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -27,36 +59,10 @@ jobs:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
 
     steps:
-      # Deploying needs a token; without it the job reports the specific missing
-      # secret instead of failing with an opaque CLI authentication error.
-      - name: Validate Vercel credentials
-        id: validate
-        working-directory: .
-        run: |
-          missing=""
-          [ -z "$VERCEL_TOKEN" ] && missing="$missing VERCEL_TOKEN"
-          [ -z "$VERCEL_PROJECT_ID" ] && missing="$missing VERCEL_PROJECT_ID"
-          if [ -n "$missing" ]; then
-            echo "deploy=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Skipping Vercel deploy: missing repository secret(s):$missing"
-            {
-              echo "## Vercel deploy skipped"
-              echo "Missing repository secret(s): \`$missing\`."
-              echo "Add them in Settings → Secrets and variables → Actions (see web/GAPS.md §5)."
-            } >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          if [ -z "$VERCEL_ORG_ID" ]; then
-            echo "::warning::VERCEL_ORG_ID is empty; the CLI will try to infer the team from the token. Add the Team ID if the deploy reports a missing scope."
-          fi
-          echo "deploy=true" >> "$GITHUB_OUTPUT"
-
       - name: Checkout repository
-        if: steps.validate.outputs.deploy == 'true'
         uses: actions/checkout@v4
 
       - name: Set up Node
-        if: steps.validate.outputs.deploy == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -64,21 +70,17 @@ jobs:
           cache-dependency-path: web/package-lock.json
 
       - name: Install dependencies
-        if: steps.validate.outputs.deploy == 'true'
         run: npm ci
 
       # The local build is the gate: broken TypeScript or a failing bundle must
       # stop before a production deployment is requested.
       - name: Typecheck
-        if: steps.validate.outputs.deploy == 'true'
         run: npm run typecheck
 
       - name: Build
-        if: steps.validate.outputs.deploy == 'true'
         run: npm run build
 
       - name: Deploy to Vercel production
-        if: steps.validate.outputs.deploy == 'true'
         id: deploy
         run: |
           set -o pipefail
@@ -93,7 +95,6 @@ jobs:
 
       # A printed URL is not proof that the site serves the newest snapshot.
       - name: Smoke test the deployment
-        if: steps.validate.outputs.deploy == 'true'
         working-directory: .
         env:
           DEPLOY_URL: ${{ steps.deploy.outputs.url }}

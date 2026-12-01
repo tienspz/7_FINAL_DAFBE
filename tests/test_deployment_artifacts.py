@@ -76,3 +76,37 @@ def test_deploy_readme_lists_operator_inputs_and_smoke_tests():
         "docker compose up -d",
     ):
         assert token in text
+
+
+def test_deploy_workflow_fails_instead_of_skipping_when_vercel_is_unconfigured():
+    """A run must not be green when it deployed nothing.
+
+    The previous workflow wrote ``deploy=false`` and exited 0 when the Vercel
+    secrets were absent, so every deploy step was skipped while the run still
+    reported success.
+    """
+    text = (ROOT / ".github" / "workflows" / "deploy-web.yml").read_text(encoding="utf-8")
+    document = yaml.safe_load(text)
+    jobs = document["jobs"]
+
+    assert "preflight" in jobs
+    assert jobs["deploy"]["needs"] == "preflight"
+    assert "::error::Vercel deploy cannot run" in text
+    assert "exit 1" in text
+    assert "deploy=false" not in text
+    assert "Skipping Vercel deploy" not in text
+
+    deploy_steps = [step.get("name") for step in jobs["deploy"]["steps"]]
+    assert "Deploy to Vercel production" in deploy_steps
+    assert "Smoke test the deployment" in deploy_steps
+
+
+def test_crawl_workflow_keeps_acceptance_evidence_for_diagnosis():
+    text = (ROOT / ".github" / "workflows" / "hourly-crawl.yml").read_text(
+        encoding="utf-8"
+    )
+
+    # The failing check is only visible in acceptance.log and the evidence JSON
+    # the acceptance run writes, so a red gate must publish both.
+    assert "docs/evidence/acceptance_*.json" in text
+    assert "aicor-acceptance-log-attempt-${{ github.run_attempt }}" in text

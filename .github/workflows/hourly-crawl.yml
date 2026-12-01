@@ -137,12 +137,17 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           exit 1
 
-      - name: Upload acceptance log on failure
+      # The log names the failing sample/contract, and the evidence JSON holds
+      # the per-check detail. Both are needed to diagnose a red acceptance gate
+      # without repository write access.
+      - name: Upload acceptance log and evidence on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: aicor-acceptance-log-attempt-${{ github.run_attempt }}
-          path: acceptance.log
+          path: |
+            acceptance.log
+            docs/evidence/acceptance_*.json
           retention-days: 7
           if-no-files-found: ignore
 
