@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "checked_at": "2026-12-03T21:38:23Z",
-  "snapshot_version": "v20261203.2",
+  "checked_at": "2026-12-04T11:17:13Z",
+  "snapshot_version": "v20261203.3",
   "data_as_of": "2026-12-03",
   "environment": {
     "python": "3.14.10",
@@ -37,7 +37,7 @@
       "difference": 0.0,
       "http_status": 200,
       "response_sha256": "e3b7b0612986c02c0d846615a6675766013426a859e2d1fddb0d038042bf94c9",
-      "fetched_at": "2026-12-03T21:38:19Z",
+      "fetched_at": "2026-12-04T11:17:10Z",
       "id": "V01"
     },
     {
@@ -60,7 +60,7 @@
       "difference": 0.0,
       "http_status": 200,
       "response_sha256": "3375e0a9a05ffe410d9d290b4b120e43ff93a87e013f6f27ec5052aa92779067",
-      "fetched_at": "2026-12-03T21:38:19Z",
+      "fetched_at": "2026-12-04T11:17:10Z",
       "id": "V02"
     },
     {
@@ -85,7 +85,7 @@
       "difference": 0.0,
       "http_status": 200,
       "response_sha256": "a795727f74e61e9190e09e5a4333cee37d5b2db6c4933d8ce883b0f852e7009f",
-      "fetched_at": "2026-12-03T21:38:19Z",
+      "fetched_at": "2026-12-04T11:17:11Z",
       "id": "V03"
     },
     {
@@ -108,7 +108,7 @@
       "difference": 0.0,
       "http_status": 200,
       "response_sha256": "baa3f1b8c8cb4c85e54a7990a70c0feeb834017658ca18525bca9768bffc7b8c",
-      "fetched_at": "2026-12-03T21:38:20Z",
+      "fetched_at": "2026-12-04T11:17:11Z",
       "id": "V04"
     },
     {
@@ -131,7 +131,7 @@
       "difference": 0.0,
       "http_status": 200,
       "response_sha256": "796226022b0fc9c021465047021622fa00d33f3de1793484aa12474a0eef2cfb",
-      "fetched_at": "2026-12-03T21:38:20Z",
+      "fetched_at": "2026-12-04T11:17:11Z",
       "id": "V05"
     },
     {
@@ -156,7 +156,7 @@
       "difference": 0.0,
       "http_status": 200,
       "response_sha256": "b22fef8d429677fc2c586ad00fc6cdca4b825dea1e1ab13991adbe881e31b7a3",
-      "fetched_at": "2026-12-03T21:38:21Z",
+      "fetched_at": "2026-12-04T11:17:11Z",
       "id": "V06"
     },
     {
@@ -179,7 +179,7 @@
       "source_value_display_unit": 15484.0,
       "http_status": 200,
       "response_sha256": "12c4dc9e8b1f6859dba65b3d0c4610dfdad224f249f2fd152505380b87bac761",
-      "fetched_at": "2026-12-03T21:38:21Z",
+      "fetched_at": "2026-12-04T11:17:12Z",
       "id": "V07"
     },
     {
@@ -202,45 +202,45 @@
       "source_value_display_unit": 285.0,
       "http_status": 200,
       "response_sha256": "bd401db600d8724a9eeb65bc85d4ad01d00129cf8a5783d05d845c22804b4171",
-      "fetched_at": "2026-12-03T21:38:22Z",
+      "fetched_at": "2026-12-04T11:17:12Z",
       "id": "V08"
     },
     {
       "type": "price",
       "ticker": "MSFT",
       "metric": "close",
-      "trade_date": "2026-12-02",
-      "displayed_value": 476.5400085449219,
+      "trade_date": "2026-12-03",
+      "displayed_value": 467.1099853515625,
       "displayed_unit": "USD/share",
-      "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?period1=1606780800&period2=1796342400&interval=1d&events=div%2Csplits",
-      "evidence_url": "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?period1=1606780800&period2=1796342400&interval=1d&events=div%2Csplits",
+      "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?period1=1606780800&period2=1796428800&interval=1d&events=div%2Csplits",
+      "evidence_url": "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?period1=1606780800&period2=1796428800&interval=1d&events=div%2Csplits",
       "result": "ok",
       "reason": "",
-      "source_value_native": 476.5400085449219,
+      "source_value_native": 467.1099853515625,
       "difference": 0.0,
       "relative_difference": 0.0,
       "http_status": 200,
-      "response_sha256": "d8ae8c1045d677f4602792c4f3ec6e18c9d14f25e18edbc4861504f968e02455",
-      "fetched_at": "2026-12-03T21:38:22Z",
+      "response_sha256": "1b9aec071425431b4dd6f1ab9ce17d817a86737cad3ca9e04d142a1593b3b285",
+      "fetched_at": "2026-12-04T11:17:12Z",
       "id": "V09"
     },
     {
       "type": "price",
       "ticker": "GOOGL",
       "metric": "adj_close",
-      "trade_date": "2026-12-02",
-      "displayed_value": 291.6300048828125,
+      "trade_date": "2026-12-03",
+      "displayed_value": 291.7099914550781,
       "displayed_unit": "USD/share",
-      "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/GOOGL?period1=1606780800&period2=1796342400&interval=1d&events=div%2Csplits",
-      "evidence_url": "https://query1.finance.yahoo.com/v8/finance/chart/GOOGL?period1=1606780800&period2=1796342400&interval=1d&events=div%2Csplits",
+      "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/GOOGL?period1=1606780800&period2=1796428800&interval=1d&events=div%2Csplits",
+      "evidence_url": "https://query1.finance.yahoo.com/v8/finance/chart/GOOGL?period1=1606780800&period2=1796428800&interval=1d&events=div%2Csplits",
       "result": "ok",
       "reason": "",
-      "source_value_native": 291.6300048828125,
+      "source_value_native": 291.7099914550781,
       "difference": 0.0,
       "relative_difference": 0.0,
       "http_status": 200,
-      "response_sha256": "0252308bf776409b582866936c9771782c5a3d32262e107c7b8cd2a75fc07340",
-      "fetched_at": "2026-12-03T21:38:23Z",
+      "response_sha256": "a60160fcee64461389be4d98cd70cb846b4537f56772ea9e87413bca874ad6a3",
+      "fetched_at": "2026-12-04T11:17:13Z",
       "id": "V10"
     }
   ],
@@ -259,7 +259,7 @@
     {
       "name": "json_metadata",
       "result": "ok",
-      "detail": "snapshot=v20261203.2"
+      "detail": "snapshot=v20261203.3"
     },
     {
       "name": "manifest_checksums",
@@ -424,7 +424,7 @@
     {
       "name": "adjusted_close_selfcheck_contract",
       "result": "ok",
-      "detail": "MSFT=max 0.012896%; GOOGL=max 0.006155%"
+      "detail": "MSFT=max 0.012905%; GOOGL=max 0.006155%"
     },
     {
       "name": "approved_allowlist_domains",
@@ -439,7 +439,7 @@
     {
       "name": "run_audit_trail",
       "result": "ok",
-      "detail": "run_id=run_20261203T213559Z_3031686b"
+      "detail": "run_id=run_20261204T110550Z_a21fef41"
     },
     {
       "name": "response_cache_present",
@@ -454,12 +454,12 @@
     {
       "name": "sqlite_handoff",
       "result": "ok",
-      "detail": "run_id=run_20261203T213559Z_3031686b, counts={'facts': 4677, 'filings': 48, 'segments': 461, 'company_financials': 38, 'prices': 6036}"
+      "detail": "run_id=run_20261204T110550Z_a21fef41, counts={'facts': 4677, 'filings': 48, 'segments': 461, 'company_financials': 38, 'prices': 6036}"
     },
     {
       "name": "web_data_size_under_5mb",
       "result": "ok",
-      "detail": "3889065 bytes"
+      "detail": "3889085 bytes"
     },
     {
       "name": "no_future_market_data",

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "checked_at": "2026-12-03T21:38:13Z",
+  "checked_at": "2026-12-04T11:17:03Z",
   "summary": {
     "total": 21,
     "ok": 18,
@@ -101,18 +101,18 @@
     {
       "check": "secondary_close",
       "status": "ok",
-      "detail": "GOOGL: 30/30 Nasdaq closes within 0.100% (max 0.0015%); seeded random sample from 62 available days",
+      "detail": "GOOGL: 30/30 Nasdaq closes within 0.100% (max 0.0017%); seeded random sample from 63 available days",
       "ticker": "GOOGL",
       "compared_days": 30,
-      "available_days": 62,
+      "available_days": 63,
       "matched_days": 30,
-      "max_relative_difference": 1.4690410100353355e-05,
+      "max_relative_difference": 1.670467981699229e-05,
       "window_start": "2026-09-04",
-      "window_end": "2026-12-02",
+      "window_end": "2026-12-01",
       "sample_method": "seeded_random",
       "sample_seed": 20261104,
       "source_url": "https://api.nasdaq.com/api/quote/GOOGL/historical?assetclass=stocks&fromdate=2026-09-04&todate=2026-12-03&limit=120",
-      "response_sha256": "f5225e9e543868f1c9cde6d2d787c5150aebd737e07d5da575b76dfd677cacb9",
+      "response_sha256": "d7c358ca5057e2bcb59b195473aae2f93eced487d6c2f777713f2b6109047867",
       "artifact": "data/raw/prices/nasdaq/GOOGL.json"
     },
     {
@@ -122,25 +122,25 @@
       "ticker": "GOOGL",
       "compared_days": 30,
       "matched_days": 30,
-      "max_relative_difference": 1.4690410100353355e-05,
+      "max_relative_difference": 1.670467981699229e-05,
       "source_url": "https://api.tiingo.com/tiingo/daily/GOOGL/prices?startDate=2026-09-04&endDate=2026-12-03&format=json",
-      "response_sha256": "33b194e8197a3c77fdaa055796914d5f0a9aa1569ffc27979d7564ed01d2de5b"
+      "response_sha256": "a6e4ac6b244d4016f86b8fbfd4d7933071e341376c38aca11127b803f42b718d"
     },
     {
       "check": "secondary_close",
       "status": "ok",
-      "detail": "MSFT: 30/30 Nasdaq closes within 0.100% (max 0.0010%); seeded random sample from 62 available days",
+      "detail": "MSFT: 30/30 Nasdaq closes within 0.100% (max 0.0010%); seeded random sample from 63 available days",
       "ticker": "MSFT",
       "compared_days": 30,
-      "available_days": 62,
+      "available_days": 63,
       "matched_days": 30,
       "max_relative_difference": 9.603996761813385e-06,
       "window_start": "2026-09-04",
-      "window_end": "2026-12-02",
+      "window_end": "2026-12-01",
       "sample_method": "seeded_random",
       "sample_seed": 20261104,
       "source_url": "https://api.nasdaq.com/api/quote/MSFT/historical?assetclass=stocks&fromdate=2026-09-04&todate=2026-12-03&limit=120",
-      "response_sha256": "a2cccb609b0ff599e7910e72df31d1ff249a9b3f3502bf9508b48cf9a0639c56",
+      "response_sha256": "08db9fd8d0426425727869a43ae431a03f516e007fb3070497794aa34ccdb35d",
       "artifact": "data/raw/prices/nasdaq/MSFT.json"
     },
     {
@@ -152,23 +152,23 @@
       "matched_days": 30,
       "max_relative_difference": 4.445681692971397e-05,
       "source_url": "https://api.tiingo.com/tiingo/daily/MSFT/prices?startDate=2026-09-04&endDate=2026-12-03&format=json",
-      "response_sha256": "1c337c94d21a63052e3411322e4ec5a7e8632c602e424eea742c6e347e83d830"
+      "response_sha256": "a3132eec4c706a6ec58f1172fcda4921d59d0278365f0eac3fc4d1c240d51c7b"
     },
     {
       "check": "secondary_close",
       "status": "ok",
-      "detail": "QQQ: 30/30 Nasdaq closes within 0.100% (max 0.0000%); seeded random sample from 62 available days",
+      "detail": "QQQ: 30/30 Nasdaq closes within 0.100% (max 0.0000%); seeded random sample from 63 available days",
       "ticker": "QQQ",
       "compared_days": 30,
-      "available_days": 62,
+      "available_days": 63,
       "matched_days": 30,
       "max_relative_difference": 4.500080645636121e-08,
       "window_start": "2026-09-04",
-      "window_end": "2026-12-02",
+      "window_end": "2026-12-01",
       "sample_method": "seeded_random",
       "sample_seed": 20261104,
       "source_url": "https://api.nasdaq.com/api/quote/QQQ/historical?assetclass=etf&fromdate=2026-09-04&todate=2026-12-03&limit=120",
-      "response_sha256": "745be6cc6c5032d894bed401b0c530633f33d0b77c31cae316df0d3addb2a0d9",
+      "response_sha256": "68a6feb059153fba96106cbd06b7a61fcf9fbb92f6f9bd2d80808907659a8e94",
       "artifact": "data/raw/prices/nasdaq/QQQ.json"
     },
     {
@@ -180,23 +180,23 @@
       "matched_days": 30,
       "max_relative_difference": 2.8618401099147646e-05,
       "source_url": "https://api.tiingo.com/tiingo/daily/QQQ/prices?startDate=2026-09-04&endDate=2026-12-03&format=json",
-      "response_sha256": "d6360c6b4201db0cd2537ea2886edada4915972a84af7c0158f2d58b5f7a6d5c"
+      "response_sha256": "2ecb2bf0fef446b15b8556730443a52e9a63c7ecdca4ffb44c0eaa504c3d2b62"
     },
     {
       "check": "secondary_close",
       "status": "ok",
-      "detail": "SPY: 30/30 Nasdaq closes within 0.100% (max 0.0000%); seeded random sample from 62 available days",
+      "detail": "SPY: 30/30 Nasdaq closes within 0.100% (max 0.0000%); seeded random sample from 63 available days",
       "ticker": "SPY",
       "compared_days": 30,
-      "available_days": 62,
+      "available_days": 63,
       "matched_days": 30,
-      "max_relative_difference": 3.876683828307421e-08,
+      "max_relative_difference": 4.07591683509347e-08,
       "window_start": "2026-09-04",
-      "window_end": "2026-12-02",
+      "window_end": "2026-12-01",
       "sample_method": "seeded_random",
       "sample_seed": 20261104,
       "source_url": "https://api.nasdaq.com/api/quote/SPY/historical?assetclass=etf&fromdate=2026-09-04&todate=2026-12-03&limit=120",
-      "response_sha256": "b6ed813551791ae051ea57dd2a0a14795e92974c1c2a09d1da209b3a3196ae21",
+      "response_sha256": "627249f0a573b054ff53ed166cd8021eec666d075c5b2f5ffc444029551a2049",
       "artifact": "data/raw/prices/nasdaq/SPY.json"
     },
     {
@@ -208,15 +208,15 @@
       "matched_days": 30,
       "max_relative_difference": 3.432933834076762e-06,
       "source_url": "https://api.tiingo.com/tiingo/daily/SPY/prices?startDate=2026-09-04&endDate=2026-12-03&format=json",
-      "response_sha256": "7cf3c7a838ea7636369e80d4efa6daa73f1b7f945f4e02b6092864125b613903"
+      "response_sha256": "ad78ede24203ce891637af1502fdbc76949cc6fc0904eeecd3211ce34bef5804"
     },
     {
       "check": "adjusted_close_selfcheck",
       "status": "ok",
-      "detail": "MSFT: adjusted close recomputed from close + dividends; max relative difference 0.012896% (tolerance 0.100%); split continuity=True",
+      "detail": "MSFT: adjusted close recomputed from close + dividends; max relative difference 0.012905% (tolerance 0.100%); split continuity=True",
       "ticker": "MSFT",
-      "max_relative_difference": 0.0001289555114557507,
-      "mean_relative_difference": 6.319014465974588e-05,
+      "max_relative_difference": 0.0001290490643024701,
+      "mean_relative_difference": 6.326551874644368e-05,
       "tolerance": 0.001,
       "dividend_events": 24,
       "split_events": [],
@@ -228,8 +228,8 @@
       "status": "ok",
       "detail": "GOOGL: adjusted close recomputed from close + dividends; max relative difference 0.006155% (tolerance 0.100%); split continuity=True",
       "ticker": "GOOGL",
-      "max_relative_difference": 6.15468083252158e-05,
-      "mean_relative_difference": 1.6225635798700493e-05,
+      "max_relative_difference": 6.154695106190822e-05,
+      "mean_relative_difference": 1.622793320877607e-05,
       "tolerance": 0.001,
       "dividend_events": 10,
       "split_events": [
