@@ -365,19 +365,24 @@ export const MLPage: React.FC = () => {
         },
       },
       legend: { ...base.legend, data: clusters.map((cluster) => cluster.label) },
-      grid: { ...base.grid, top: '18%', left: '4%', right: '4%' },
+      // The legend wraps to two rows on a narrow screen, so the axis names sit
+      // inside the frame (y rotated, x below the ticks) instead of at the edges.
+      grid: { ...base.grid, top: '24%', left: '20%', right: '4%', bottom: '17%' },
       xAxis: {
         ...base.xAxis,
         type: 'value',
         name: 'Tăng trưởng YoY (%)',
         nameLocation: 'middle',
-        nameGap: 28,
+        nameGap: 24,
         scale: true,
       },
       yAxis: {
         ...base.yAxis,
         type: 'value',
         name: 'Tỷ trọng doanh thu (%)',
+        nameLocation: 'middle',
+        nameRotate: 90,
+        nameGap: 40,
         scale: true,
       },
       series: clusters.map((cluster, clusterIndex) => ({
