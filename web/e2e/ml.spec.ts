@@ -10,7 +10,8 @@ test.describe('ML Delivery Gate', () => {
     await expect(page.getByText('Dự báo cơ sở', { exact: true }).first()).toBeVisible();
     await expect(page.getByText('ML challenger', { exact: true }).first()).toBeVisible();
     await expect(page.getByText('không được chọn', { exact: false }).first()).toBeVisible();
-    await expect(page.locator('.echarts-container')).toHaveCount(5);
+    // 5 delivery charts plus one placebo null histogram per CAR window.
+    await expect(page.locator('.echarts-container')).toHaveCount(8);
 
     const bodyFontSize = await page.evaluate(
       () => getComputedStyle(document.body).fontSize
