@@ -5,11 +5,13 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
 import pytest
 
+from pipeline.ml.event_study import build_event_study
 from pipeline.ml.features import (
     add_forecast_features,
     build_quarter_panel,
@@ -37,6 +39,7 @@ FAST_CONFIG = {
     },
     "anomaly": {"permutation_iterations": 200, "n_estimators": 60},
     "clustering": {"n_init": 10, "stability_iterations": 30},
+    "event_study": {"placebo_iterations": 150},
 }
 
 
@@ -111,7 +114,7 @@ def test_ml_payload_is_deterministic_and_hashes_its_inputs():
         "prices/GOOGL.json",
     ):
         assert first["inputs"]["sha256"][name] == _sha256(DATA_DIR / name)
-    assert first["schema_version"] == "2.1"
+    assert first["schema_version"] == "2.2"
     assert first["status"] == "experimental"
     json.dumps(first)
 
@@ -181,6 +184,253 @@ def test_segment_clusters_keep_each_segment_whole():
     frame = pd.DataFrame(clusters["assignments"])
     for _, group in frame.groupby(["ticker", "segment_name", "segment_scheme"]):
         assert group["cluster"].nunique() == 1
+
+
+def _synthetic_prices(
+    days: int = 150,
+    alpha: float = 0.0004,
+    beta: float = 1.5,
+    bumps: dict[int, float] | None = None,
+) -> tuple[dict[str, list[dict[str, Any]]], list[str]]:
+    """Build benchmark/stock price rows whose market-model coefficients are known."""
+    from datetime import date, timedelta
+
+    bumps = bumps or {}
+    calendar: list[str] = []
+    cursor = date(2024, 1, 1)
+    while len(calendar) < days:
+        if cursor.weekday() < 5:
+            calendar.append(cursor.isoformat())
+        cursor += timedelta(days=1)
+    benchmark_returns = [0.001 * np.sin(index / 3.0) for index in range(days)]
+    stock_returns = [
+        alpha + beta * value + bumps.get(index, 0.0)
+        for index, value in enumerate(benchmark_returns)
+    ]
+
+    def to_rows(returns: list[float]) -> list[dict[str, Any]]:
+        level = 100.0
+        rows: list[dict[str, Any]] = []
+        for index, value in enumerate(returns):
+            level *= 1.0 + value
+            rows.append({"date": calendar[index], "adj_close": level, "close": level})
+        return rows
+
+    return {
+        "SPY": to_rows(benchmark_returns),
+        "MSFT": to_rows(stock_returns),
+    }, calendar
+
+
+def _event(published: str, ticker: str = "MSFT") -> dict[str, Any]:
+    return {
+        "id": f"synthetic-{published}",
+        "ticker": ticker,
+        "title": "Synthetic event",
+        "category": "test",
+        "published_date": published,
+        "review_status": "verified",
+    }
+
+
+def test_event_study_recovers_known_car_from_synthetic_prices():
+    prices, calendar = _synthetic_prices(bumps={130: 0.02})
+    result = build_event_study(prices, [_event(calendar[130])], benchmark="SPY")
+    event = result["events"][0]
+    assert event["status"] == "ok"
+    assert event["event_date"] == calendar[130]
+    assert event["estimation_obs"] == 100
+    assert np.isclose(event["alpha"], 0.0004, atol=1e-6)
+    assert np.isclose(event["beta"], 1.5, atol=1e-6)
+    for label in ("-1,+1", "-5,+5", "0,+20"):
+        assert np.isclose(event["car"][label], 0.02, atol=1e-9)
+    assert result["summary"]["-1,+1"]["n"] == 1
+    assert np.isclose(result["summary"]["-1,+1"]["mean"], 0.02, atol=1e-9)
+    assert result["summary"]["-1,+1"]["positive_share"] == 1.0
+
+
+def test_event_study_rolls_a_non_trading_date_to_the_next_session():
+    from datetime import date, timedelta
+
+    prices, calendar = _synthetic_prices(bumps={130: 0.02})
+    friday = next(
+        index
+        for index in range(130, len(calendar))
+        if date.fromisoformat(calendar[index]).weekday() == 4
+    )
+    saturday = (date.fromisoformat(calendar[friday]) + timedelta(days=1)).isoformat()
+    assert saturday not in calendar
+    result = build_event_study(prices, [_event(saturday)], benchmark="SPY")
+    event = result["events"][0]
+    assert event["status"] == "ok"
+    assert event["event_date"] == calendar[friday + 1]
+    assert event["event_date"] > saturday
+
+
+def test_event_study_estimation_never_uses_event_window_returns():
+    prices, calendar = _synthetic_prices(bumps={130: 0.02})
+    baseline = build_event_study(prices, [_event(calendar[130])], benchmark="SPY")
+    disturbed = _synthetic_prices(bumps={130: 0.02})
+    # Replace everything from t=0 onwards with a wildly different path.
+    for rows in disturbed[0].values():
+        level = rows[129]["adj_close"]
+        for index in range(130, len(rows)):
+            rows[index]["adj_close"] = level * (1.0 + 0.05) ** (index - 129)
+    after = build_event_study(disturbed[0], [_event(calendar[130])], benchmark="SPY")
+    first, second = baseline["events"][0], after["events"][0]
+    assert first["estimation_obs"] == second["estimation_obs"] == 100
+    assert np.isclose(first["alpha"], second["alpha"], atol=1e-12)
+    assert np.isclose(first["beta"], second["beta"], atol=1e-12)
+
+
+def test_event_study_flags_insufficient_estimation_window_without_crashing():
+    prices, calendar = _synthetic_prices()
+    result = build_event_study(prices, [_event(calendar[10])], benchmark="SPY")
+    event = result["events"][0]
+    assert event["status"] == "insufficient_window"
+    assert event["estimation_obs"] < 60
+    assert event["car"]["-1,+1"] is None
+    assert result["summary"]["-1,+1"]["n"] == 0
+    assert result["available"] is True
+
+
+def test_event_study_placebo_matches_zero_when_prices_follow_the_market_model():
+    prices, calendar = _synthetic_prices()
+    result = build_event_study(
+        prices,
+        [_event(calendar[130])],
+        benchmark="SPY",
+        config={"placebo_iterations": 50},
+    )
+    placebo = result["placebo"]
+    assert placebo["available"] is True
+    assert placebo["iterations"] == 50
+    assert placebo["events_per_draw"] == 1
+    for label in result["windows"]:
+        distribution = placebo["windows"][label]
+        assert distribution["draws"] == 50
+        assert np.isclose(distribution["null_mean"], 0.0, atol=1e-9)
+        assert distribution["p_value"] == 1.0
+
+
+def test_event_study_placebo_flags_a_deliberate_event_window_bump():
+    prices, calendar = _synthetic_prices(bumps={130: 0.02})
+    result = build_event_study(
+        prices,
+        [_event(calendar[130])],
+        benchmark="SPY",
+        config={"placebo_iterations": 50},
+    )
+    distribution = result["placebo"]["windows"]["-1,+1"]
+    assert distribution["observed"] == 0.02
+    # Every placebo CAR is exactly 0 here, so the observed mean beats all draws.
+    assert distribution["p_value"] == round(1 / 51, 4)
+    assert distribution["null_p95"] == 0.0
+
+
+def test_event_study_placebo_is_seeded_and_skips_sessions_near_real_events():
+    prices, calendar = _synthetic_prices(bumps={130: 0.02})
+    config = {"placebo_iterations": 20, "placebo_exclusion_sessions": 20}
+    first = build_event_study(prices, [_event(calendar[130])], benchmark="SPY", config=config)
+    second = build_event_study(prices, [_event(calendar[130])], benchmark="SPY", config=config)
+    assert first["placebo"] == second["placebo"]
+    eligible = first["placebo"]["eligible_sessions"]["MSFT"]
+    total_sessions = len(calendar) - 1  # one return per session after the first
+    assert 0 < eligible <= total_sessions - 2 * 20
+
+
+def test_event_study_independence_keeps_only_separated_events():
+    prices, calendar = _synthetic_prices()
+    result = build_event_study(
+        prices,
+        [_event(calendar[130]), _event(calendar[140])],
+        benchmark="SPY",
+        config={"placebo_iterations": 20},
+    )
+    independence = result["independence"]
+    assert result["usable_event_count"] == 2
+    assert independence["available"] is True
+    assert independence["separation_sessions"] == 20  # widest window [0,+20]
+    assert independence["event_count"] == 1
+    assert [row["event_date"] for row in independence["dropped_events"]] == [calendar[140]]
+    assert independence["summary"]["-1,+1"]["n"] == 1
+    assert independence["placebo"]["available"] is True
+
+
+def test_event_study_holm_and_null_histogram():
+    prices, calendar = _synthetic_prices(bumps={130: 0.02})
+    result = build_event_study(
+        prices,
+        [_event(calendar[130])],
+        benchmark="SPY",
+        config={"placebo_iterations": 50, "placebo_histogram_bins": 10},
+    )
+    windows = result["placebo"]["windows"]
+    near = windows["-1,+1"]
+    assert near["p_value"] == round(1 / 51, 4)
+    assert near["p_value_holm"] == round(3 / 51, 4)
+    for stats in windows.values():
+        assert stats["p_value_holm"] >= stats["p_value"]
+        assert 0 < stats["p_value_holm"] <= 1
+        histogram = stats["null_histogram"]
+        assert histogram is not None
+        assert len(histogram["counts"]) == 10
+        assert len(histogram["bin_edges"]) == 11
+        assert sum(histogram["counts"]) == stats["draws"] == 50
+
+
+def test_event_study_placebo_absent_without_a_usable_event():
+    prices, calendar = _synthetic_prices()
+    result = build_event_study(prices, [_event(calendar[10])], benchmark="SPY")
+    assert result["usable_event_count"] == 0
+    assert result["placebo"]["available"] is False
+    assert result["placebo"]["windows"] == {}
+
+
+def test_event_study_integrated_in_payload():
+    payload = build_ml_payload_from_snapshot(DATA_DIR, FAST_CONFIG)
+    study = payload["event_study"]
+    assert study["available"] is True
+    assert study["event_count"] == 18
+    assert payload["summary"]["event_study_events"] == 18
+    assert set(study["windows"]) == {"-1,+1", "-5,+5", "0,+20"}
+    assert set(study["summary"]) == {"-1,+1", "-5,+5", "0,+20"}
+    for label, stats in study["summary"].items():
+        assert stats["n"] >= 1, label
+        for key in ("mean", "median", "positive_share"):
+            assert stats[key] is not None and np.isfinite(stats[key])
+    assert len(study["events"]) == 18
+    for event in study["events"]:
+        assert event["status"] in {"ok", "insufficient_window", "missing_price"}
+        if event["status"] == "ok":
+            assert study["estimation_window"]["end"] == -21
+            assert event["estimation_obs"] >= 60
+            assert all(np.isfinite(event["car"][label]) for label in study["windows"])
+    placebo = study["placebo"]
+    assert placebo["available"] is True
+    assert placebo["iterations"] == FAST_CONFIG["event_study"]["placebo_iterations"]
+    assert placebo["events_per_draw"] == study["usable_event_count"] == 18
+    assert set(placebo["windows"]) == set(study["windows"])
+    for label, distribution in placebo["windows"].items():
+        assert distribution["draws"] == placebo["iterations"]
+        assert 0 < distribution["p_value"] <= 1
+        assert distribution["null_p05"] <= distribution["null_p95"]
+        assert distribution["p_value_holm"] >= distribution["p_value"]
+        assert distribution["p_value_holm"] <= 1
+        histogram = distribution["null_histogram"]
+        assert histogram is not None
+        assert sum(histogram["counts"]) == distribution["draws"]
+        assert len(histogram["bin_edges"]) == len(histogram["counts"]) + 1
+    independence = study["independence"]
+    assert independence["available"] is True
+    assert independence["separation_sessions"] == 20
+    assert 0 < independence["event_count"] <= study["usable_event_count"] == 18
+    assert len(independence["dropped_events"]) == 18 - independence["event_count"]
+    assert independence["placebo"]["available"] is True
+    assert 0 < independence["placebo"]["windows"]["-1,+1"]["p_value"] <= 1
+    assert "event_study" not in {card["id"] for card in payload["model_cards"]}
+    assert len(payload["model_cards"]) == 4
+    assert payload["forecast"]["prediction_source"] == "growth_persistence"
 
 
 def test_missing_snapshot_files_raise_before_running_models(tmp_path: Path):

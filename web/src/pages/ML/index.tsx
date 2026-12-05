@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import type { EChartsOption } from 'echarts';
 import { Layout } from '../../components/shell/Layout';
 import { useMLModels } from '../../data/hooks';
 import { EChart } from '../../components/charts/EChart';
@@ -394,6 +395,58 @@ export const MLPage: React.FC = () => {
     };
   }, [data, colors, base]);
 
+  const placeboCharts = useMemo(() => {
+    const studyData = data?.event_study;
+    const placeboData = studyData?.placebo;
+    if (!studyData || !placeboData?.available) return [];
+    return studyData.windows.flatMap((label) => {
+      const stats = placeboData.windows[label];
+      const histogram = stats?.null_histogram;
+      const observed = stats?.observed;
+      if (!histogram || observed == null) return [];
+      const observedIndex = histogram.counts.findIndex(
+        (_, index) => observed >= histogram.bin_edges[index] && observed <= histogram.bin_edges[index + 1]
+      );
+      return [
+        {
+          label,
+          observed,
+          option: {
+            ...base,
+            tooltip: {
+              ...base.tooltip,
+              trigger: 'axis' as const,
+              valueFormatter: (value: number) => `${formatNumber(value, 0)} lần rút`,
+            },
+            grid: { ...base.grid, top: 12, bottom: 34, left: '12%', right: '4%' },
+            xAxis: {
+              ...base.xAxis,
+              type: 'category' as const,
+              name: 'CAR trung bình',
+              nameLocation: 'middle' as const,
+              nameGap: 24,
+              axisLabel: { ...base.xAxis.axisLabel, interval: 3 },
+              data: histogram.counts.map((_, index) =>
+                formatPercent((histogram.bin_edges[index] + histogram.bin_edges[index + 1]) / 2)
+              ),
+            },
+            yAxis: { ...base.yAxis, type: 'value' as const },
+            series: [
+              {
+                type: 'bar' as const,
+                data: histogram.counts.map((count, index) => ({
+                  value: count,
+                  itemStyle: { color: index === observedIndex ? colors.msft : colors.neu },
+                })),
+                barCategoryGap: '12%',
+              },
+            ],
+          } as EChartsOption,
+        },
+      ];
+    });
+  }, [data, base, colors]);
+
   if (loading) {
     return (
       <Layout pageTitle={i18n.nav.ml}>
@@ -418,6 +471,11 @@ export const MLPage: React.FC = () => {
   const growth = data.growth_analysis;
   const overlap = data.anomalies.event_overlap;
   const clusters = data.segment_clusters;
+  const study = data.event_study;
+  const nearWindow = study.summary['-1,+1'];
+  const positiveShare = nearWindow?.positive_share;
+  const placebo = study.placebo;
+  const independence = study.independence;
   const clusterColors = [colors.msft, colors.googl, colors.spy, colors.qqq, colors.neu];
 
   return (
@@ -653,6 +711,134 @@ export const MLPage: React.FC = () => {
               </tbody>
             </table>
           </div>
+        </Section>
+
+        {/* AI event study */}
+        <Section
+          title="Sự kiện AI & phản ứng giá"
+          subtitle={`Market model · benchmark ${study.benchmark} · cửa sổ [-1,+1], [-5,+5], [0,+20] · n=${study.usable_event_count}`}
+          right={<Badge tone="neutral">Exploratory</Badge>}
+        >
+          {study.available ? (
+            <>
+              <div className="ml-stats">
+                <Stat
+                  label="Số sự kiện"
+                  value={`${study.usable_event_count}/${study.event_count}`}
+                  hint="ước lượng được market model"
+                />
+                <Stat
+                  label="CAR trung bình [-1,+1]"
+                  value={formatPercent(nearWindow?.mean)}
+                  hint={`trung vị ${formatPercent(nearWindow?.median)}`}
+                />
+                <Stat
+                  label="Tỷ lệ CAR dương"
+                  value={positiveShare == null ? '—' : `${formatNumber(positiveShare * 100, 0)}%`}
+                  hint="cửa sổ [-1,+1]"
+                />
+                <Stat
+                  label="Benchmark"
+                  value={study.benchmark}
+                  hint={`ước lượng [${study.estimation_window.start}, ${study.estimation_window.end}] phiên · tối thiểu ${study.estimation_window.min_observations}`}
+                />
+              </div>
+              <div className="ml-table-wrap">
+                <table className="ml-table">
+                  <caption>
+                    Abnormal return luỹ kế quanh phiên công bố đầu tiên của {study.event_count} sự kiện AI đã kiểm chứng
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Ngày</th>
+                      <th scope="col">Mã</th>
+                      <th scope="col">Sự kiện</th>
+                      <th scope="col">CAR [-1,+1]</th>
+                      <th scope="col">CAR [-5,+5]</th>
+                      <th scope="col">CAR [0,+20]</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {study.events.map((event) => (
+                      <tr key={`${event.id ?? event.ticker}-${event.published_date}`}>
+                        <td className="num">{formatDate(event.event_date ?? event.published_date)}</td>
+                        <td>
+                          <Badge tone={event.ticker === 'MSFT' ? 'msft' : 'googl'}>{event.ticker}</Badge>
+                        </td>
+                        <td className="ml-table__muted">
+                          {event.title}
+                          {event.status !== 'ok' && (
+                            <>
+                              {' '}
+                              <Badge tone="muted">thiếu dữ liệu</Badge>
+                            </>
+                          )}
+                        </td>
+                        <td className="num">{formatPercent(event.car['-1,+1'])}</td>
+                        <td className="num">{formatPercent(event.car['-5,+5'])}</td>
+                        <td className="num">{formatPercent(event.car['0,+20'])}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {placebo.available && (
+                <>
+                  <p className="ml-caption ml-caption--after">
+                    Placebo {formatNumber(placebo.iterations, 0)} lần rút, mỗi lần {placebo.events_per_draw} ngày
+                    ngẫu nhiên cùng mã (loại ±{placebo.exclusion_sessions} phiên quanh sự kiện thật): p ={' '}
+                    {formatPValue(placebo.windows['-1,+1']?.p_value)} [-1,+1] ·{' '}
+                    {formatPValue(placebo.windows['-5,+5']?.p_value)} [-5,+5] ·{' '}
+                    {formatPValue(placebo.windows['0,+20']?.p_value)} [0,+20]; p Holm ={' '}
+                    {formatPValue(placebo.windows['-1,+1']?.p_value_holm)} ·{' '}
+                    {formatPValue(placebo.windows['-5,+5']?.p_value_holm)} ·{' '}
+                    {formatPValue(placebo.windows['0,+20']?.p_value_holm)}. p là tỷ lệ lần rút có CAR trung
+                    bình ≥ CAR thật (một phía, Holm cho 3 cửa sổ); null trung bình [-1,+1]{' '}
+                    {formatPercent(placebo.windows['-1,+1']?.null_mean)}.
+                  </p>
+                  {placeboCharts.length > 0 && (
+                    <div className="ml-chart-grid">
+                      {placeboCharts.map((chart) => (
+                        <div key={chart.label}>
+                          <p className="ml-caption">
+                            Null {chart.label} · quan sát {formatPercent(chart.observed)} · cột xanh = bin chứa CAR
+                            thật
+                          </p>
+                          <EChart
+                            option={chart.option}
+                            className="chart-block"
+                            style={{ height: '200px' }}
+                            ariaLabel={`Phân phối CAR trung bình của ${placebo.iterations} lần rút placebo cho cửa sổ ${chart.label}`}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+              {independence.available && (
+                <p className="ml-caption ml-caption--after">
+                  Tập không chồng lấn: {independence.event_count}/{study.usable_event_count} sự kiện cách nhau
+                  &gt; {independence.separation_sessions} phiên (giữ sự kiện sớm nhất, loại{' '}
+                  {independence.dropped_events.length} sự kiện gần nhau) — CAR [-1,+1]{' '}
+                  {formatPercent(independence.summary['-1,+1']?.mean)}, p ={' '}
+                  {formatPValue(independence.placebo?.windows['-1,+1']?.p_value)}, Holm{' '}
+                  {formatPValue(independence.placebo?.windows['-1,+1']?.p_value_holm)}; [-5,+5] p ={' '}
+                  {formatPValue(independence.placebo?.windows['-5,+5']?.p_value)}, [0,+20] p ={' '}
+                  {formatPValue(independence.placebo?.windows['0,+20']?.p_value)}.
+                </p>
+              )}
+              <p className="ml-caption ml-caption--after">
+                Chỉ là tương quan quanh sự kiện; không phải nhân quả hay khuyến nghị đầu tư. n=
+                {study.usable_event_count} sự kiện, exploratory
+                {independence.available && `; tập không chồng lấn chỉ còn ${independence.event_count} sự kiện`};
+                mô hình chỉ có một nhân tố ({study.benchmark}) nên không dùng để giao dịch hay suy rộng ra ngoài
+                mẫu.
+              </p>
+            </>
+          ) : (
+            <EmptyState>{study.reason ?? 'Chưa có dữ liệu event study cho snapshot hiện tại.'}</EmptyState>
+          )}
         </Section>
 
         {/* Segments */}

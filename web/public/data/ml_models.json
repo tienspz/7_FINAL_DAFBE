@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.1",
+  "schema_version": "2.2",
   "snapshot_version": "v20261204.2",
   "generated_at": "2026-12-05T03:42:40Z",
   "data_as_of": "2026-12-04",
@@ -18,7 +18,8 @@
     "forecast_target_quarter": "2026-Q4",
     "anomaly_flagged_days": 152,
     "segment_observations": 81,
-    "segment_clusters": 3
+    "segment_clusters": 3,
+    "event_study_events": 18
   },
   "inputs": {
     "rows": {
@@ -26,18 +27,20 @@
       "ai_events": 18,
       "prices": {
         "MSFT": 1510,
-        "GOOGL": 1510
+        "GOOGL": 1510,
+        "SPY": 1510
       }
     },
     "sha256": {
       "financials.json": "dd4b44f89eb34cffed8b361c19b1335c2a1c6485e18d7e3a5b546c22ee45e4a5",
       "ai_analysis.json": "2a3bd7c06c9863ef926bdf32ae7f575c9efc53a813dda843546eea965b2ff4b7",
       "prices/MSFT.json": "33fbf4085fbadc4f0b141721bed76685e5cca44f7a5cff8b94527bdc18862ab3",
-      "prices/GOOGL.json": "37ee69659ee9c80323ebfbaa2ff7a3baed1408e215e662b2cff1221eb738f120"
+      "prices/GOOGL.json": "37ee69659ee9c80323ebfbaa2ff7a3baed1408e215e662b2cff1221eb738f120",
+      "prices/SPY.json": "07410880d17c06b0f9c4dffb14fba7cd3408ae58edbd7ea49b65768ceae92a1b"
     }
   },
   "environment": {
-    "python": "3.14.10",
+    "python": "3.14.7",
     "scikit_learn": "1.8.0",
     "numpy": "2.4.6",
     "pandas": "3.0.3",
@@ -2160,6 +2163,803 @@
       "Trùng ngày không hàm ý quan hệ nhân quả hay khuyến nghị giao dịch."
     ]
   },
+  "event_study": {
+    "benchmark": "SPY",
+    "method": {
+      "model": "market_model_ols",
+      "return_definition": "simple_daily_return_on_adjusted_close",
+      "event_date_rule": "first_trading_session_on_or_after_published_date"
+    },
+    "estimation_window": {
+      "start": -120,
+      "end": -21,
+      "min_observations": 60
+    },
+    "windows": [
+      "-1,+1",
+      "-5,+5",
+      "0,+20"
+    ],
+    "available": true,
+    "event_count": 18,
+    "usable_event_count": 18,
+    "events": [
+      {
+        "id": "msft-openai-partnership-extended",
+        "ticker": "MSFT",
+        "title": "Microsoft and OpenAI extend partnership",
+        "category": "partnership",
+        "published_date": "2023-01-23",
+        "event_date": "2023-01-23",
+        "estimation_obs": 100,
+        "alpha": -0.000396,
+        "beta": 1.335788,
+        "car": {
+          "-1,+1": 0.005051,
+          "-5,+5": 0.010653,
+          "0,+20": 0.053774
+        },
+        "status": "ok"
+      },
+      {
+        "id": "googl-bard-announced",
+        "ticker": "GOOGL",
+        "title": "Google AI updates: Bard and new AI features in Search",
+        "category": "model_launch",
+        "published_date": "2023-02-06",
+        "event_date": "2023-02-06",
+        "estimation_obs": 100,
+        "alpha": -0.00187,
+        "beta": 1.30618,
+        "car": {
+          "-1,+1": 0.011042,
+          "-5,+5": -0.043379,
+          "0,+20": -0.019693
+        },
+        "status": "ok"
+      },
+      {
+        "id": "msft-microsoft-365-copilot",
+        "ticker": "MSFT",
+        "title": "Introducing Microsoft 365 Copilot - your copilot for work",
+        "category": "product_launch",
+        "published_date": "2023-03-16",
+        "event_date": "2023-03-16",
+        "estimation_obs": 100,
+        "alpha": 0.000128,
+        "beta": 1.4266,
+        "car": {
+          "-1,+1": 0.070251,
+          "-5,+5": 0.105077,
+          "0,+20": -0.013827
+        },
+        "status": "ok"
+      },
+      {
+        "id": "googl-gemini-1-0",
+        "ticker": "GOOGL",
+        "title": "Introducing Gemini: Google's most capable AI model yet",
+        "category": "model_launch",
+        "published_date": "2023-12-06",
+        "event_date": "2023-12-06",
+        "estimation_obs": 100,
+        "alpha": 0.000583,
+        "beta": 1.530907,
+        "car": {
+          "-1,+1": 0.052087,
+          "-5,+5": -0.090377,
+          "0,+20": -0.01858
+        },
+        "status": "ok"
+      },
+      {
+        "id": "googl-gemini-1-5",
+        "ticker": "GOOGL",
+        "title": "Introducing Gemini 1.5, Google's next-generation AI model",
+        "category": "model_launch",
+        "published_date": "2024-02-15",
+        "event_date": "2024-02-15",
+        "estimation_obs": 100,
+        "alpha": -0.000191,
+        "beta": 1.336099,
+        "car": {
+          "-1,+1": -0.046102,
+          "-5,+5": -0.034367,
+          "0,+20": -0.060686
+        },
+        "status": "ok"
+      },
+      {
+        "id": "msft-copilot-plus-pcs",
+        "ticker": "MSFT",
+        "title": "Introducing Copilot+ PCs",
+        "category": "product_launch",
+        "published_date": "2024-05-20",
+        "event_date": "2024-05-20",
+        "estimation_obs": 100,
+        "alpha": -0.00045,
+        "beta": 1.167225,
+        "car": {
+          "-1,+1": 0.014518,
+          "-5,+5": 0.023893,
+          "0,+20": 0.029552
+        },
+        "status": "ok"
+      },
+      {
+        "id": "googl-gemini-2-0",
+        "ticker": "GOOGL",
+        "title": "Google introduces Gemini 2.0: A new AI model for the agentic era",
+        "category": "model_launch",
+        "published_date": "2024-12-11",
+        "event_date": "2024-12-11",
+        "estimation_obs": 100,
+        "alpha": -0.000832,
+        "beta": 1.188134,
+        "car": {
+          "-1,+1": 0.096649,
+          "-5,+5": 0.144553,
+          "0,+20": 0.09024
+        },
+        "status": "ok"
+      },
+      {
+        "id": "googl-gemini-2-5-pro-update",
+        "ticker": "GOOGL",
+        "title": "Gemini 2.5 Pro update: Coding, web apps with Gemini",
+        "category": "model_launch",
+        "published_date": "2025-05-06",
+        "event_date": "2025-05-06",
+        "estimation_obs": 100,
+        "alpha": -0.000328,
+        "beta": 1.051031,
+        "car": {
+          "-1,+1": -0.066091,
+          "-5,+5": -0.066466,
+          "0,+20": -0.024061
+        },
+        "status": "ok"
+      },
+      {
+        "id": "msft-build-2025-agentic-web",
+        "ticker": "MSFT",
+        "title": "Microsoft Build 2025: The age of AI agents and building the open agentic web",
+        "category": "platform_launch",
+        "published_date": "2025-05-19",
+        "event_date": "2025-05-19",
+        "estimation_obs": 100,
+        "alpha": -0.000179,
+        "beta": 0.877468,
+        "car": {
+          "-1,+1": 0.008086,
+          "-5,+5": 0.01185,
+          "0,+20": 0.050009
+        },
+        "status": "ok"
+      },
+      {
+        "id": "msft-openai-next-chapter",
+        "ticker": "MSFT",
+        "title": "The next chapter of the Microsoft-OpenAI partnership",
+        "category": "partnership",
+        "published_date": "2025-10-28",
+        "event_date": "2025-10-28",
+        "estimation_obs": 100,
+        "alpha": 0.000369,
+        "beta": 0.794942,
+        "car": {
+          "-1,+1": 0.021016,
+          "-5,+5": -0.012801,
+          "0,+20": -0.100698
+        },
+        "status": "ok"
+      },
+      {
+        "id": "googl-gemini-3",
+        "ticker": "GOOGL",
+        "title": "Gemini 3: Introducing the latest Gemini AI model from Google",
+        "category": "model_launch",
+        "published_date": "2025-11-18",
+        "event_date": "2025-11-18",
+        "estimation_obs": 100,
+        "alpha": 0.002474,
+        "beta": 1.181915,
+        "car": {
+          "-1,+1": 0.067506,
+          "-5,+5": 0.096312,
+          "0,+20": -0.017107
+        },
+        "status": "ok"
+      },
+      {
+        "id": "msft-maia-200",
+        "ticker": "MSFT",
+        "title": "Maia 200: The AI accelerator built for inference",
+        "category": "infrastructure",
+        "published_date": "2026-01-26",
+        "event_date": "2026-01-26",
+        "estimation_obs": 100,
+        "alpha": -0.001549,
+        "beta": 0.830348,
+        "car": {
+          "-1,+1": 0.060842,
+          "-5,+5": -0.055923,
+          "0,+20": -0.134832
+        },
+        "status": "ok"
+      },
+      {
+        "id": "googl-gemini-3-5",
+        "ticker": "GOOGL",
+        "title": "Gemini 3.5: frontier intelligence with action",
+        "category": "model_launch",
+        "published_date": "2026-05-19",
+        "event_date": "2026-05-19",
+        "estimation_obs": 100,
+        "alpha": 0.000243,
+        "beta": 1.349103,
+        "car": {
+          "-1,+1": -0.024371,
+          "-5,+5": -0.021393,
+          "0,+20": -0.093868
+        },
+        "status": "ok"
+      },
+      {
+        "id": "googl-io-2026-gemini-3-5-flash",
+        "ticker": "GOOGL",
+        "title": "100 things we announced at Google I/O 2026",
+        "category": "model_launch",
+        "published_date": "2026-05-20",
+        "event_date": "2026-05-20",
+        "estimation_obs": 100,
+        "alpha": -0.000205,
+        "beta": 1.26818,
+        "car": {
+          "-1,+1": -0.02982,
+          "-5,+5": -0.017495,
+          "0,+20": -0.070733
+        },
+        "status": "ok"
+      },
+      {
+        "id": "msft-pecos-datacenter",
+        "ticker": "MSFT",
+        "title": "Powering the next wave of AI: Expanding capacity with our new datacenter in Pecos",
+        "category": "infrastructure",
+        "published_date": "2026-06-22",
+        "event_date": "2026-06-22",
+        "estimation_obs": 100,
+        "alpha": -0.001932,
+        "beta": 0.872856,
+        "car": {
+          "-1,+1": -0.000383,
+          "-5,+5": -0.038422,
+          "0,+20": 0.090706
+        },
+        "status": "ok"
+      },
+      {
+        "id": "msft-azure-amd-infrastructure",
+        "ticker": "MSFT",
+        "title": "Microsoft expands Azure AI and HPC infrastructure with AMD",
+        "category": "infrastructure",
+        "published_date": "2026-07-20",
+        "event_date": "2026-07-20",
+        "estimation_obs": 100,
+        "alpha": -0.002572,
+        "beta": 0.989083,
+        "car": {
+          "-1,+1": 0.002923,
+          "-5,+5": 0.061193,
+          "0,+20": 0.228387
+        },
+        "status": "ok"
+      },
+      {
+        "id": "googl-gemini-3-7-flash",
+        "ticker": "GOOGL",
+        "title": "Gemini 3.7 Flash: our most intelligent workhorse model",
+        "category": "model_launch",
+        "published_date": "2026-08-13",
+        "event_date": "2026-08-13",
+        "estimation_obs": 100,
+        "alpha": 0.000679,
+        "beta": 1.477033,
+        "car": {
+          "-1,+1": -0.006993,
+          "-5,+5": -0.054661,
+          "0,+20": -0.011649
+        },
+        "status": "ok"
+      },
+      {
+        "id": "googl-gemini-3-8-live",
+        "ticker": "GOOGL",
+        "title": "Gemini 3.8 Live & Gemini 3.8 Live Extended Thinking",
+        "category": "model_launch",
+        "published_date": "2026-09-15",
+        "event_date": "2026-09-15",
+        "estimation_obs": 100,
+        "alpha": -0.001184,
+        "beta": 1.615179,
+        "car": {
+          "-1,+1": 0.038722,
+          "-5,+5": 0.040026,
+          "0,+20": -0.00152
+        },
+        "status": "ok"
+      }
+    ],
+    "summary": {
+      "-1,+1": {
+        "n": 18,
+        "mean": 0.015274,
+        "median": 0.009564,
+        "positive_share": 0.6667
+      },
+      "-5,+5": {
+        "n": 18,
+        "mean": 0.003237,
+        "median": -0.015148,
+        "positive_share": 0.4444
+      },
+      "0,+20": {
+        "n": 18,
+        "mean": -0.001366,
+        "median": -0.015467,
+        "positive_share": 0.3333
+      }
+    },
+    "placebo": {
+      "available": true,
+      "method": "random_event_dates_same_ticker_same_count",
+      "iterations": 1000,
+      "seed": 20261108,
+      "exclusion_sessions": 20,
+      "events_per_draw": 18,
+      "eligible_sessions": {
+        "MSFT": 1107,
+        "GOOGL": 1058
+      },
+      "windows": {
+        "-1,+1": {
+          "observed": 0.015274,
+          "null_mean": -0.000301,
+          "null_std": 0.00527,
+          "null_p05": -0.009188,
+          "null_p95": 0.008156,
+          "p_value": 0.004,
+          "p_value_holm": 0.012,
+          "null_histogram": {
+            "bin_edges": [
+              -0.022641,
+              -0.020696,
+              -0.018752,
+              -0.016807,
+              -0.014863,
+              -0.012919,
+              -0.010974,
+              -0.00903,
+              -0.007085,
+              -0.005141,
+              -0.003196,
+              -0.001252,
+              0.000693,
+              0.002637,
+              0.004582,
+              0.006526,
+              0.00847,
+              0.010415,
+              0.012359,
+              0.014304,
+              0.016248,
+              0.018193
+            ],
+            "counts": [
+              1,
+              0,
+              0,
+              1,
+              4,
+              17,
+              31,
+              43,
+              78,
+              113,
+              143,
+              137,
+              147,
+              100,
+              88,
+              53,
+              28,
+              8,
+              4,
+              2,
+              2
+            ]
+          },
+          "draws": 1000
+        },
+        "-5,+5": {
+          "observed": 0.003237,
+          "null_mean": -0.002195,
+          "null_std": 0.010137,
+          "null_p05": -0.01879,
+          "null_p95": 0.014929,
+          "p_value": 0.2927,
+          "p_value_holm": 0.5854,
+          "null_histogram": {
+            "bin_edges": [
+              -0.034419,
+              -0.031335,
+              -0.028251,
+              -0.025166,
+              -0.022082,
+              -0.018998,
+              -0.015913,
+              -0.012829,
+              -0.009744,
+              -0.00666,
+              -0.003576,
+              -0.000491,
+              0.002593,
+              0.005677,
+              0.008762,
+              0.011846,
+              0.014931,
+              0.018015,
+              0.021099,
+              0.024184,
+              0.027268,
+              0.030352
+            ],
+            "counts": [
+              2,
+              3,
+              8,
+              12,
+              23,
+              37,
+              60,
+              74,
+              104,
+              130,
+              129,
+              113,
+              95,
+              70,
+              47,
+              43,
+              24,
+              14,
+              8,
+              3,
+              1
+            ]
+          },
+          "draws": 1000
+        },
+        "0,+20": {
+          "observed": -0.001366,
+          "null_mean": -0.00471,
+          "null_std": 0.014318,
+          "null_p05": -0.02767,
+          "null_p95": 0.018979,
+          "p_value": 0.4196,
+          "p_value_holm": 0.5854,
+          "null_histogram": {
+            "bin_edges": [
+              -0.056369,
+              -0.051762,
+              -0.047154,
+              -0.042546,
+              -0.037938,
+              -0.03333,
+              -0.028722,
+              -0.024114,
+              -0.019506,
+              -0.014898,
+              -0.01029,
+              -0.005682,
+              -0.001074,
+              0.003534,
+              0.008142,
+              0.01275,
+              0.017358,
+              0.021966,
+              0.026574,
+              0.031182,
+              0.03579,
+              0.040398
+            ],
+            "counts": [
+              1,
+              1,
+              3,
+              5,
+              13,
+              19,
+              37,
+              80,
+              83,
+              111,
+              122,
+              111,
+              128,
+              81,
+              94,
+              47,
+              36,
+              19,
+              7,
+              1,
+              1
+            ]
+          },
+          "draws": 1000
+        }
+      }
+    },
+    "independence": {
+      "available": true,
+      "separation_sessions": 20,
+      "rule": "greedy_keep_earliest_pairwise_gap_above_separation",
+      "event_count": 13,
+      "dropped_events": [
+        {
+          "id": "googl-bard-announced",
+          "ticker": "GOOGL",
+          "event_date": "2023-02-06",
+          "reason": "Cách 2023-01-23 10 phiên."
+        },
+        {
+          "id": "msft-build-2025-agentic-web",
+          "ticker": "MSFT",
+          "event_date": "2025-05-19",
+          "reason": "Cách 2025-05-06 9 phiên."
+        },
+        {
+          "id": "googl-gemini-3",
+          "ticker": "GOOGL",
+          "event_date": "2025-11-18",
+          "reason": "Cách 2025-10-28 15 phiên."
+        },
+        {
+          "id": "googl-io-2026-gemini-3-5-flash",
+          "ticker": "GOOGL",
+          "event_date": "2026-05-20",
+          "reason": "Cách 2026-05-19 1 phiên."
+        },
+        {
+          "id": "msft-azure-amd-infrastructure",
+          "ticker": "MSFT",
+          "event_date": "2026-07-20",
+          "reason": "Cách 2026-06-22 19 phiên."
+        }
+      ],
+      "summary": {
+        "-1,+1": {
+          "n": 13,
+          "mean": 0.016554,
+          "median": 0.014518,
+          "positive_share": 0.6154
+        },
+        "-5,+5": {
+          "n": 13,
+          "mean": -0.003862,
+          "median": -0.021393,
+          "positive_share": 0.3846
+        },
+        "0,+20": {
+          "n": 13,
+          "mean": -0.015035,
+          "median": -0.013827,
+          "positive_share": 0.3077
+        }
+      },
+      "placebo": {
+        "available": true,
+        "method": "random_event_dates_same_ticker_same_count",
+        "iterations": 1000,
+        "seed": 20261108,
+        "exclusion_sessions": 20,
+        "events_per_draw": 13,
+        "eligible_sessions": {
+          "MSFT": 1107,
+          "GOOGL": 1058
+        },
+        "windows": {
+          "-1,+1": {
+            "observed": 0.016554,
+            "null_mean": -0.000116,
+            "null_std": 0.006147,
+            "null_p05": -0.010171,
+            "null_p95": 0.010516,
+            "p_value": 0.007,
+            "p_value_holm": 0.021,
+            "null_histogram": {
+              "bin_edges": [
+                -0.021074,
+                -0.019111,
+                -0.017149,
+                -0.015187,
+                -0.013224,
+                -0.011262,
+                -0.0093,
+                -0.007337,
+                -0.005375,
+                -0.003413,
+                -0.00145,
+                0.000512,
+                0.002474,
+                0.004437,
+                0.006399,
+                0.008361,
+                0.010324,
+                0.012286,
+                0.014248,
+                0.016211,
+                0.018173,
+                0.020136
+              ],
+              "counts": [
+                2,
+                0,
+                7,
+                8,
+                24,
+                22,
+                49,
+                76,
+                102,
+                119,
+                140,
+                130,
+                109,
+                70,
+                60,
+                29,
+                28,
+                13,
+                5,
+                3,
+                4
+              ]
+            },
+            "draws": 1000
+          },
+          "-5,+5": {
+            "observed": -0.003862,
+            "null_mean": -0.00148,
+            "null_std": 0.012197,
+            "null_p05": -0.021616,
+            "null_p95": 0.018281,
+            "p_value": 0.5724,
+            "p_value_holm": 1.0,
+            "null_histogram": {
+              "bin_edges": [
+                -0.041167,
+                -0.037242,
+                -0.033317,
+                -0.029393,
+                -0.025468,
+                -0.021543,
+                -0.017619,
+                -0.013694,
+                -0.009769,
+                -0.005845,
+                -0.00192,
+                0.002005,
+                0.005929,
+                0.009854,
+                0.013779,
+                0.017703,
+                0.021628,
+                0.025553,
+                0.029478,
+                0.033402,
+                0.037327,
+                0.041252
+              ],
+              "counts": [
+                3,
+                3,
+                4,
+                9,
+                33,
+                40,
+                62,
+                97,
+                108,
+                141,
+                121,
+                102,
+                93,
+                67,
+                61,
+                29,
+                13,
+                12,
+                1,
+                0,
+                1
+              ]
+            },
+            "draws": 1000
+          },
+          "0,+20": {
+            "observed": -0.015035,
+            "null_mean": -0.00421,
+            "null_std": 0.017227,
+            "null_p05": -0.031931,
+            "null_p95": 0.025639,
+            "p_value": 0.7512,
+            "p_value_holm": 1.0,
+            "null_histogram": {
+              "bin_edges": [
+                -0.061923,
+                -0.056559,
+                -0.051195,
+                -0.045831,
+                -0.040467,
+                -0.035103,
+                -0.029739,
+                -0.024375,
+                -0.019011,
+                -0.013647,
+                -0.008283,
+                -0.00292,
+                0.002444,
+                0.007808,
+                0.013172,
+                0.018536,
+                0.0239,
+                0.029264,
+                0.034628,
+                0.039992,
+                0.045356,
+                0.05072
+              ],
+              "counts": [
+                1,
+                3,
+                4,
+                5,
+                24,
+                27,
+                50,
+                74,
+                90,
+                133,
+                139,
+                129,
+                95,
+                64,
+                62,
+                39,
+                25,
+                21,
+                8,
+                6,
+                1
+              ]
+            },
+            "draws": 1000
+          }
+        }
+      }
+    },
+    "limitations": [
+      "Chỉ tương quan quanh sự kiện; không phải nhân quả hay khuyến nghị đầu tư.",
+      "n=18 sự kiện dùng được, cửa sổ CAR chồng lấn nên các quan sát không độc lập; tập không chồng lấn chỉ còn một phần và được báo cáo riêng.",
+      "Market model một nhân tố (SPY) bỏ qua beta biến thiên và tin tức ngành.",
+      "Cửa sổ [0,+20] dài, dễ hấp thụ các sự kiện khác; đây là phân tích exploratory.",
+      "Placebo chỉ so sánh với phân bố CAR của chính hai mã này, không phải kiểm định nhân quả.",
+      "p đã hiệu chỉnh Holm cho 3 cửa sổ, nhưng vẫn chưa hiệu chỉnh cho các phân tích khác trong dự án."
+    ]
+  },
   "segment_clusters": {
     "available": true,
     "observations": 81,
@@ -3278,6 +4078,9 @@
     "Isolation Forest gắn nhãn 5% ngày bất thường theo contamination — ngưỡng này là lựa chọn phân tích.",
     "Sự kiện AI chỉ là bối cảnh; kiểm định hoán vị trên 18 sự kiện có độ phân giải thô.",
     "Isolation Forest không vượt baseline |return| top 5% về số sự kiện bắt được.",
+    "Event study dùng market model một nhân tố (SPY) trên 18 sự kiện; CAR chỉ là tương quan quanh sự kiện, không phải nhân quả hay khuyến nghị đầu tư.",
+    "Placebo dùng 1000 lần rút, mỗi lần 18 ngày ngẫu nhiên cùng mã; p-value một phía, đã hiệu chỉnh Holm cho 3 cửa sổ CAR.",
+    "Chỉ 13/18 sự kiện không chồng lấn (> 20 phiên); CAR trên tập đó được báo cáo riêng.",
     "Cụm mảng dựa trên 9 quý tăng trưởng mỗi mảng; không dùng để suy rộng ra ngoài mẫu."
   ]
 }

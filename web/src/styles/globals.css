@@ -796,6 +796,15 @@ button, a, input {
 .ml-callout__foot { margin-top: 6px; }
 
 .ml-caption { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+
+.ml-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.ml-chart-grid .chart-block { min-width: 0; }
 .ml-caption--lead { margin-bottom: 6px; }
 .ml-caption--after { margin-top: 8px; }
 
@@ -811,6 +820,7 @@ button, a, input {
 
 .ml-table {
   width: 100%;
+  min-width: 640px;
   border-collapse: collapse;
   font-size: 13px;
   text-align: left;

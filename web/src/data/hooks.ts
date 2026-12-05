@@ -503,6 +503,96 @@ export interface MLAnomalies {
   limitations: string[];
 }
 
+export interface MLEventStudyWindowStats {
+  n: number;
+  mean: number | null;
+  median: number | null;
+  positive_share: number | null;
+}
+
+export interface MLEventStudyEvent {
+  id: string | null;
+  ticker: 'MSFT' | 'GOOGL';
+  title: string | null;
+  category: string | null;
+  published_date: string;
+  event_date: string | null;
+  estimation_obs: number;
+  alpha: number | null;
+  beta: number | null;
+  car: Record<string, number | null>;
+  status: 'ok' | 'insufficient_window' | 'missing_price';
+  reason?: string;
+  truncated_windows?: string[];
+}
+
+export interface MLEventStudyPlaceboHistogram {
+  bin_edges: number[];
+  counts: number[];
+}
+
+export interface MLEventStudyPlaceboWindow {
+  observed: number | null;
+  null_mean: number | null;
+  null_std: number | null;
+  null_p05: number | null;
+  null_p95: number | null;
+  p_value: number | null;
+  p_value_holm: number | null;
+  null_histogram: MLEventStudyPlaceboHistogram | null;
+  draws: number;
+}
+
+export interface MLEventStudyPlacebo {
+  available: boolean;
+  reason?: string;
+  method: string;
+  iterations: number;
+  seed: number;
+  exclusion_sessions: number;
+  events_per_draw: number;
+  eligible_sessions: Record<string, number>;
+  windows: Record<string, MLEventStudyPlaceboWindow>;
+}
+
+export interface MLEventStudyDroppedEvent {
+  id: string | null;
+  ticker: string;
+  event_date: string | null;
+  reason: string;
+}
+
+export interface MLEventStudyIndependence {
+  available: boolean;
+  reason?: string;
+  separation_sessions: number;
+  rule: string;
+  event_count: number;
+  dropped_events: MLEventStudyDroppedEvent[];
+  summary: Record<string, MLEventStudyWindowStats>;
+  placebo?: MLEventStudyPlacebo;
+}
+
+export interface MLEventStudy {
+  available: boolean;
+  reason?: string;
+  benchmark: string;
+  method?: {
+    model: string;
+    return_definition: string;
+    event_date_rule: string;
+  };
+  estimation_window: { start: number; end: number; min_observations: number };
+  windows: string[];
+  event_count: number;
+  usable_event_count: number;
+  events: MLEventStudyEvent[];
+  summary: Record<string, MLEventStudyWindowStats>;
+  placebo: MLEventStudyPlacebo;
+  independence: MLEventStudyIndependence;
+  limitations: string[];
+}
+
 export interface MLCluster {
   id: number;
   label: string;
@@ -589,6 +679,7 @@ export interface MLDataset {
     anomaly_flagged_days: number;
     segment_observations: number;
     segment_clusters: number | null;
+    event_study_events: number;
   };
   inputs: {
     rows: { financial_quarters: number; ai_events: number; prices: Record<string, number> };
@@ -625,6 +716,7 @@ export interface MLDataset {
   };
   growth_analysis: MLGrowthAnalysis;
   anomalies: MLAnomalies;
+  event_study: MLEventStudy;
   segment_clusters: MLSegmentClusters;
   model_cards: MLModelCard[];
   warnings: string[];

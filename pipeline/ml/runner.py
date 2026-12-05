@@ -15,6 +15,7 @@ from typing import Any
 
 import pandas as pd
 
+from pipeline.ml.event_study import build_event_study
 from pipeline.ml.features import add_forecast_features, build_quarter_panel
 from pipeline.ml.models import (
     cluster_segments,
@@ -23,7 +24,7 @@ from pipeline.ml.models import (
     evaluate_revenue_forecast,
 )
 
-SCHEMA_VERSION = "2.1"
+SCHEMA_VERSION = "2.2"
 REQUIRED_FILES = ("manifest.json", "financials.json", "ai_analysis.json")
 PRICE_TICKERS = ("MSFT", "GOOGL")
 
@@ -59,6 +60,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "n_init": 20,
         "stability_iterations": 200,
     },
+    "event_study": {},  # defaults live in pipeline.ml.event_study
 }
 
 
@@ -118,6 +120,14 @@ def build_ml_payload_from_snapshot(
     prices_by_ticker = {
         ticker: payload.get("rows", []) for ticker, payload in price_payloads.items()
     }
+    # SPY is the event-study benchmark only; it is deliberately kept out of
+    # PRICE_TICKERS so the anomaly model still sees exactly MSFT and GOOGL.
+    benchmark_payload = (
+        _read_json(web_data_dir / "prices/SPY.json")
+        if (web_data_dir / "prices/SPY.json").is_file()
+        else {}
+    )
+    spy_rows = benchmark_payload.get("rows", [])
 
     snapshot_version = resolved.get("snapshot_version") or manifest.get("snapshot_version")
     generated_at = resolved.get("generated_at") or manifest.get("generated_at")
@@ -157,15 +167,25 @@ def build_ml_payload_from_snapshot(
     segment_clusters = cluster_segments(
         financials, panel, settings["clustering"], seed
     )
+    event_study_config = dict(settings["event_study"])
+    event_study_config.setdefault("placebo_seed", seed)
+    event_study = build_event_study(
+        {**prices_by_ticker, "SPY": spy_rows},
+        ai_analysis.get("events", []),
+        benchmark="SPY",
+        config=event_study_config,
+    )
 
+    hash_inputs = [
+        "financials.json",
+        "ai_analysis.json",
+        "prices/MSFT.json",
+        "prices/GOOGL.json",
+    ]
+    if spy_rows:
+        hash_inputs.append("prices/SPY.json")
     input_hashes = {
-        name: _normalized_sha256(web_data_dir / name)
-        for name in (
-            "financials.json",
-            "ai_analysis.json",
-            "prices/MSFT.json",
-            "prices/GOOGL.json",
-        )
+        name: _normalized_sha256(web_data_dir / name) for name in hash_inputs
     }
     flagged_total = sum(
         int(company.get("flagged_days", 0))
@@ -274,13 +294,15 @@ def build_ml_payload_from_snapshot(
             "anomaly_flagged_days": flagged_total,
             "segment_observations": segment_clusters.get("observations", 0),
             "segment_clusters": segment_clusters.get("k"),
+            "event_study_events": event_study["event_count"],
         },
         "inputs": {
             "rows": {
                 "financial_quarters": int(len(financials.get("quarters", []))),
                 "ai_events": int(len(ai_analysis.get("events", []))),
                 "prices": {
-                    ticker: int(len(rows)) for ticker, rows in prices_by_ticker.items()
+                    **{ticker: int(len(rows)) for ticker, rows in prices_by_ticker.items()},
+                    "SPY": int(len(spy_rows)),
                 },
             },
             "sha256": input_hashes,
@@ -289,9 +311,12 @@ def build_ml_payload_from_snapshot(
         "forecast": {**forecast, "model": forecast_model},
         "growth_analysis": growth_model,
         "anomalies": anomalies,
+        "event_study": event_study,
         "segment_clusters": segment_clusters,
         "model_cards": model_cards,
-        "warnings": _warnings(forecast_model, growth_model, anomalies, segment_clusters),
+        "warnings": _warnings(
+            forecast_model, growth_model, anomalies, segment_clusters, event_study
+        ),
     }
     return payload
 
@@ -364,6 +389,7 @@ def _warnings(
     growth_model: dict[str, Any],
     anomalies: dict[str, Any],
     segment_clusters: dict[str, Any],
+    event_study: dict[str, Any],
 ) -> list[str]:
     warnings = [
         "Toàn bộ kết quả ML là tham khảo học thuật trên mẫu nhỏ; không phải khuyến nghị đầu tư.",
@@ -380,6 +406,24 @@ def _warnings(
         "Sự kiện AI chỉ là bối cảnh; kiểm định hoán vị trên 18 sự kiện có độ phân giải thô.",
         "Isolation Forest không vượt baseline |return| top 5% về số sự kiện bắt được.",
     ]
+    warnings.append(
+        "Event study dùng market model một nhân tố (SPY) trên "
+        f"{event_study['event_count']} sự kiện; CAR chỉ là tương quan quanh sự kiện, "
+        "không phải nhân quả hay khuyến nghị đầu tư."
+    )
+    placebo = event_study.get("placebo", {})
+    if placebo.get("available"):
+        warnings.append(
+            f"Placebo dùng {placebo['iterations']} lần rút, mỗi lần {placebo['events_per_draw']} ngày "
+            "ngẫu nhiên cùng mã; p-value một phía, đã hiệu chỉnh Holm cho 3 cửa sổ CAR."
+        )
+    independence = event_study.get("independence", {})
+    if independence.get("available"):
+        warnings.append(
+            f"Chỉ {independence['event_count']}/{event_study.get('usable_event_count', 0)} "
+            f"sự kiện không chồng lấn (> {independence['separation_sessions']} phiên); "
+            "CAR trên tập đó được báo cáo riêng."
+        )
     if segment_clusters.get("available"):
         warnings.append(
             "Cụm mảng dựa trên 9 quý tăng trưởng mỗi mảng; không dùng để suy rộng ra ngoài mẫu."
