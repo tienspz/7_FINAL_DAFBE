@@ -1,5 +1,5 @@
 ﻿name,algorithm,alpha,metrics.n,metrics.mae_log,metrics.rmse_log,metrics.r2_log,metrics.mape_percent,metrics.bias_log
-ridge_alpha_0.1,Ridge,0.1,14,0.04358,0.047838,-0.780182,4.326,-0.011589
+ridge_alpha_0.1,Ridge,0.1,14,0.04358,0.047838,-0.780181,4.326,-0.011589
 ridge_alpha_1,Ridge,1.0,14,0.033485,0.038527,-0.154606,3.318,-0.011556
 ridge_alpha_3,Ridge,3.0,14,0.029972,0.035528,0.018135,2.964,-0.012791
 ridge_alpha_10,Ridge,10.0,14,0.028154,0.034746,0.060863,2.772,-0.016391
