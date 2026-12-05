@@ -66,7 +66,7 @@ stats:
   bt1_start: "2022-01-01"
 
 ml:
-  version: "2.0"
+  version: "2.3"
   # Every model is seeded so an artifact rebuild is byte-stable.
   seed: 20261108
   forecast:
@@ -95,6 +95,19 @@ ml:
     min_cluster_size: 5
     n_init: 20
     stability_iterations: 200
+  event_study:
+    estimation_start: -120
+    estimation_end: -21
+    min_estimation_observations: 60
+    windows:
+      "-1,+1": [-1, 1]
+      "-5,+5": [-5, 5]
+      "0,+20": [0, 20]
+    placebo_iterations: 1000
+    placebo_seed: 20261108
+    placebo_exclusion_sessions: 20
+    placebo_histogram_bins: 21
+    bootstrap_iterations: 2000
 
 
 snapshot:

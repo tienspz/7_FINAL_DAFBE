@@ -3,6 +3,22 @@
 Ngày chạy: 2026-11-29 (UTC). Người thực hiện: agent, trên máy local `D:\7_FINAL`.
 Mọi số liệu dưới đây lấy từ artifact đã sinh trong repo, không phải ước lượng.
 
+## Cập nhật 2026-12-05 — event study + hardening
+
+Phần dưới giữ nguyên như bằng chứng lịch sử của lần chạy 2026-11-29. Trạng thái hiện tại đã khác:
+
+- Artifact ML lên **schema 2.3**, snapshot **v20261204.3**; vẫn đúng 4 model card, điểm publish vẫn là
+  `growth_persistence`.
+- Thêm event study AI 18 sự kiện: CAR `[-1,+1]` trung bình **+1,53%**, CI 95% **[-0,45%; +3,47%]**,
+  placebo p = **0,004**, Holm = **0,012**; tập không chồng lấn 13/18, p = 0,007.
+- Kiểm tra độ nhạy: dời sự kiện một phiên cho CAR **−0,46%**, p = **0,796** ⇒ kết quả **không robust**
+  với quy ước ngày. Benchmark QQQ: +0,99%, p = 0,019.
+- `ml_models_contract` trong acceptance check nay kiểm tra event study, CI, sensitivity, QQQ và hash
+  SPY/QQQ; `manifest.row_counts` có `ml_event_study_events=18`.
+- Test hiện tại: **295 passed, 2 skipped** (gồm 12 test event study); frontend typecheck/build/test và
+  Playwright `/ml` đã chạy lại sau thay đổi.
+- Tài liệu chi tiết: `docs/ml/README.md` mục 2.5 và 7; gap vận hành: `web/GAPS.md` mục 4.
+
 ## 0. Hiện trạng repository (đã xác minh)
 
 `git merge-base` giữa `main` local và `origin/main` trả về rỗng ⇒ **hai lịch sử không có tổ tiên chung**.

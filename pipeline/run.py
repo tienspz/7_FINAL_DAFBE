@@ -885,6 +885,7 @@ def main(argv: list[str] | None = None) -> int:
             "ai_events": len(ai_events),
             "ml_forecasts": ml_payload["summary"]["forecast_companies"],
             "ml_anomaly_days": ml_payload["summary"]["anomaly_flagged_days"],
+            "ml_event_study_events": ml_payload["summary"]["event_study_events"],
         },
         link_report=link_report,
         quality_report=quality_report,

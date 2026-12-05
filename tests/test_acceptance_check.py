@@ -444,6 +444,13 @@ def test_contracts_only_mode_reports_a_crash_in_the_report_file(tmp_path, monkey
     assert "FileNotFoundError: manifest.json" in text
 
 
+def test_ml_contract_covers_event_study_sensitivity_and_ci():
+    checks = {check["name"]: check for check in acceptance_check.contract_checks()}
+    ml_check = checks["ml_models_contract"]
+    assert ml_check["result"] == "ok"
+    assert "event_study=True" in ml_check["detail"]
+
+
 def test_negative_controls_only_relax_the_drifting_r2_probe():
     """R1/R3 keep their exact taxonomy; only R2 accepts "blocked" (SEC 403)."""
     assert negative_controls_passed({"R1": "blocked", "R2": "broken", "R3": "soft404"})

@@ -17,13 +17,17 @@ Tài liệu này ghi nhận các trường dữ liệu được đặc tả tron
 - **API/SSE thật**: E2E đã xác nhận fallback JSON khi API lỗi và đã mô phỏng event SSE `changed=true`; API/ETag/SSE thật chưa xác minh được vì backend local không trả HTTP response ổn định.
 - **Hiệu năng/accessibility**: Build đã giảm chart bundle lớn nhất xuống 249.55 kB minified (82.14 kB gzip); Lighthouse và audit accessibility tự động toàn trang chưa chạy.
 
-## 4. ML thử nghiệm (2026-11-29)
+## 4. ML thử nghiệm (cập nhật 2026-12-05)
 
 - Dự báo doanh thu: challenger Ridge/Lasso **không vượt** baseline carry-forward YoY (skill −0.3021 trên
   12 điểm rolling-origin). Điểm publish dùng baseline; ML chỉ để so sánh.
-- Phát hiện bất thường: Isolation Forest đạt 75/1500 phiên mỗi mã; 5/18 sự kiện AI rơi vào cửa sổ bất
-  thường (lift 2.45, p = 0.0442) nhưng baseline top-5% |return| đạt 6/18 ⇒ không có bằng chứng mô hình
-  tốt hơn baseline. UI ghi rõ đây là bối cảnh, không phải quan hệ nhân quả.
+- Phát hiện bất thường: Isolation Forest đạt 76/1510 phiên mỗi mã; 6/18 sự kiện AI rơi vào cửa sổ bất
+  thường (lift 2.95, p = 0.011) nhưng baseline top-5% |return| cũng đạt 6/18, McNemar p = 1.0 ⇒ không có
+  bằng chứng mô hình tốt hơn baseline. UI ghi rõ đây là bối cảnh, không phải quan hệ nhân quả.
+- Event study AI (schema 2.3): CAR [-1,+1] trung bình +1.53%, CI 95% [-0.45%; +3.47%], placebo p = 0.004,
+  Holm = 0.012; tập không chồng lấn 13/18 sự kiện, p = 0.007. Tuy nhiên dời sự kiện thêm một phiên
+  (mô phỏng tin công bố sau giờ đóng cửa) cho CAR −0.46%, p = 0.796 ⇒ kết quả **không robust** với quy ước
+  ngày. Benchmark QQQ cho +0.99%, p = 0.019, cùng dấu nhưng nhỏ hơn. Không dùng làm tín hiệu giao dịch.
 - Phân cụm segment: chỉ dùng segment `comparable`; k = 3, silhouette 0.564, bootstrap ARI 0.845, có
   segment bị loại vì không đủ điều kiện (k = 4 bị loại do tách một mảng sang nhiều cụm).
 - Adjusted close qua Tiingo **chưa xác minh** trong lần chạy này (không có `TIINGO_API_KEY`);

@@ -38,6 +38,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "placebo_seed": 20261108,
     "placebo_exclusion_sessions": 20,
     "placebo_histogram_bins": 21,
+    "bootstrap_iterations": 2000,
+    "bootstrap_seed": None,
 }
 
 
@@ -58,9 +60,23 @@ def _settings(config: dict[str, Any] | None) -> dict[str, Any]:
     return settings
 
 
-def _base_payload(settings: dict[str, Any], benchmark: str) -> dict[str, Any]:
+def _base_payload(
+    settings: dict[str, Any], benchmark: str, event_shift: int = 0
+) -> dict[str, Any]:
     """Fields every result shares, so the empty and full payloads cannot drift."""
     windows = settings["windows"]
+    bootstrap_seed = settings.get("bootstrap_seed")
+    if bootstrap_seed is None:
+        bootstrap_seed = int(settings["placebo_seed"]) + 1
+    event_date_rule = (
+        "first_trading_session_on_or_after_published_date"
+        if event_shift == 0
+        else (
+            "trading_session_after_first_session_on_or_after_published_date"
+            if event_shift == 1
+            else f"trading_session_plus_{event_shift}_after_published_date"
+        )
+    )
     return {
         "benchmark": benchmark,
         # Only the descriptive strings live here; the estimation bounds, minimum
@@ -68,7 +84,12 @@ def _base_payload(settings: dict[str, Any], benchmark: str) -> dict[str, Any]:
         "method": {
             "model": "market_model_ols",
             "return_definition": "simple_daily_return_on_adjusted_close",
-            "event_date_rule": "first_trading_session_on_or_after_published_date",
+            "event_date_rule": event_date_rule,
+        },
+        "inference": {
+            "ci95_method": "bootstrap_percentile",
+            "ci95_iterations": int(settings.get("bootstrap_iterations", 2000)),
+            "ci95_seed": int(bootstrap_seed),
         },
         "estimation_window": {
             "start": int(settings["estimation_start"]),
@@ -108,12 +129,20 @@ def _empty_payload(base: dict[str, Any], settings: dict[str, Any], reason: str) 
         **base,
         "available": False,
         "reason": reason,
+        "usable": False,
         "event_count": 0,
         "usable_event_count": 0,
         "events": [],
-        "summary": {label: _summary([]) for label in base["windows"]},
+        "summary": {label: _summary([], settings) for label in base["windows"]},
         "placebo": _empty_placebo(settings, reason),
         "independence": _empty_independence(reason),
+        "sensitivity": {
+            "available": False,
+            "reason": reason,
+            "rule": "shift_event_one_trading_session_forward",
+        },
+        "benchmark_sensitivity": {"available": False, "reason": reason},
+        "categories": [],
         "limitations": [reason],
     }
 
@@ -151,22 +180,55 @@ def _aligned_series(
     }
 
 
-def _summary(values: list[float]) -> dict[str, Any]:
+def _bootstrap_mean_ci(
+    values: np.ndarray, settings: dict[str, Any]
+) -> dict[str, float | None]:
+    """Percentile bootstrap CI for the mean; deterministic and cheap for n<=20."""
+    if values.size < 2:
+        return {"ci95_low": None, "ci95_high": None}
+    iterations = int(settings.get("bootstrap_iterations", 2000))
+    if iterations <= 0:
+        return {"ci95_low": None, "ci95_high": None}
+    seed = settings.get("bootstrap_seed")
+    if seed is None:
+        seed = int(settings["placebo_seed"]) + 1
+    rng = np.random.default_rng(int(seed))
+    samples = rng.integers(0, values.size, size=(iterations, values.size))
+    means = values[samples].mean(axis=1)
+    low, high = np.percentile(means, [2.5, 97.5])
+    return {"ci95_low": _round(float(low)), "ci95_high": _round(float(high))}
+
+
+def _summary(
+    values: list[float], settings: dict[str, Any] | None = None
+) -> dict[str, Any]:
     finite = [value for value in values if value is not None and np.isfinite(value)]
     if not finite:
-        return {"n": 0, "mean": None, "median": None, "positive_share": None}
+        return {
+            "n": 0,
+            "mean": None,
+            "median": None,
+            "positive_share": None,
+            "ci95_low": None,
+            "ci95_high": None,
+        }
     array = np.asarray(finite, dtype=float)
-    return {
+    result: dict[str, Any] = {
         "n": int(array.size),
         "mean": _round(float(array.mean())),
         "median": _round(float(np.median(array))),
         "positive_share": _round(float(np.mean(array > 0)), 4),
     }
+    result.update(_bootstrap_mean_ci(array, settings or DEFAULT_CONFIG))
+    return result
 
 
-def _car_summary(rows: list[dict[str, Any]], label: str) -> dict[str, Any]:
+def _car_summary(
+    rows: list[dict[str, Any]], label: str, settings: dict[str, Any] | None = None
+) -> dict[str, Any]:
     return _summary(
-        [row["car"][label] for row in rows if row["car"].get(label) is not None]
+        [row["car"][label] for row in rows if row["car"].get(label) is not None],
+        settings,
     )
 
 
@@ -435,7 +497,7 @@ def _independence(
     counts: dict[str, int] = {}
     for row in subset:
         counts[row["ticker"]] = counts.get(row["ticker"], 0) + 1
-    summary = {label: _car_summary(subset, label) for label in windows}
+    summary = {label: _car_summary(subset, label, settings) for label in windows}
     return {
         "available": bool(subset),
         "separation_sessions": separation,
@@ -451,16 +513,201 @@ def _independence(
     }
 
 
-def build_event_study(
+def _compact_study(study: dict[str, Any]) -> dict[str, Any]:
+    """Keep only the fields needed to compare conventions/benchmarks."""
+    placebo = study.get("placebo", {})
+    independence = study.get("independence", {})
+    return {
+        "available": bool(study.get("available")),
+        "reason": study.get("reason"),
+        "benchmark": study.get("benchmark"),
+        "event_date_rule": study.get("method", {}).get("event_date_rule"),
+        "event_count": study.get("event_count", 0),
+        "usable_event_count": study.get("usable_event_count", 0),
+        "summary": study.get("summary", {}),
+        "placebo": {
+            "available": bool(placebo.get("available")),
+            "iterations": placebo.get("iterations"),
+            "events_per_draw": placebo.get("events_per_draw"),
+            "windows": {
+                label: {
+                    key: stats.get(key)
+                    for key in (
+                        "observed",
+                        "p_value",
+                        "p_value_holm",
+                        "null_mean",
+                        "null_p05",
+                        "null_p95",
+                    )
+                }
+                for label, stats in placebo.get("windows", {}).items()
+            },
+        },
+        "independence": {
+            "available": bool(independence.get("available")),
+            "event_count": independence.get("event_count", 0),
+            "summary": independence.get("summary", {}),
+            "placebo": {
+                label: {
+                    key: stats.get(key)
+                    for key in ("p_value", "p_value_holm")
+                }
+                for label, stats in independence.get("placebo", {})
+                .get("windows", {})
+                .items()
+            },
+        },
+    }
+
+
+def _sensitivity_block(
+    primary: dict[str, Any], shifted: dict[str, Any]
+) -> dict[str, Any]:
+    """Compare the same-day convention with one extra trading session."""
+    near = "-1,+1"
+    primary_stats = primary.get("summary", {}).get(near, {})
+    shifted_stats = shifted.get("summary", {}).get(near, {})
+    mean_primary = primary_stats.get("mean")
+    mean_shifted = shifted_stats.get("mean")
+    p_primary = (
+        primary.get("placebo", {}).get("windows", {}).get(near, {}).get("p_value")
+    )
+    p_shifted = (
+        shifted.get("placebo", {}).get("windows", {}).get(near, {}).get("p_value")
+    )
+    if (
+        not shifted.get("available")
+        or shifted.get("usable_event_count", 0) == 0
+        or mean_shifted is None
+    ):
+        return {
+            "available": False,
+            "reason": "Không đủ sự kiện để chạy sensitivity next-session.",
+            "rule": "shift_event_one_trading_session_forward",
+        }
+
+    delta = (
+        _round(float(mean_shifted) - float(mean_primary))
+        if mean_primary is not None
+        else None
+    )
+    sign_flip = (
+        None
+        if mean_primary is None
+        else bool(float(mean_primary) * float(mean_shifted) < 0)
+    )
+    p_crosses = (
+        None
+        if p_primary is None or p_shifted is None
+        else bool((float(p_primary) < 0.05) != (float(p_shifted) < 0.05))
+    )
+    sensitive = bool(sign_flip or p_crosses)
+    return {
+        "available": True,
+        "rule": "shift_event_one_trading_session_forward",
+        "reason": (
+            "Kiểm tra độ nhạy khi tin được công bố sau giờ đóng cửa: "
+            "phản ứng thực tế rơi vào phiên giao dịch kế tiếp."
+        ),
+        "study": _compact_study(shifted),
+        "comparison": {
+            "near_window": near,
+            "mean_same_day": mean_primary,
+            "mean_next_session": mean_shifted,
+            "mean_delta": delta,
+            "p_same_day": p_primary,
+            "p_next_session": p_shifted,
+            "sign_flip": sign_flip,
+            "p_crosses_0_05": p_crosses,
+            "verdict": "sensitive" if sensitive else "stable",
+            "verdict_text": (
+                "Kết quả đổi dấu hoặc mất ý nghĩa khi dời ngày sự kiện một phiên; "
+                "không nên đọc kết quả same-day như một phát hiện độc lập."
+                if sensitive
+                else "Kết quả giữ nguyên hướng và mức ý nghĩa khi dời ngày sự kiện một phiên."
+            ),
+        },
+    }
+
+
+def _benchmark_sensitivity_block(
+    primary: dict[str, Any], alternative: dict[str, Any], benchmark: str
+) -> dict[str, Any]:
+    """Compare the primary market model with a second broad-market benchmark."""
+    near = "-1,+1"
+    if not alternative.get("available") or alternative.get("usable_event_count", 0) == 0:
+        return {
+            "available": False,
+            "benchmark": benchmark,
+            "reason": f"Không đủ dữ liệu để chạy event study với benchmark {benchmark}.",
+        }
+    primary_mean = primary.get("summary", {}).get(near, {}).get("mean")
+    alternative_mean = alternative.get("summary", {}).get(near, {}).get("mean")
+    primary_p = (
+        primary.get("placebo", {}).get("windows", {}).get(near, {}).get("p_value")
+    )
+    alternative_p = (
+        alternative.get("placebo", {}).get("windows", {}).get(near, {}).get("p_value")
+    )
+    same_sign = (
+        None
+        if primary_mean is None or alternative_mean is None
+        else bool(float(primary_mean) * float(alternative_mean) > 0)
+    )
+    return {
+        "available": True,
+        "benchmark": benchmark,
+        "reason": "Kiểm tra độ nhạy của market model khi đổi benchmark.",
+        "study": _compact_study(alternative),
+        "comparison": {
+            "near_window": near,
+            "mean_primary": primary_mean,
+            "mean_alternative": alternative_mean,
+            "mean_delta": (
+                _round(float(alternative_mean) - float(primary_mean))
+                if primary_mean is not None and alternative_mean is not None
+                else None
+            ),
+            "p_primary": primary_p,
+            "p_alternative": alternative_p,
+            "same_sign": same_sign,
+        },
+    }
+
+
+def _category_summary(
+    rows: list[dict[str, Any]], settings: dict[str, Any]
+) -> list[dict[str, Any]]:
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for row in rows:
+        if row.get("status") != "ok":
+            continue
+        category = str(row.get("category") or "unknown")
+        groups.setdefault(category, []).append(row)
+    return [
+        {
+            "category": category,
+            "event_count": len(group),
+            "summary": {
+                label: _car_summary(group, label, settings)
+                for label in settings["windows"]
+            },
+        }
+        for category, group in sorted(groups.items())
+    ]
+
+
+def _build_event_study(
     prices_by_ticker: dict[str, list[dict[str, Any]]],
     events: list[dict[str, Any]],
-    benchmark: str = "SPY",
-    config: dict[str, Any] | None = None,
+    benchmark: str,
+    settings: dict[str, Any],
+    event_shift: int = 0,
 ) -> dict[str, Any]:
-    """Compute event-level and aggregate CARs for verified AI announcements."""
-    settings = _settings(config)
+    """Core CAR calculation for one event-date convention."""
     windows: dict[str, tuple[int, int]] = settings["windows"]
-    base = _base_payload(settings, benchmark)
+    base = _base_payload(settings, benchmark, event_shift)
 
     benchmark_returns = _daily_returns(prices_by_ticker.get(benchmark))
     if benchmark_returns.empty:
@@ -495,9 +742,16 @@ def build_event_study(
             row_positions.append(-1)
             continue
 
-        position = int(np.searchsorted(series["dates"], row["published_date"], side="left"))
+        position = (
+            int(np.searchsorted(series["dates"], row["published_date"], side="left"))
+            + event_shift
+        )
         if position >= len(series["dates"]):
-            row["reason"] = "Sự kiện sau phiên giao dịch cuối cùng của snapshot."
+            row["reason"] = (
+                "Sự kiện không còn phiên giao dịch kế tiếp trong snapshot."
+                if event_shift
+                else "Sự kiện sau phiên giao dịch cuối cùng của snapshot."
+            )
             rows.append(row)
             row_positions.append(-1)
             continue
@@ -537,7 +791,7 @@ def build_event_study(
     ]
     usable = [row for row, _ in usable_pairs]
     usable_positions = [position for _, position in usable_pairs]
-    summary = {label: _car_summary(usable, label) for label in windows}
+    summary = {label: _car_summary(usable, label, settings) for label in windows}
     event_counts: dict[str, int] = {}
     for row in usable:
         event_counts[row["ticker"]] = event_counts.get(row["ticker"], 0) + 1
@@ -545,6 +799,7 @@ def build_event_study(
     return {
         **base,
         "available": bool(rows),
+        "usable": bool(usable),
         "event_count": len(rows),
         "usable_event_count": len(usable),
         "events": rows,
@@ -559,9 +814,67 @@ def build_event_study(
             "Chỉ tương quan quanh sự kiện; không phải nhân quả hay khuyến nghị đầu tư.",
             f"n={len(usable)} sự kiện dùng được, cửa sổ CAR chồng lấn nên các quan sát không độc lập; "
             "tập không chồng lấn chỉ còn một phần và được báo cáo riêng.",
-            "Market model một nhân tố (SPY) bỏ qua beta biến thiên và tin tức ngành.",
+            f"Market model một nhân tố ({benchmark}) bỏ qua beta biến thiên và tin tức ngành.",
             "Cửa sổ [0,+20] dài, dễ hấp thụ các sự kiện khác; đây là phân tích exploratory.",
             "Placebo chỉ so sánh với phân bố CAR của chính hai mã này, không phải kiểm định nhân quả.",
             "p đã hiệu chỉnh Holm cho 3 cửa sổ, nhưng vẫn chưa hiệu chỉnh cho các phân tích khác trong dự án.",
+            "Ngày sự kiện là phiên đầu tiên sau published_date; nếu tin công bố sau giờ đóng cửa, "
+            "phản ứng thực tế ở phiên kế tiếp. Xem sensitivity.next_session.",
+            "Khoảng tin cậy 95% bootstrap cho CAR trung bình; nếu khoảng chứa 0 thì chưa đủ "
+            "bằng chứng về phản ứng dương.",
+            "Category aggregate có n rất nhỏ (1-10 sự kiện/nhóm); chỉ để mô tả, không kiểm định.",
         ],
     }
+
+
+def build_event_study(
+    prices_by_ticker: dict[str, list[dict[str, Any]]],
+    events: list[dict[str, Any]],
+    benchmark: str = "SPY",
+    config: dict[str, Any] | None = None,
+    sensitivity_benchmarks: tuple[str, ...] = ("QQQ", "SPY"),
+) -> dict[str, Any]:
+    """Compute event-level and aggregate CARs for verified AI announcements.
+
+    The primary result uses the first trading session on or after the published
+    date. Two additive robustness blocks are attached:
+
+    * ``sensitivity`` repeats the whole calculation with the event moved one
+      trading session forward, which approximates after-close announcements;
+    * ``benchmark_sensitivity`` repeats it with the first available alternative
+      broad-market ETF (QQQ by default).
+    """
+    settings = _settings(config)
+    primary = _build_event_study(
+        prices_by_ticker, events, benchmark, settings, event_shift=0
+    )
+    shifted = _build_event_study(
+        prices_by_ticker, events, benchmark, settings, event_shift=1
+    )
+    primary["sensitivity"] = _sensitivity_block(primary, shifted)
+
+    alternatives = [
+        candidate
+        for candidate in sensitivity_benchmarks
+        if candidate != benchmark and prices_by_ticker.get(candidate)
+    ]
+    if alternatives:
+        alternative_benchmark = alternatives[0]
+        alternative = _build_event_study(
+            prices_by_ticker,
+            events,
+            alternative_benchmark,
+            settings,
+            event_shift=0,
+        )
+        primary["benchmark_sensitivity"] = _benchmark_sensitivity_block(
+            primary, alternative, alternative_benchmark
+        )
+    else:
+        primary["benchmark_sensitivity"] = {
+            "available": False,
+            "reason": "Không có dữ liệu benchmark thay thế trong snapshot.",
+        }
+
+    primary["categories"] = _category_summary(primary.get("events", []), settings)
+    return primary

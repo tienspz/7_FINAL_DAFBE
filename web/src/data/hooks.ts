@@ -508,6 +508,8 @@ export interface MLEventStudyWindowStats {
   mean: number | null;
   median: number | null;
   positive_share: number | null;
+  ci95_low: number | null;
+  ci95_high: number | null;
 }
 
 export interface MLEventStudyEvent {
@@ -573,14 +575,93 @@ export interface MLEventStudyIndependence {
   placebo?: MLEventStudyPlacebo;
 }
 
+export interface MLEventStudyCompact {
+  available: boolean;
+  reason?: string | null;
+  benchmark: string | null;
+  event_date_rule: string | null;
+  event_count: number;
+  usable_event_count: number;
+  summary: Record<string, MLEventStudyWindowStats>;
+  placebo: {
+    available: boolean;
+    iterations: number | null;
+    events_per_draw: number | null;
+    windows: Record<
+      string,
+      {
+        observed: number | null;
+        p_value: number | null;
+        p_value_holm: number | null;
+        null_mean: number | null;
+        null_p05: number | null;
+        null_p95: number | null;
+      }
+    >;
+  };
+  independence: {
+    available: boolean;
+    event_count: number;
+    summary: Record<string, MLEventStudyWindowStats>;
+    placebo: Record<string, { p_value: number | null; p_value_holm: number | null }>;
+  };
+}
+
+export interface MLEventStudySensitivity {
+  available: boolean;
+  reason?: string;
+  rule: string;
+  study?: MLEventStudyCompact;
+  comparison?: {
+    near_window: string;
+    mean_same_day: number | null;
+    mean_next_session: number | null;
+    mean_delta: number | null;
+    p_same_day: number | null;
+    p_next_session: number | null;
+    sign_flip: boolean | null;
+    p_crosses_0_05: boolean | null;
+    verdict: 'sensitive' | 'stable';
+    verdict_text: string;
+  };
+}
+
+export interface MLEventStudyBenchmarkSensitivity {
+  available: boolean;
+  benchmark?: string;
+  reason?: string;
+  study?: MLEventStudyCompact;
+  comparison?: {
+    near_window: string;
+    mean_primary: number | null;
+    mean_alternative: number | null;
+    mean_delta: number | null;
+    p_primary: number | null;
+    p_alternative: number | null;
+    same_sign: boolean | null;
+  };
+}
+
+export interface MLEventStudyCategory {
+  category: string;
+  event_count: number;
+  summary: Record<string, MLEventStudyWindowStats>;
+}
+
 export interface MLEventStudy {
   available: boolean;
   reason?: string;
+  usable: boolean;
   benchmark: string;
   method?: {
     model: string;
     return_definition: string;
     event_date_rule: string;
+  };
+  inference?: {
+    ci95_method: string;
+    ci95_iterations: number;
+    ci95_seed: number;
   };
   estimation_window: { start: number; end: number; min_observations: number };
   windows: string[];
@@ -590,6 +671,9 @@ export interface MLEventStudy {
   summary: Record<string, MLEventStudyWindowStats>;
   placebo: MLEventStudyPlacebo;
   independence: MLEventStudyIndependence;
+  sensitivity: MLEventStudySensitivity;
+  benchmark_sensitivity: MLEventStudyBenchmarkSensitivity;
+  categories: MLEventStudyCategory[];
   limitations: string[];
 }
 

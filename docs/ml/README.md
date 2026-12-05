@@ -7,15 +7,18 @@ Lớp học máy của AICOR chạy **trên kho dữ liệu chuẩn hóa đã pu
 | Vai trò | Tệp | Ghi chú |
 |---|---|---|
 | Đầu vào | `financials.json` | 38 quý (19/công ty), metric đã xác minh + `derived_metrics` |
-| Đầu vào | `prices/MSFT.json`, `prices/GOOGL.json` | 1.486 phiên/mã (2020-12-01 → 2026-11-06) |
+| Đầu vào | `prices/MSFT.json`, `prices/GOOGL.json` | 1.510 phiên/mã (2020-12-01 → 2026-12-04) |
+| Đầu vào | `prices/SPY.json`, `prices/QQQ.json` | benchmark cho event study; SPY là chính, QQQ là kiểm tra độ nhạy |
 | Đầu vào | `ai_analysis.json` | 18 sự kiện AI đã kiểm chứng bằng chứng |
 | Đầu ra | `ml_models.json` | artifact duy nhất frontend/backend đọc |
 | Đầu ra | `manifest.json` | thêm key `ml_models`, checksum SHA-256 và row counts |
 | Đầu ra | `DataProcessedView/ml_models__*.csv` | bản trải phẳng để kiểm tra bằng Excel |
 
-`ml_models.json` ghi `inputs.sha256` cho 4 tệp đầu vào; acceptance check đối chiếu các hash này với checksum trong manifest. Vì vậy không thể sửa tay một con số ML mà không lộ ra. Schema hiện tại là **2.1**: thêm `prediction_source`, `model_prediction_musd`, `baseline_musd` và đổi nghĩa `prediction_musd` thành điểm dự báo được xuất bản (baseline ở snapshot này).
+`ml_models.json` ghi `inputs.sha256` cho 6 tệp đầu vào; acceptance check đối chiếu các hash này với checksum trong manifest. Vì vậy không thể sửa tay một con số ML mà không lộ ra. Schema hiện tại là **2.3**: thêm event study, khoảng tin cậy bootstrap, kiểm tra độ nhạy theo quy ước ngày và benchmark QQQ; các trường cũ của schema 2.1–2.2 vẫn giữ nguyên.
 
-## 2. Bốn mô hình
+## 2. Bốn mô hình + một event study
+
+Bốn model card vẫn là `revenue_forecast`, `investment_growth`, `anomaly_detection`, `segment_clustering`. Event study là **phân tích bổ sung**, không phải model card thứ năm và không thay đổi điểm dự báo được xuất bản.
 
 ### 2.1 Dự báo doanh thu quý tới — `revenue_forecast`
 
@@ -95,7 +98,19 @@ Hệ số dương lớn nhất trong mẫu: CapEx intensity, biên hoạt độn
 - **Kết quả**: `k=3`, silhouette **0,5639**; bootstrap ARI **0,845** (200 lần, p05 0,428) — cụm ổn định vừa phải, không phải bằng chứng nhân quả.
 - **Đóng góp tăng trưởng**: `(doanh thu cuối − đầu) / (doanh thu hợp nhất cuối − đầu)` cho từng mảng; trong mỗi công ty các đóng góp cộng lại xấp xỉ 1.
 
-## 3. Kết quả snapshot `v20261106.9`
+### 2.5 Event study quanh sự kiện AI — phân tích bổ sung
+
+- **Câu hỏi**: quanh ngày công bố sự kiện AI, cổ phiếu MSFT/GOOGL có abnormal return lũy kế (CAR) khác 0 so với market model không? Đây là **tương quan quanh sự kiện**, không phải nhân quả.
+- **Market model**: `R_i,t = α + β·R_SPY,t + ε`, OLS trên cửa sổ `[-120,-21]` phiên; cửa sổ ước lượng kết thúc 21 phiên trước sự kiện nên return trong event window không tham gia fit.
+- **Event day**: phiên giao dịch đầu tiên sau `published_date`. Vì dữ liệu sự kiện chỉ có ngày, không có giờ, artifact chạy thêm **sensitivity next-session** (dời một phiên) để mô phỏng tin công bố sau giờ đóng cửa.
+- **Cửa sổ CAR**: `[-1,+1]`, `[-5,+5]`, `[0,+20]`; placebo 1.000 lần rút ngày ngẫu nhiên cùng mã, p một phía, Holm cho 3 cửa sổ.
+- **Khoảng tin cậy**: bootstrap percentile 2.000 lần cho CAR trung bình; CI 95% được báo cáo trong artifact và UI.
+- **Kết quả snapshot `v20261204.3`**: 18/18 sự kiện dùng được. CAR `[-1,+1]` trung bình **+1,53%**, trung vị +0,96%, 66,7% dương; placebo p = **0,004**, Holm = **0,012**; CI 95% **[-0,45%; +3,47%]**. Tập không chồng lấn 13/18 sự kiện: CAR trung bình +1,66%, p = 0,007, Holm = 0,021.
+- **Độ nhạy**: dời sự kiện thêm một phiên, CAR `[-1,+1]` đổi thành **−0,46%**, p = **0,796**, Holm = 1,0. Vì vậy kết quả same-day **không robust** với quy ước ngày; phải đọc cả hai cột và không coi p = 0,004 là phát hiện độc lập.
+- **Benchmark QQQ**: CAR trung bình +0,99%, p = 0,019, cùng dấu với SPY nhưng nhỏ hơn; không thay đổi kết luận thận trọng.
+- **Category aggregate**: chỉ để mô tả; mỗi nhóm 1–10 sự kiện, CI rất rộng, không kiểm định riêng.
+
+## 3. Kết quả snapshot `v20261204.3`
 
 | Hạng mục | Kết quả | Diễn giải |
 |---|---|---|
@@ -104,6 +119,7 @@ Hệ số dương lớn nhất trong mẫu: CapEx intensity, biên hoạt độn
 | Đầu tư → tăng trưởng | Lasso α=0,005; MAE 2,361 pp so với persistence 1,710 pp; đúng hướng 57,14% | **Không vượt baseline** → chỉ đọc hệ số, không dùng dự báo |
 | Bất thường / sự kiện AI | IF 6/18; baseline lợi suất tuyệt đối 6/18; McNemar p=1,0; permutation p=0,0112 | **Không tốt hơn baseline**; chỉ dùng để xếp hạng bất thường |
 | Phân cụm mảng | k=3, silhouette 0,5639, 81 quan sát, ARI bootstrap 0,845 | Trụ cột (Google Services), động cơ tăng trưởng (Cloud + các mảng MSFT), mảng nhỏ (Other Bets) |
+| Event study | CAR [-1,+1] +1,53%, CI 95% [-0,45%; +3,47%], placebo p=0,004; next-session −0,46%, p=0,796 | **Exploratory, không robust theo quy ước ngày**; không phải tín hiệu giao dịch |
 
 Các fold dự báo của ML có MAE log lần lượt 0,0259 / 0,0017 / 0,0120 / 0,0320 / 0,0325 / 0,0215. Artifact báo cả phân phối theo fold, không chỉ một con số tổng.
 
@@ -146,6 +162,7 @@ Backend phục vụ artifact qua `GET /api/data/ml_models` (đối chiếu SHA-2
 - **Khoảng tin cậy thực nghiệm**: phân vị của |residual|, báo coverage thay vì giả định chuẩn.
 - **Ghi lại cả thất bại**: growth analysis và anomaly đều có verdict âm tính, thay vì ẩn đi.
 - **Mọi thứ có hash**: đầu vào, seed, phiên bản thư viện và snapshot đều nằm trong artifact.
+- **Event study tách khỏi model card**: không thêm mô hình thứ năm, không đổi điểm dự báo; kết quả chỉ là tương quan quanh sự kiện và có sensitivity theo quy ước ngày.
 
 ## 7. Giới hạn
 
@@ -155,6 +172,10 @@ Backend phục vụ artifact qua `GET /api/data/ml_models` (đối chiếu SHA-2
 - Baseline `growth_persistence` dùng tăng trưởng YoY hiện tại; nếu tăng trưởng đổi chế độ đột ngột, baseline sẽ chậm thích nghi.
 - Isolation Forest gắn nhãn theo `contamination=5%` — đổi ngưỡng sẽ đổi số ngày bất thường và p-value.
 - Kiểm định sự kiện AI có 18 điểm dữ liệu; p-value chỉ nên đọc như tín hiệu tham khảo.
+- **Event study rất nhạy với quy ước ngày**: dời sự kiện một phiên đổi CAR [-1,+1] từ +1,53% thành −0,46% và p từ 0,004 thành 0,796. Dữ liệu sự kiện chỉ có `published_date`, không có giờ công bố, nên không phân biệt được tin trước/sau giờ đóng cửa.
+- **CI 95% của CAR [-1,+1] chứa 0** ([-0,45%; +3,47%]); p placebo một phía không đủ để kết luận có phản ứng dương. Phải đọc CI và sensitivity cùng lúc.
+- Placebo chỉ một phía (chỉ kiểm tra phản ứng dương), chưa hiệu chỉnh cho toàn bộ phân tích trong dự án; QQQ chỉ là kiểm tra độ nhạy, không thay thế SPY.
+- Category aggregate có 1–10 sự kiện/nhóm; không dùng để suy rộng hay kiểm định.
 - K-means trên 81 quan sát mảng-quý; các quý của cùng một mảng không độc lập hoàn toàn.
 - MSFT đổi cấu trúc mảng năm 2026 và có điều chỉnh phân loại giữa các mảng; tăng trưởng mảng có thể phản ánh tái phân loại, không chỉ tăng trưởng hữu cơ.
 
@@ -168,6 +189,9 @@ Backend phục vụ artifact qua `GET /api/data/ml_models` (đối chiếu SHA-2
 6. **SHAP / PDP** cho mô hình cây nếu chuyển sang gradient boosting, kèm ràng buộc giải thích.
 7. **Kiểm định đa giả thuyết** cho nhóm mô hình/ngưỡng contamination, tương tự Holm đang dùng cho BT1–BT5.
 8. **Backtest registry**: bảng cố định các mốc dự báo (2023-Q1 → 2026-Q3) để mọi thay đổi mô hình được chấm trên cùng một bộ điểm.
+9. **Event study — giờ công bố**: thêm `published_time`/`after_close` vào schema sự kiện để chọn đúng phiên; nếu chưa có, giữ bảng sensitivity same-day/next-session như hiện tại.
+10. **Event study — inference**: bổ sung p-value hai phía và bootstrap cho từng cửa sổ; hiện tại placebo chỉ một phía.
+11. **Event study — benchmark**: QQQ đã có; có thể thêm sector ETF hoặc market model hai nhân tố khi có dữ liệu.
 
 ## 9. Tham khảo
 

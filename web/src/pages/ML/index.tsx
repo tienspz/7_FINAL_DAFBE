@@ -29,6 +29,14 @@ const FEATURE_LABELS: Record<string, string> = {
   capex_growth_yoy: 'Tăng trưởng CapEx',
 };
 
+const EVENT_CATEGORY_LABELS: Record<string, string> = {
+  infrastructure: 'Hạ tầng AI',
+  model_launch: 'Ra mắt mô hình',
+  partnership: 'Hợp tác',
+  platform_launch: 'Ra mắt nền tảng',
+  product_launch: 'Ra mắt sản phẩm',
+};
+
 const VERDICT_LABELS: Record<string, string> = {
   beat_all_baselines: 'Vượt cả 4 baseline',
   beat_some_baselines: 'Vượt một phần baseline',
@@ -481,6 +489,13 @@ export const MLPage: React.FC = () => {
   const positiveShare = nearWindow?.positive_share;
   const placebo = study.placebo;
   const independence = study.independence;
+  const sensitivity = study.sensitivity;
+  const sensitivityComparison = sensitivity?.available ? sensitivity.comparison : null;
+  const benchmarkSensitivity = study.benchmark_sensitivity;
+  const benchmarkComparison = benchmarkSensitivity?.available
+    ? benchmarkSensitivity.comparison
+    : null;
+  const categories = study.categories ?? [];
   const clusterColors = [colors.msft, colors.googl, colors.spy, colors.qqq, colors.neu];
 
   return (
@@ -724,7 +739,7 @@ export const MLPage: React.FC = () => {
           subtitle={`Market model · benchmark ${study.benchmark} · cửa sổ [-1,+1], [-5,+5], [0,+20] · n=${study.usable_event_count}`}
           right={<Badge tone="neutral">Exploratory</Badge>}
         >
-          {study.available ? (
+          {study.available && study.usable ? (
             <>
               <div className="ml-stats">
                 <Stat
@@ -736,6 +751,15 @@ export const MLPage: React.FC = () => {
                   label="CAR trung bình [-1,+1]"
                   value={formatPercent(nearWindow?.mean)}
                   hint={`trung vị ${formatPercent(nearWindow?.median)}`}
+                />
+                <Stat
+                  label="CI 95% CAR [-1,+1]"
+                  value={
+                    nearWindow?.ci95_low == null || nearWindow?.ci95_high == null
+                      ? '—'
+                      : `${formatPercent(nearWindow.ci95_low)} → ${formatPercent(nearWindow.ci95_high)}`
+                  }
+                  hint={`bootstrap ${formatNumber(study.inference?.ci95_iterations ?? 0, 0)} lần`}
                 />
                 <Stat
                   label="Tỷ lệ CAR dương"
@@ -787,6 +811,20 @@ export const MLPage: React.FC = () => {
                   </tbody>
                 </table>
               </div>
+              {sensitivityComparison && (
+                <div
+                  className={`ml-callout ml-caption--after${
+                    sensitivityComparison.verdict === 'sensitive' ? ' ml-callout--caution' : ''
+                  }`}
+                >
+                  <strong>Độ nhạy quy ước ngày:</strong> CAR [-1,+1] trung bình{' '}
+                  {formatPercent(sensitivityComparison.mean_same_day)} nếu dùng phiên đầu tiên sau
+                  ngày công bố (p = {formatPValue(sensitivityComparison.p_same_day)}), so với{' '}
+                  {formatPercent(sensitivityComparison.mean_next_session)} nếu dời thêm một phiên
+                  (p = {formatPValue(sensitivityComparison.p_next_session)}).
+                  <div className="ml-callout__foot">{sensitivityComparison.verdict_text}</div>
+                </div>
+              )}
               {placebo.available && (
                 <>
                   <p className="ml-caption ml-caption--after">
@@ -833,6 +871,58 @@ export const MLPage: React.FC = () => {
                   {formatPValue(independence.placebo?.windows['0,+20']?.p_value)}.
                 </p>
               )}
+              {benchmarkComparison && (
+                <p className="ml-caption ml-caption--after">
+                  Benchmark thay thế {benchmarkSensitivity?.benchmark}: CAR [-1,+1] trung bình{' '}
+                  {formatPercent(benchmarkComparison.mean_alternative)} (p ={' '}
+                  {formatPValue(benchmarkComparison.p_alternative)}), so với{' '}
+                  {formatPercent(benchmarkComparison.mean_primary)} khi dùng {study.benchmark} (p ={' '}
+                  {formatPValue(benchmarkComparison.p_primary)});{' '}
+                  {benchmarkComparison.same_sign === false
+                    ? 'hai benchmark cho dấu khác nhau.'
+                    : 'hai benchmark cùng dấu.'}
+                </p>
+              )}
+              {categories.length > 0 && (
+                <div className="ml-table-wrap">
+                  <table className="ml-table">
+                    <caption>
+                      CAR [-1,+1] theo loại sự kiện — n rất nhỏ, chỉ để mô tả, không kiểm định
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Loại sự kiện</th>
+                        <th scope="col">n</th>
+                        <th scope="col">CAR trung bình</th>
+                        <th scope="col">CI 95%</th>
+                        <th scope="col">% dương</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {categories.map((category) => {
+                        const stats = category.summary['-1,+1'];
+                        return (
+                          <tr key={category.category}>
+                            <td>{EVENT_CATEGORY_LABELS[category.category] ?? category.category}</td>
+                            <td className="num">{category.event_count}</td>
+                            <td className="num">{formatPercent(stats?.mean)}</td>
+                            <td className="num">
+                              {stats?.ci95_low == null || stats?.ci95_high == null
+                                ? '—'
+                                : `${formatPercent(stats.ci95_low)} → ${formatPercent(stats.ci95_high)}`}
+                            </td>
+                            <td className="num">
+                              {stats?.positive_share == null
+                                ? '—'
+                                : `${formatNumber(stats.positive_share * 100, 0)}%`}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
               <p className="ml-caption ml-caption--after">
                 Chỉ là tương quan quanh sự kiện; không phải nhân quả hay khuyến nghị đầu tư. n=
                 {study.usable_event_count} sự kiện, exploratory
@@ -842,7 +932,12 @@ export const MLPage: React.FC = () => {
               </p>
             </>
           ) : (
-            <EmptyState>{study.reason ?? 'Chưa có dữ liệu event study cho snapshot hiện tại.'}</EmptyState>
+            <EmptyState>
+              {study.reason ??
+                (study.available
+                  ? 'Không có sự kiện nào ước lượng được market model.'
+                  : 'Chưa có dữ liệu event study cho snapshot hiện tại.')}
+            </EmptyState>
           )}
         </Section>
 

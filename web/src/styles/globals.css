@@ -793,6 +793,8 @@ button, a, input {
   border-radius: var(--radius-sm);
 }
 
+.ml-callout--caution { border-left-color: var(--neg); }
+
 .ml-callout__foot { margin-top: 6px; }
 
 .ml-caption { font-size: 13px; color: var(--text-dim); line-height: 1.6; }

@@ -107,6 +107,7 @@ def refresh_snapshot(
     row_counts = dict(manifest.get("row_counts", {}))
     row_counts["ml_forecasts"] = payload["summary"]["forecast_companies"]
     row_counts["ml_anomaly_days"] = payload["summary"]["anomaly_flagged_days"]
+    row_counts["ml_event_study_events"] = payload["summary"]["event_study_events"]
     updated_manifest = {
         **manifest,
         "files": files,

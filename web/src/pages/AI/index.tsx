@@ -22,6 +22,7 @@ export const AIPage: React.FC = () => {
 
   const { data, loading, error } = useAIAnalysis();
   const { data: ml } = useMLModels();
+  const eventStudy = ml?.event_study;
 
   // Lag slider k = 0..4 (UI-12)
   const requestedLag = Number(searchParams.get('lag'));
@@ -369,6 +370,28 @@ export const AIPage: React.FC = () => {
                   {formatPValue(ml.anomalies.event_overlap.p_value)}. Trùng ngày chỉ là bối cảnh.
                 </p>
               </div>
+
+              {eventStudy?.available && eventStudy.usable && (
+                <div className="ml-brief__item">
+                  <span className="ml-brief__label">Event study AI</span>
+                  <span className="ml-brief__value">
+                    CAR [-1,+1] {formatPercent(eventStudy.summary['-1,+1']?.mean)} · n=
+                    {eventStudy.usable_event_count}
+                  </span>
+                  <p className="ml-brief__note">
+                    CI 95% {formatPercent(eventStudy.summary['-1,+1']?.ci95_low)} →{' '}
+                    {formatPercent(eventStudy.summary['-1,+1']?.ci95_high)}; placebo p ={' '}
+                    {formatPValue(eventStudy.placebo?.windows['-1,+1']?.p_value)}.
+                  </p>
+                  <p className="ml-brief__note">
+                    {eventStudy.sensitivity?.comparison
+                      ? `Nếu tin công bố sau giờ đóng cửa (dời một phiên): ${formatPercent(
+                          eventStudy.sensitivity.comparison.mean_next_session,
+                        )} (p = ${formatPValue(eventStudy.sensitivity.comparison.p_next_session)}).`
+                      : 'Chưa có kiểm tra độ nhạy theo quy ước ngày.'}
+                  </p>
+                </div>
+              )}
 
               <div className="ml-brief__item">
                 <span className="ml-brief__label">Phân nhóm segment</span>

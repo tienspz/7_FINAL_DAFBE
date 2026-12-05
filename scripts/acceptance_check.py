@@ -665,7 +665,22 @@ def contract_checks() -> list[dict[str, Any]]:
     ml = load_json(DATA_DIR / "ml_models.json")
     ml_inputs = ml.get("inputs", {}).get("sha256", {})
     input_hashes_ok = True
-    for name in ("financials.json", "ai_analysis.json", "prices/MSFT.json", "prices/GOOGL.json"):
+    required_hashes = (
+        "financials.json",
+        "ai_analysis.json",
+        "prices/MSFT.json",
+        "prices/GOOGL.json",
+        "prices/SPY.json",
+    )
+    optional_hashes = ("prices/QQQ.json",)
+    for name in required_hashes:
+        expected_hash = ml_inputs.get(name)
+        actual_hash = manifest_checksum(DATA_DIR / name).removeprefix("sha256:")
+        if not isinstance(expected_hash, str) or len(expected_hash) != 64 or expected_hash != actual_hash:
+            input_hashes_ok = False
+    for name in optional_hashes:
+        if name not in ml_inputs:
+            continue
         expected_hash = ml_inputs.get(name)
         actual_hash = manifest_checksum(DATA_DIR / name).removeprefix("sha256:")
         if not isinstance(expected_hash, str) or len(expected_hash) != 64 or expected_hash != actual_hash:
@@ -711,19 +726,66 @@ def contract_checks() -> list[dict[str, Any]]:
         and len(clusters.get("assignments", [])) == clusters.get("observations")
         and 0 <= clusters.get("stability", {}).get("bootstrap_ari", -1) <= 1
     ) or (clusters.get("available") is False and bool(clusters.get("reason")))
+    event_study = ml.get("event_study", {})
+    study_summary = event_study.get("summary", {})
+    study_windows = set(event_study.get("windows", []))
+    study_placebo = event_study.get("placebo", {})
+    study_independence = event_study.get("independence", {})
+    study_sensitivity = event_study.get("sensitivity", {})
+    study_benchmark = event_study.get("benchmark_sensitivity", {})
+    event_study_ok = (
+        event_study.get("available") is True
+        and event_study.get("usable") is True
+        and event_study.get("event_count") == len(ai_events)
+        and event_study.get("usable_event_count", 0) >= 1
+        and study_windows == {"-1,+1", "-5,+5", "0,+20"}
+        and set(study_summary) == study_windows
+        and event_study.get("estimation_window", {}).get("end") == -21
+        and all(
+            stats.get("n", 0) >= 1
+            and isinstance(stats.get("mean"), (int, float))
+            and isinstance(stats.get("ci95_low"), (int, float))
+            and isinstance(stats.get("ci95_high"), (int, float))
+            and stats["ci95_low"] <= stats["mean"] <= stats["ci95_high"]
+            for stats in study_summary.values()
+        )
+        and study_placebo.get("available") is True
+        and set(study_placebo.get("windows", {})) == study_windows
+        and all(
+            isinstance(stats.get("p_value"), (int, float))
+            and isinstance(stats.get("p_value_holm"), (int, float))
+            and 0 <= stats["p_value"] <= stats["p_value_holm"] <= 1
+            for stats in study_placebo.get("windows", {}).values()
+        )
+        and study_independence.get("available") is True
+        and 0
+        < study_independence.get("event_count", 0)
+        <= event_study.get("usable_event_count", 0)
+        and study_sensitivity.get("available") is True
+        and study_sensitivity.get("comparison", {}).get("verdict") in {"sensitive", "stable"}
+        and study_sensitivity.get("study", {}).get("usable_event_count", 0) >= 1
+        and study_benchmark.get("available") is True
+        and study_benchmark.get("benchmark") in {"QQQ", "SPY"}
+        and study_benchmark.get("study", {}).get("usable_event_count", 0) >= 1
+        and bool(event_study.get("categories"))
+        and sum(item.get("event_count", 0) for item in event_study.get("categories", []))
+        == event_study.get("usable_event_count")
+    )
     cards_ok = {card.get("id") for card in ml.get("model_cards", [])} == {
         "revenue_forecast",
         "investment_growth",
         "anomaly_detection",
         "segment_clustering",
     }
-    ml_ok = all((input_hashes_ok, forecast_ok, overlap_ok, clusters_ok, cards_ok))
+    ml_ok = all(
+        (input_hashes_ok, forecast_ok, overlap_ok, clusters_ok, event_study_ok, cards_ok)
+    )
     checks.append(
         check(
             "ml_models_contract",
             ml_ok,
             f"hashes={input_hashes_ok}, forecast={forecast_ok}, anomaly={overlap_ok}, "
-            f"clusters={clusters_ok}, cards={cards_ok}",
+            f"clusters={clusters_ok}, event_study={event_study_ok}, cards={cards_ok}",
         )
     )
 

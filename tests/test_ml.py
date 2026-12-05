@@ -112,9 +112,11 @@ def test_ml_payload_is_deterministic_and_hashes_its_inputs():
         "ai_analysis.json",
         "prices/MSFT.json",
         "prices/GOOGL.json",
+        "prices/SPY.json",
+        "prices/QQQ.json",
     ):
         assert first["inputs"]["sha256"][name] == _sha256(DATA_DIR / name)
-    assert first["schema_version"] == "2.2"
+    assert first["schema_version"] == "2.3"
     assert first["status"] == "experimental"
     json.dumps(first)
 
@@ -292,6 +294,7 @@ def test_event_study_flags_insufficient_estimation_window_without_crashing():
     assert event["car"]["-1,+1"] is None
     assert result["summary"]["-1,+1"]["n"] == 0
     assert result["available"] is True
+    assert result["usable"] is False
 
 
 def test_event_study_placebo_matches_zero_when_prices_follow_the_market_model():
@@ -387,10 +390,34 @@ def test_event_study_placebo_absent_without_a_usable_event():
     assert result["placebo"]["windows"] == {}
 
 
+def test_event_study_bootstrap_ci_and_category_summary_are_deterministic():
+    prices, calendar = _synthetic_prices(bumps={130: 0.02, 140: 0.01})
+    events = [
+        {**_event(calendar[130]), "category": "alpha"},
+        {**_event(calendar[140]), "category": "beta"},
+    ]
+    config = {"placebo_iterations": 20, "bootstrap_iterations": 200}
+    first = build_event_study(prices, events, benchmark="SPY", config=config)
+    second = build_event_study(prices, events, benchmark="SPY", config=config)
+
+    near = first["summary"]["-1,+1"]
+    assert near["n"] == 2
+    assert near["ci95_low"] <= near["mean"] <= near["ci95_high"]
+    assert first["summary"] == second["summary"]
+    assert first["sensitivity"] == second["sensitivity"]
+
+    assert {row["category"] for row in first["categories"]} == {"alpha", "beta"}
+    assert sum(row["event_count"] for row in first["categories"]) == 2
+    assert first["sensitivity"]["available"] is True
+    assert first["sensitivity"]["study"]["event_date_rule"] != first["method"]["event_date_rule"]
+    assert first["sensitivity"]["study"]["usable_event_count"] == 2
+
+
 def test_event_study_integrated_in_payload():
     payload = build_ml_payload_from_snapshot(DATA_DIR, FAST_CONFIG)
     study = payload["event_study"]
     assert study["available"] is True
+    assert study["usable"] is True
     assert study["event_count"] == 18
     assert payload["summary"]["event_study_events"] == 18
     assert set(study["windows"]) == {"-1,+1", "-5,+5", "0,+20"}
@@ -399,6 +426,10 @@ def test_event_study_integrated_in_payload():
         assert stats["n"] >= 1, label
         for key in ("mean", "median", "positive_share"):
             assert stats[key] is not None and np.isfinite(stats[key])
+        if stats["n"] >= 2:
+            assert np.isfinite(stats["ci95_low"])
+            assert np.isfinite(stats["ci95_high"])
+            assert stats["ci95_low"] <= stats["mean"] <= stats["ci95_high"]
     assert len(study["events"]) == 18
     for event in study["events"]:
         assert event["status"] in {"ok", "insufficient_window", "missing_price"}
@@ -428,6 +459,26 @@ def test_event_study_integrated_in_payload():
     assert len(independence["dropped_events"]) == 18 - independence["event_count"]
     assert independence["placebo"]["available"] is True
     assert 0 < independence["placebo"]["windows"]["-1,+1"]["p_value"] <= 1
+    assert payload["summary"]["event_study_usable_events"] == 18
+    sensitivity = study["sensitivity"]
+    assert sensitivity["available"] is True
+    assert sensitivity["rule"] == "shift_event_one_trading_session_forward"
+    assert sensitivity["study"]["usable_event_count"] == 18
+    comparison = sensitivity["comparison"]
+    assert comparison["sign_flip"] in {True, False}
+    assert comparison["mean_same_day"] is not None
+    assert comparison["mean_next_session"] is not None
+    assert comparison["verdict"] in {"sensitive", "stable"}
+    benchmark_sensitivity = study["benchmark_sensitivity"]
+    assert benchmark_sensitivity["available"] is True
+    assert benchmark_sensitivity["benchmark"] == "QQQ"
+    assert benchmark_sensitivity["study"]["usable_event_count"] == 18
+    assert benchmark_sensitivity["comparison"]["same_sign"] in {True, False}
+    assert study["categories"]
+    assert sum(item["event_count"] for item in study["categories"]) == 18
+    assert {item["category"] for item in study["categories"]} == {
+        event["category"] for event in study["events"] if event["status"] == "ok"
+    }
     assert "event_study" not in {card["id"] for card in payload["model_cards"]}
     assert len(payload["model_cards"]) == 4
     assert payload["forecast"]["prediction_source"] == "growth_persistence"

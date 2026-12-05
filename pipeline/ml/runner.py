@@ -24,7 +24,7 @@ from pipeline.ml.models import (
     evaluate_revenue_forecast,
 )
 
-SCHEMA_VERSION = "2.2"
+SCHEMA_VERSION = "2.3"
 REQUIRED_FILES = ("manifest.json", "financials.json", "ai_analysis.json")
 PRICE_TICKERS = ("MSFT", "GOOGL")
 
@@ -128,6 +128,13 @@ def build_ml_payload_from_snapshot(
         else {}
     )
     spy_rows = benchmark_payload.get("rows", [])
+    # QQQ is an optional second benchmark for the event-study sensitivity only.
+    alternative_payload = (
+        _read_json(web_data_dir / "prices/QQQ.json")
+        if (web_data_dir / "prices/QQQ.json").is_file()
+        else {}
+    )
+    alternative_rows = alternative_payload.get("rows", [])
 
     snapshot_version = resolved.get("snapshot_version") or manifest.get("snapshot_version")
     generated_at = resolved.get("generated_at") or manifest.get("generated_at")
@@ -170,7 +177,7 @@ def build_ml_payload_from_snapshot(
     event_study_config = dict(settings["event_study"])
     event_study_config.setdefault("placebo_seed", seed)
     event_study = build_event_study(
-        {**prices_by_ticker, "SPY": spy_rows},
+        {**prices_by_ticker, "SPY": spy_rows, "QQQ": alternative_rows},
         ai_analysis.get("events", []),
         benchmark="SPY",
         config=event_study_config,
@@ -184,6 +191,8 @@ def build_ml_payload_from_snapshot(
     ]
     if spy_rows:
         hash_inputs.append("prices/SPY.json")
+    if alternative_rows:
+        hash_inputs.append("prices/QQQ.json")
     input_hashes = {
         name: _normalized_sha256(web_data_dir / name) for name in hash_inputs
     }
@@ -295,6 +304,7 @@ def build_ml_payload_from_snapshot(
             "segment_observations": segment_clusters.get("observations", 0),
             "segment_clusters": segment_clusters.get("k"),
             "event_study_events": event_study["event_count"],
+            "event_study_usable_events": event_study["usable_event_count"],
         },
         "inputs": {
             "rows": {
@@ -423,6 +433,32 @@ def _warnings(
             f"Chỉ {independence['event_count']}/{event_study.get('usable_event_count', 0)} "
             f"sự kiện không chồng lấn (> {independence['separation_sessions']} phiên); "
             "CAR trên tập đó được báo cáo riêng."
+        )
+    sensitivity = event_study.get("sensitivity", {})
+    comparison = sensitivity.get("comparison", {}) if sensitivity.get("available") else {}
+    if comparison:
+        mean_same = comparison.get("mean_same_day")
+        mean_next = comparison.get("mean_next_session")
+        same_text = "—" if mean_same is None else f"{mean_same * 100:+.2f}%"
+        next_text = "—" if mean_next is None else f"{mean_next * 100:+.2f}%"
+        warnings.append(
+            "Event study nhạy với quy ước ngày sự kiện: CAR [-1,+1] trung bình "
+            f"{same_text} (same-day, p={comparison.get('p_same_day')}) so với "
+            f"{next_text} (next-session, p={comparison.get('p_next_session')}); "
+            "không nên đọc kết quả same-day như một phát hiện độc lập."
+        )
+    benchmark_sensitivity = event_study.get("benchmark_sensitivity", {})
+    if benchmark_sensitivity.get("available"):
+        benchmark_comparison = benchmark_sensitivity.get("comparison", {})
+        primary_text = benchmark_comparison.get("mean_primary")
+        alternative_text = benchmark_comparison.get("mean_alternative")
+        primary_text = "—" if primary_text is None else f"{primary_text * 100:+.2f}%"
+        alternative_text = (
+            "—" if alternative_text is None else f"{alternative_text * 100:+.2f}%"
+        )
+        warnings.append(
+            f"Đổi benchmark sang {benchmark_sensitivity['benchmark']}: CAR [-1,+1] trung bình "
+            f"{alternative_text} so với {primary_text} với SPY."
         )
     if segment_clusters.get("available"):
         warnings.append(
