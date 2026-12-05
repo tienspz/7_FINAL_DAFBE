@@ -2,8 +2,8 @@
   "ticker": "QQQ",
   "source_url": "https://api.nasdaq.com/api/quote/QQQ/historical?assetclass=etf&fromdate=2026-09-05&todate=2026-12-04&limit=120",
   "http_status": 200,
-  "fetched_at": "2026-12-04T21:31:19Z",
-  "response_sha256": "7a191ff8cff1a58511bf62f048426922c3daf59f169c9d2d5e94b8249289e600",
+  "fetched_at": "2026-12-05T03:41:39Z",
+  "response_sha256": "04296af961f01a146064f511a8cd0a55bca422c8d64b2de14758439e983ec22e",
   "window": {
     "start": "2026-09-05",
     "end": "2026-12-04"
@@ -504,6 +504,14 @@
       "high": 675.47,
       "low": 663.42,
       "volume": 39673340.0
+    },
+    {
+      "trade_date": "2026-12-04",
+      "close": 654.41,
+      "open": 660.76,
+      "high": 663.93,
+      "low": 652.0605,
+      "volume": 53360590.0
     }
   ]
 }
