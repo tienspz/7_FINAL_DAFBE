@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "checked_at": "2026-12-05T03:42:40Z",
+  "checked_at": "2026-12-05T06:26:55Z",
   "summary": {
     "total": 21,
     "ok": 18,
@@ -180,7 +180,7 @@
       "matched_days": 30,
       "max_relative_difference": 2.8594597291804315e-05,
       "source_url": "https://api.tiingo.com/tiingo/daily/QQQ/prices?startDate=2026-09-05&endDate=2026-12-04&format=json",
-      "response_sha256": "b0e821b421a570b10afb806a1e098a8cad2926fb05caffd4263f91eecf88ec17"
+      "response_sha256": "5d6c6572c7e5a8b0fcc66b29336b75a92969ae567ecc9a50dd3da499b3c1e8e6"
     },
     {
       "check": "secondary_close",
@@ -213,10 +213,10 @@
     {
       "check": "adjusted_close_selfcheck",
       "status": "ok",
-      "detail": "MSFT: adjusted close recomputed from close + dividends; max relative difference 0.012903% (tolerance 0.100%); split continuity=True",
+      "detail": "MSFT: adjusted close recomputed from close + dividends; max relative difference 0.012898% (tolerance 0.100%); split continuity=True",
       "ticker": "MSFT",
-      "max_relative_difference": 0.00012903231165179634,
-      "mean_relative_difference": 6.326624054884221e-05,
+      "max_relative_difference": 0.000128981734034859,
+      "mean_relative_difference": 6.33007059413077e-05,
       "tolerance": 0.001,
       "dividend_events": 24,
       "split_events": [],
@@ -226,10 +226,10 @@
     {
       "check": "adjusted_close_selfcheck",
       "status": "ok",
-      "detail": "GOOGL: adjusted close recomputed from close + dividends; max relative difference 0.006165% (tolerance 0.100%); split continuity=True",
+      "detail": "GOOGL: adjusted close recomputed from close + dividends; max relative difference 0.006150% (tolerance 0.100%); split continuity=True",
       "ticker": "GOOGL",
-      "max_relative_difference": 6.165038376134469e-05,
-      "mean_relative_difference": 1.626448227647733e-05,
+      "max_relative_difference": 6.149937883167637e-05,
+      "mean_relative_difference": 1.6274585251121668e-05,
       "tolerance": 0.001,
       "dividend_events": 10,
       "split_events": [
