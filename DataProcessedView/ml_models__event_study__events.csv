@@ -1,19 +1,19 @@
 ﻿ticker,id,title,category,published_date,event_date,estimation_obs,alpha,beta,"car.-1,+1","car.-5,+5","car.0,+20",status
-MSFT,msft-openai-partnership-extended,Microsoft and OpenAI extend partnership,partnership,2023-01-23,2023-01-23,100,-0.000396,1.335784,0.005052,0.010654,0.053774,ok
-GOOGL,googl-bard-announced,Google AI updates: Bard and new AI features in Search,model_launch,2023-02-06,2023-02-06,100,-0.00187,1.306179,0.011042,-0.043378,-0.019693,ok
-MSFT,msft-microsoft-365-copilot,Introducing Microsoft 365 Copilot - your copilot for work,product_launch,2023-03-16,2023-03-16,100,0.000128,1.426595,0.07025,0.105077,-0.013826,ok
-GOOGL,googl-gemini-1-0,Introducing Gemini: Google's most capable AI model yet,model_launch,2023-12-06,2023-12-06,100,0.000583,1.530912,0.052087,-0.090377,-0.018579,ok
-GOOGL,googl-gemini-1-5,"Introducing Gemini 1.5, Google's next-generation AI model",model_launch,2024-02-15,2024-02-15,100,-0.000191,1.336101,-0.046103,-0.034366,-0.060686,ok
-MSFT,msft-copilot-plus-pcs,Introducing Copilot+ PCs,product_launch,2024-05-20,2024-05-20,100,-0.00045,1.167223,0.014518,0.023893,0.029552,ok
+MSFT,msft-openai-partnership-extended,Microsoft and OpenAI extend partnership,partnership,2023-01-23,2023-01-23,100,-0.000396,1.335786,0.005051,0.010653,0.053773,ok
+GOOGL,googl-bard-announced,Google AI updates: Bard and new AI features in Search,model_launch,2023-02-06,2023-02-06,100,-0.00187,1.306178,0.011042,-0.043379,-0.019693,ok
+MSFT,msft-microsoft-365-copilot,Introducing Microsoft 365 Copilot - your copilot for work,product_launch,2023-03-16,2023-03-16,100,0.000128,1.426595,0.070251,0.105078,-0.013827,ok
+GOOGL,googl-gemini-1-0,Introducing Gemini: Google's most capable AI model yet,model_launch,2023-12-06,2023-12-06,100,0.000583,1.53091,0.052087,-0.090376,-0.01858,ok
+GOOGL,googl-gemini-1-5,"Introducing Gemini 1.5, Google's next-generation AI model",model_launch,2024-02-15,2024-02-15,100,-0.000191,1.3361,-0.046103,-0.034367,-0.060685,ok
+MSFT,msft-copilot-plus-pcs,Introducing Copilot+ PCs,product_launch,2024-05-20,2024-05-20,100,-0.00045,1.167221,0.014518,0.023893,0.029552,ok
 GOOGL,googl-gemini-2-0,Google introduces Gemini 2.0: A new AI model for the agentic era,model_launch,2024-12-11,2024-12-11,100,-0.000832,1.188135,0.096649,0.144553,0.09024,ok
 GOOGL,googl-gemini-2-5-pro-update,"Gemini 2.5 Pro update: Coding, web apps with Gemini",model_launch,2025-05-06,2025-05-06,100,-0.000328,1.051033,-0.066091,-0.066466,-0.024061,ok
-MSFT,msft-build-2025-agentic-web,Microsoft Build 2025: The age of AI agents and building the open agentic web,platform_launch,2025-05-19,2025-05-19,100,-0.000179,0.877469,0.008086,0.01185,0.05001,ok
-MSFT,msft-openai-next-chapter,The next chapter of the Microsoft-OpenAI partnership,partnership,2025-10-28,2025-10-28,100,0.000369,0.794942,0.021016,-0.012801,-0.100698,ok
-GOOGL,googl-gemini-3,Gemini 3: Introducing the latest Gemini AI model from Google,model_launch,2025-11-18,2025-11-18,100,0.002474,1.181912,0.067506,0.096312,-0.017107,ok
+MSFT,msft-build-2025-agentic-web,Microsoft Build 2025: The age of AI agents and building the open agentic web,platform_launch,2025-05-19,2025-05-19,100,-0.000179,0.877469,0.008086,0.01185,0.050009,ok
+MSFT,msft-openai-next-chapter,The next chapter of the Microsoft-OpenAI partnership,partnership,2025-10-28,2025-10-28,100,0.000369,0.794943,0.021016,-0.012801,-0.100698,ok
+GOOGL,googl-gemini-3,Gemini 3: Introducing the latest Gemini AI model from Google,model_launch,2025-11-18,2025-11-18,100,0.002474,1.181907,0.067506,0.096311,-0.017107,ok
 MSFT,msft-maia-200,Maia 200: The AI accelerator built for inference,infrastructure,2026-01-26,2026-01-26,100,-0.001549,0.830351,0.060842,-0.055923,-0.134832,ok
-GOOGL,googl-gemini-3-5,Gemini 3.5: frontier intelligence with action,model_launch,2026-05-19,2026-05-19,100,0.000243,1.349102,-0.024371,-0.021393,-0.093868,ok
+GOOGL,googl-gemini-3-5,Gemini 3.5: frontier intelligence with action,model_launch,2026-05-19,2026-05-19,100,0.000243,1.349103,-0.024371,-0.021393,-0.093867,ok
 GOOGL,googl-io-2026-gemini-3-5-flash,100 things we announced at Google I/O 2026,model_launch,2026-05-20,2026-05-20,100,-0.000205,1.26818,-0.02982,-0.017495,-0.070733,ok
-MSFT,msft-pecos-datacenter,Powering the next wave of AI: Expanding capacity with our new datacenter in Pecos,infrastructure,2026-06-22,2026-06-22,100,-0.001932,0.872857,-0.000383,-0.038422,0.090705,ok
+MSFT,msft-pecos-datacenter,Powering the next wave of AI: Expanding capacity with our new datacenter in Pecos,infrastructure,2026-06-22,2026-06-22,100,-0.001932,0.872856,-0.000383,-0.038422,0.090705,ok
 MSFT,msft-azure-amd-infrastructure,Microsoft expands Azure AI and HPC infrastructure with AMD,infrastructure,2026-07-20,2026-07-20,100,-0.002572,0.989084,0.002923,0.061193,0.228387,ok
 GOOGL,googl-gemini-3-7-flash,Gemini 3.7 Flash: our most intelligent workhorse model,model_launch,2026-08-13,2026-08-13,100,0.000679,1.477033,-0.006993,-0.054661,-0.011649,ok
 GOOGL,googl-gemini-3-8-live,Gemini 3.8 Live & Gemini 3.8 Live Extended Thinking,model_launch,2026-09-15,2026-09-15,100,-0.001184,1.615179,0.038722,0.040026,-0.00152,ok
