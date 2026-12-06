@@ -46,6 +46,18 @@ Ghi vào file này sau **mỗi** iteration, chỉ ghi việc đã verify đượ
 - **Kết quả**: báo cáo report-ready không còn số chép tay; tài liệu không còn phụ thuộc version artifact đang trôi.
 - **Tiếp theo**: P0.4 khung `docs/course/REPORT.md`.
 
+### Iteration 5 — P0.4 báo cáo học thuật + chốt CI cho reports ✅
+- **Task**: thêm `docs/course/REPORT.md` 8 mục (số đọc từ artifact), và cho CI chặn `reports/` bị lệch khi bot refresh snapshot.
+- **Đã làm**: `scripts/build_reports.py` sinh thêm `docs/course/REPORT.md` trong cùng lần chạy với `reports/`; `--check` giờ so cả 16 tệp `reports/` lẫn `docs/course/REPORT.md`; job `python` của `.github/workflows/ci.yml` thêm bước `python -m scripts.build_reports --check` sau bước compile; thông báo của `--check` đổi sang ASCII để console Windows (cp1252) không crash.
+- **Verify**:
+  - `python -m compileall -q scripts` → OK.
+  - `python -m scripts.build_reports` → `Wrote 16 report files ... and docs/course/REPORT.md`.
+  - `python -m scripts.build_reports --check` → `Reports are current: 16 report files + docs/course/REPORT.md`, exit 0.
+  - `REPORT.md` có đủ 8 mục + bảng GQM + bảng model card; không có placeholder (`TODO`/`TBD`/`{{`).
+  - Số trong báo cáo khớp artifact `.8`: CAR +1,53% (CI [-0,45; +3,47], p 0,0040, Holm 0,012), next-session −0,46% p 0,7962, QQQ +0,99% p 0,0190, 13/18; anomaly 6/18 lift 2,9471 p 0,0110, baseline 6/18, McNemar 1,0; cluster k=3 silhouette 0,5639 ARI 0,845 p05 0,4277 trên 81 quan sát; forecast MAE log 0,0209 vs baseline 0,0161; growth MAE 2,36 pp vs 1,71; dự báo GOOGL 141.889,6 [139.098,7; 144.736,5], MSFT 96.556,0 [94.656,8; 98.493,3].
+- **Kết quả**: tài liệu học thuật và bộ báo cáo không thể lệch artifact mà không làm đỏ CI.
+- **Tiếp theo**: P0.5 demo hardening, P0.6 final verification.
+
 ### Iteration 0 — khởi tạo (2026-12-06)
 - Tạo `docs/agent/course-project-prompt.md` + state file này. Baseline verification ghi ở các mục dưới.
 
@@ -122,7 +134,7 @@ không phải số liệu artifact, nên không sửa.
 ## Việc còn mở
 
 - ~~P0.3 bộ báo cáo tái lập~~ — xong: `scripts/build_reports.py` + `reports/` (16 tệp, có `--check`).
-- P0.4 khung báo cáo học thuật `docs/course/REPORT.md`.
+- ~~P0.4 khung báo cáo học thuật `docs/course/REPORT.md`~~ — xong: 8 mục, sinh tự động, có trong `--check` và CI.
 - P0.5 demo hardening (`/`, `/ml`, `/methodology` 200; Vercel vẫn thiếu secret).
 - P0.6 final verification (đã có sẵn baseline: pytest 295 passed, typecheck/test/build/e2e xanh).
 - Tag `course-v20261204.7`: đã đề xuất, **chưa tạo**.

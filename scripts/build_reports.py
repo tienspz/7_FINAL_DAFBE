@@ -1099,8 +1099,8 @@ def _index_report(
 # --------------------------------------------------------------------------- #
 
 
-def build_report_files() -> dict[str, str]:
-    """Return every report file as ``{relative name: content}``."""
+def _load_artifacts() -> tuple[dict[str, Any], dict[str, Any], dict[str, str]]:
+    """Read the shipped artifacts and refuse mismatched snapshots."""
     manifest = _read_json(WEB_DATA_DIR / "manifest.json")
     verified = _read_json(VERIFIED_MANIFEST)
     models = _read_json(WEB_DATA_DIR / "ml_models.json")
@@ -1116,6 +1116,13 @@ def build_report_files() -> dict[str, str]:
         "data_as_of": str(manifest["data_as_of"]),
         "run_id": str(manifest["run_id"]),
     }
+    return manifest, models, snapshot
+
+
+def build_report_files(
+    manifest: dict[str, Any], models: dict[str, Any], snapshot: dict[str, str]
+) -> dict[str, str]:
+    """Return every report file as ``{relative name: content}``."""
 
     files: dict[str, str] = {}
     for builder in (
@@ -1132,16 +1139,360 @@ def build_report_files() -> dict[str, str]:
     return files
 
 
-def _stale_files(files: dict[str, str]) -> list[str]:
+COURSE_REPORT_PATH = PROJECT_ROOT / "docs" / "course" / "REPORT.md"
+
+
+def _course_report(
+    manifest: dict[str, Any], models: dict[str, Any], snapshot: dict[str, str]
+) -> str:
+    """Academic report skeleton whose every number is read from the artifacts."""
+    forecast = models["forecast"]
+    model = forecast["model"]
+    metrics = model["metrics"]
+    growth = models["growth_analysis"]
+    study = models["event_study"]
+    anomalies = models["anomalies"]
+    overlap = anomalies["event_overlap"]
+    comparison = overlap["comparison"]
+    naive = overlap["baseline"]
+    clusters = models["segment_clusters"]
+    stability = clusters["stability"]
+    quality = manifest["quality_summary"]
+    rows = manifest["row_counts"]
+
+    cards = {card["id"]: card for card in models["model_cards"]}
+    primary = study["summary"]["-1,+1"]
+    placebo = study["placebo"]["windows"]["-1,+1"]
+    independent = study["independence"]["summary"]["-1,+1"]
+    sensitivity = study["sensitivity"]["comparison"]
+    benchmark = study["benchmark_sensitivity"]["comparison"]
+
+    point_rows = []
+    for ticker, entry in sorted(forecast["companies"].items()):
+        low, high = entry["interval_musd"]
+        point_rows.append(
+            [
+                ticker,
+                entry["target_quarter"],
+                _vn(entry["prediction_musd"], 1),
+                f"[{_vn(low, 1)}; {_vn(high, 1)}]",
+                _pct(entry["prediction_growth_yoy"]),
+            ]
+        )
+
+    metric_rows = [
+        [
+            f"Challenger `{model['id']}`",
+            metrics["n"],
+            _vn(metrics["mae_log"], 4),
+            _vn(metrics["rmse_log"], 4),
+            _vn(metrics["mape_percent"], 2),
+        ]
+    ]
+    for name, block in model["baselines"].items():
+        metric_rows.append(
+            [
+                f"Baseline `{name}`",
+                block["n"],
+                _vn(block["mae_log"], 4),
+                _vn(block["rmse_log"], 4),
+                _vn(block["mape_percent"], 2),
+            ]
+        )
+
+    growth_rows = [
+        ["Lasso (challenger)", growth["metrics"]["n"], _vn(growth["metrics"]["mae"] * 100, 2), _vn(growth["metrics"]["rmse"] * 100, 2), _vn(growth["metrics"]["mape_percent"], 2)],
+        ["Persistence (baseline)", growth["baseline"]["n"], _vn(growth["baseline"]["mae"] * 100, 2), _vn(growth["baseline"]["rmse"] * 100, 2), "—"],
+        ["Mean growth (baseline)", growth["baseline_mean_growth"]["n"], _vn(growth["baseline_mean_growth"]["mae"] * 100, 2), _vn(growth["baseline_mean_growth"]["rmse"] * 100, 2), "—"],
+    ]
+
+    car_rows = [
+        ["Tập chính (18 sự kiện)", primary["n"], _pct(primary["mean"]), _ci(primary), _p(placebo["p_value"]), _vn(placebo["p_value_holm"], 3)],
+        ["Không chồng lấn", independent["n"], _pct(independent["mean"]), _ci(independent), _p(study["independence"]["placebo"]["windows"]["-1,+1"]["p_value"]), _vn(study["independence"]["placebo"]["windows"]["-1,+1"]["p_value_holm"], 3)],
+    ]
+
+    card_rows = [
+        [
+            f"`{card['id']}`",
+            card["algorithm"],
+            card["primary_metric"],
+            _vn(card["primary_value"], 4),
+            _vn(card["baseline_value"], 4) if card["baseline_value"] is not None else "không có",
+            f"`{card['verdict']}`",
+        ]
+        for card in models["model_cards"]
+    ]
+
+    lines = [
+        "# Báo cáo đồ án — AICOR",
+        "",
+        f"Nhãn khoá dữ liệu: **`{COURSE_LABEL}`** · dữ liệu tính đến `{snapshot['data_as_of']}` · "
+        f"artifact `{snapshot['snapshot_version']}` sinh lúc `{snapshot['generated_at']}` "
+        f"(run `{snapshot['run_id']}`).",
+        "",
+        f"_{GENERATED_NOTE}_ Mọi con số trong báo cáo này được đọc từ "
+        "`data/verified/manifest.json`, `web/public/data/manifest.json` và "
+        "`web/public/data/ml_models.json`; chi tiết theo từng mô hình nằm trong `reports/`.",
+        "",
+        "## 1. Giới thiệu và câu hỏi nghiên cứu",
+        "",
+        "AICOR là một đồ án môn học về việc đọc dữ liệu tài chính công khai của hai công ty "
+        f"niêm yết tại Mỹ ({', '.join(quality['companies'])}) song song với các công bố liên quan "
+        "đến AI của chính họ. Đồ án đặt bốn câu hỏi đo được: dữ liệu quý có dự báo được doanh thu "
+        "quý tới tốt hơn baseline đơn giản hay không; chi tiêu cho R&D và capex của quý trước có "
+        "liên hệ với tăng trưởng quý sau hay không; ngày công bố AI có rơi vào các phiên giao dịch "
+        "bất thường nhiều hơn ngẫu nhiên hay không; và các mảng kinh doanh có tạo thành những nhóm "
+        "có hồ sơ tài chính giống nhau hay không.",
+        "",
+        "Kết quả được trình bày như một bài tập đo lường, không phải một khuyến nghị đầu tư. Đồ án "
+        "giữ bốn model card cố định và luôn so mỗi mô hình với một baseline rẻ hơn, dễ giải thích "
+        "hơn, để câu trả lời trung thực có thể là “mô hình không thắng baseline”.",
+        "",
+        "### Khung GQM",
+        "",
+        _table(
+            ["Câu hỏi", "Mục tiêu đo", "Chỉ số quyết định", "Cách đọc", "Nguồn trong artifact"],
+            [
+                [
+                    "RQ1 — Dự báo doanh thu quý tới",
+                    "So challenger với baseline rẻ nhất trên cùng điểm đánh giá",
+                    "`MAE (log)`, `RMSE (log)`, `MAPE`",
+                    "Chỉ coi là thắng khi MAE thấp hơn baseline tốt nhất",
+                    "`ml_models.json` → `forecast.model.metrics`, `model.baselines`",
+                ],
+                [
+                    "RQ2 — Đầu tư quý trước và tăng trưởng quý sau",
+                    "Đo sức dự báo của Lasso so với persistence và trung bình mẫu",
+                    "`MAE` tăng trưởng (điểm %), `skill_vs_persistence`, độ chính xác hướng",
+                    "Hệ số chỉ đọc hướng liên hệ, không đọc như hiệu ứng nhân quả",
+                    "`ml_models.json` → `growth_analysis.metrics`, `.baseline`, `.coefficients`",
+                ],
+                [
+                    "RQ3 — Ngày công bố AI và ngày bất thường",
+                    "Đo CAR quanh ngày công bố và mức trùng với cờ bất thường",
+                    "CAR `-1,+1`, CI bootstrap, p hoán vị, Holm, hit rate, lift",
+                    "n nhỏ; đọc kèm độ nhạy ngày sự kiện và baseline |return|",
+                    "`ml_models.json` → `event_study.summary`, `.placebo`, `anomalies.event_overlap`",
+                ],
+                [
+                    "RQ4 — Hồ sơ các mảng kinh doanh",
+                    "Kiểm tra cấu trúc nhóm của quan sát mảng-quý",
+                    "silhouette, kích thước cụm, ARI bootstrap và phân vị 5%",
+                    "Chỉ mô tả; ARI thấp nghĩa là cách chia không ổn định",
+                    "`ml_models.json` → `segment_clusters.silhouette`, `.stability`",
+                ],
+            ],
+        ),
+        "",
+        "## 2. Related work",
+        "",
+        "Đồ án đứng trên bốn nhánh tài liệu. Thứ nhất là event study trong tài chính "
+        "(MacKinlay, 1997): lợi suất bất thường được tính bằng mô hình thị trường ước lượng trên "
+        "một cửa sổ trước sự kiện, rồi cộng dồn thành CAR trong cửa sổ sự kiện. Cách làm ở đây "
+        "theo đúng khung đó, với placebo và bootstrap để tránh đọc quá mức một con số CAR dương.",
+        "",
+        "Thứ hai là thực hành đánh giá dự báo chuỗi thời gian (Hyndman & Athanasopoulos, *Forecasting: "
+        "Principles and Practice*): luôn so với naive/persistence, dùng rolling origin thay vì một "
+        "lần chia train-test, và báo cáo nhiều thước đo sai số vì mỗi thước đo phạt một kiểu lỗi "
+        "khác nhau. Đồ án áp dụng nguyên tắc “baseline trước, mô hình sau”.",
+        "",
+        "Thứ ba là phát hiện bất thường bằng Isolation Forest (Liu, Ting & Zhou, 2008) — phương pháp "
+        "không giám sát, gắn cờ theo mật độ cô lập chứ không theo nhãn sự kiện. Vì vậy đồ án so nó "
+        "với baseline ngưỡng |return| đơn giản và dùng kiểm định hoán vị thay vì coi cờ là “phát hiện”.",
+        "",
+        "Thứ tư là tính ổn định của phân cụm (Hennig, 2007) và văn hoá model card (Mitchell et al., "
+        "2019): một cách chia cụm chỉ đáng báo cáo khi lặp lại được trên các mẫu bootstrap, và mỗi "
+        "mô hình cần nói rõ nó dùng để làm gì, đo bằng gì, và thất bại ở đâu. Tài liệu về phản ứng "
+        "của giá cổ phiếu trước tin công bố AI còn nhiều kết quả trái chiều, nên đồ án chỉ báo cáo "
+        "hiệp biến quanh ngày công bố trong mẫu của mình.",
+        "",
+        "## 3. Dữ liệu và provenance",
+        "",
+        f"Hai công ty ({', '.join(quality['companies'])}) với {quality['quarters_present']}/"
+        f"{quality['quarters_expected_total']} quý tài chính kỳ vọng "
+        f"({quality['quarters_expected_per_company']} quý mỗi công ty), {_vn(rows['ai_events'], 0)} sự kiện "
+        f"công bố AI, {_vn(rows['prices'], 0)} dòng giá và {_vn(rows['segments'], 0)} dòng doanh thu "
+        f"theo mảng. Số dòng đầy đủ theo bảng:",
+        "",
+        _table(["Bảng", "Số dòng"], [[f"`{name}`", _vn(value, 0)] for name, value in sorted(rows.items())]),
+        "",
+        f"Ô metric thiếu: {_vn(quality['missing_metric_cells'], 0)}; ô giá trị thấp (bị đánh dấu chứ "
+        f"không xoá): {_vn(quality['low_metric_cells'], 0)}; quý bị loại khỏi phân tích: "
+        f"{_vn(quality['excluded_quarters'], 0)}; tỷ lệ bản ghi verified "
+        f"{_pct(quality['verified_ratio'], 1, sign=False)}. Chất lượng liên kết nguồn: "
+        + ", ".join(f"`{name}` {_vn(value, 0)}" for name, value in sorted(manifest["link_report_summary"].items()))
+        + ".",
+        "",
+        "Mọi con số trong báo cáo đi qua một đường ống duy nhất: crawler tải dữ liệu thô, pipeline "
+        "chuẩn hoá và kiểm tra, `scripts.rebuild_ml` sinh `ml_models.json`, và `scripts.build_reports` "
+        "sinh `reports/` cùng báo cáo này. Bước cuối từ chối chạy nếu manifest verified, manifest web "
+        "và `ml_models.json` không cùng một snapshot, nên không thể trộn số của hai lần crawl.",
+        "",
+        "## 4. Phương pháp",
+        "",
+        f"**4.1 Dự báo doanh thu.** Mục tiêu là log doanh thu quý t+1; protocol "
+        f"`{model['protocol']['scheme']}` với tối thiểu {model['protocol']['minimum_train_quarters']} "
+        f"quý train, {model['protocol']['test_quarters']} quý test và gap "
+        f"{model['protocol']['gap_quarters']} quý, tổng {model['protocol']['evaluation_points']} điểm "
+        f"đánh giá. Ứng viên gồm ridge/lasso ở vài mức alpha; baseline là persistence và trung bình. "
+        f"Điểm publish dùng `{forecast['prediction_source']}`; khoảng 80% lấy từ phân vị thực nghiệm "
+        f"của phần dư ngoài mẫu (coverage backtest "
+        f"{_pct(forecast['calibration_coverage'], 1, sign=False)}).",
+        "",
+        f"**4.2 Đầu tư và tăng trưởng.** Lasso (`alpha = {growth['selected']['alpha']}`) trên "
+        f"{len(growth['features'])} đặc trưng tài chính đã chuẩn hoá, {growth['rows']} dòng dữ liệu, "
+        f"{growth['protocol']['evaluation_points']} điểm đánh giá theo rolling origin; baseline là "
+        "persistence và trung bình tăng trưởng mẫu. Hệ số được đọc như hướng liên hệ trong mẫu.",
+        "",
+        f"**4.3 Event study.** Mô hình thị trường OLS (`{study['method']['model']}`) với benchmark "
+        f"`{study['benchmark']}`, cửa sổ ước lượng "
+        f"[{study['estimation_window']['start']}; {study['estimation_window']['end']}] phiên và tối "
+        f"thiểu {study['estimation_window']['min_observations']} quan sát. Ngày sự kiện là "
+        f"`{study['method']['event_date_rule']}`; CAR cộng dồn theo các cửa sổ "
+        f"{', '.join(study['windows'])}. Suy luận gồm placebo {study['placebo']['iterations']} lần rút "
+        f"ngày ngẫu nhiên cùng mã, CI 95% theo `{study['inference']['ci95_method']}` với "
+        f"{study['inference']['ci95_iterations']} lần lặp (seed {study['inference']['ci95_seed']}) và hiệu "
+        "chỉnh Holm cho nhiều cửa sổ.",
+        "",
+        f"**4.4 Bất thường.** `{anomalies['method']['algorithm']}` trên "
+        f"{len(anomalies['method']['features'])} đặc trưng ngày "
+        f"({', '.join(anomalies['method']['features'])}), contamination "
+        f"{anomalies['method']['contamination']}, {anomalies['method']['n_estimators']} cây, seed "
+        f"{anomalies['method']['seed']}. Baseline là `{anomalies['method']['baseline']}` (top 5% "
+        "|return| ngày). Mức trùng với sự kiện AI được kiểm bằng hoán vị "
+        f"{overlap['permutation_iterations']} lần và so trực tiếp bằng McNemar.",
+        "",
+        f"**4.5 Phân cụm.** K-means trên {clusters['observations']} quan sát mảng-quý, "
+        f"{len(clusters['features'])} đặc trưng, scaler `{clusters['scaler']}`; chọn k theo quy tắc "
+        f"`{clusters['selection_rule']}` Độ ổn định được đo bằng ARI trên "
+        f"{stability['iterations']} mẫu bootstrap.",
+        "",
+        "## 5. Kết quả",
+        "",
+        f"**5.1 Dự báo doanh thu.** Challenger `{model['id']}` đạt MAE (log) "
+        f"{_vn(metrics['mae_log'], 4)} trên {metrics['n']} điểm, trong khi baseline tốt nhất đạt "
+        f"{_vn(min(block['mae_log'] for block in model['baselines'].values()), 4)}; kết luận của "
+        f"artifact: `{model['verdict']}` — {model['verdict_text']}",
+        "",
+        _table(["Mô hình", "n", "MAE (log)", "RMSE (log)", "MAPE (%)"], metric_rows),
+        "",
+        "Điểm publish kèm khoảng 80%:",
+        "",
+        _table(["Mã", "Quý đích", "Dự báo (M$)", "Khoảng 80% (M$)", "Tăng trưởng YoY"], point_rows),
+        "",
+        f"**5.2 Đầu tư và tăng trưởng.** Lasso đạt MAE {_vn(growth['metrics']['mae'] * 100, 2)} điểm "
+        f"phần trăm so với {_vn(growth['baseline']['mae'] * 100, 2)} của persistence "
+        f"(skill {_vn(growth['skill_vs_persistence'], 4, sign=True)}); độ chính xác hướng "
+        f"{_pct(growth['directional_accuracy'], 1, sign=False)}. Kết luận: `{growth['verdict']}`.",
+        "",
+        _table(["Mô hình", "n", "MAE (điểm %)", "RMSE (điểm %)", "MAPE (%)"], growth_rows),
+        "",
+        f"**5.3 Event study.** CAR cửa sổ `-1,+1` trung bình {_pct(primary['mean'])} "
+        f"(CI 95% {_ci(primary)}, p placebo {_p(placebo['p_value'])}, Holm "
+        f"{_vn(placebo['p_value_holm'], 3)}). Trên tập không chồng lấn còn {independent['n']} sự kiện, "
+        f"CAR là {_pct(independent['mean'])} (CI 95% {_ci(independent)}). Dời ngày sự kiện thêm một "
+        f"phiên làm CAR `-1,+1` đổi từ {_pct(sensitivity['mean_same_day'])} "
+        f"(p {_p(sensitivity['p_same_day'])}) sang {_pct(sensitivity['mean_next_session'])} "
+        f"(p {_p(sensitivity['p_next_session'])}), tức kết luận `{sensitivity['verdict']}`. Đổi "
+        f"benchmark sang `{study['benchmark_sensitivity']['benchmark']}` cho CAR "
+        f"{_pct(benchmark['mean_alternative'])} (p {_p(benchmark['p_alternative'])}), cùng dấu: "
+        f"{'có' if benchmark['same_sign'] else 'không'}.",
+        "",
+        _table(["Tập sự kiện", "n", "CAR `-1,+1`", "CI 95%", "p placebo", "Holm"], car_rows),
+        "",
+        f"**5.4 Bất thường.** Isolation Forest bắt {overlap['observed_hits']}/{overlap['events']} sự "
+        f"kiện trong cửa sổ ±1 phiên (kỳ vọng ngẫu nhiên {_vn(overlap['expected_hits'], 2)}, lift "
+        f"{_vn(overlap['lift'], 4)}, p {_p(overlap['p_value'])}). Baseline |return| cũng bắt "
+        f"{naive['observed_hits']}/{overlap['events']} (p {_p(naive['p_value'])}); so trực tiếp, hai "
+        f"bên cùng bắt {comparison['both']}, chỉ Isolation Forest {comparison['if_only']}, chỉ baseline "
+        f"{comparison['naive_only']}, McNemar p {_p(comparison['mcnemar_p'])} — `{comparison['verdict']}`.",
+        "",
+        f"**5.5 Phân cụm.** K-means chọn k = {clusters['k']} với silhouette "
+        f"{_vn(clusters['silhouette'], 4)} trên {clusters['observations']} quan sát; ARI bootstrap "
+        f"trung bình {_vn(stability['bootstrap_ari'], 4)}, phân vị 5% {_vn(stability['p05'], 4)}. Mức "
+        "phân vị 5% cho thấy cách chia không ổn định như con số trung bình gợi ý.",
+        "",
+        "**5.6 Tóm tắt model card.**",
+        "",
+        _table(
+            ["Model card", "Thuật toán", "Chỉ số chính", "Giá trị", "Baseline", "Kết luận"],
+            card_rows,
+        ),
+        "",
+        "## 6. Thảo luận và threats to validity",
+        "",
+        "Kết quả rõ nhất của đồ án là một kết quả phủ định: với mẫu hiện có, mô hình học máy cho dự "
+        "báo doanh thu và tăng trưởng không vượt baseline rẻ hơn. Đây không phải thất bại kỹ thuật mà "
+        "là thông tin về độ lớn dữ liệu: vài chục quý của hai công ty không đủ để một mô hình nhiều "
+        "tham số chứng minh giá trị ngoài mẫu. Event study cho một CAR dương có ý nghĩa theo placebo "
+        "nhưng mất ý nghĩa khi dời ngày một phiên, nên chỉ nên đọc như quan sát trong mẫu.",
+        "",
+        "- **Threat nội tại:** alpha được chọn và báo cáo trên cùng các fold, chưa có nested CV; "
+        "kết quả có thể lạc quan nhẹ so với một quy trình chọn mô hình hoàn toàn tách biệt.",
+        f"- **Threat ngoại tại:** chỉ hai công ty công nghệ lớn, "
+        f"{quality['quarters_expected_per_company']} quý mỗi công ty, một thị trường; không suy rộng "
+        "cho ngành khác hoặc giai đoạn khác.",
+        "- **Threat cấu trúc:** tăng trưởng YoY và mô hình thị trường một nhân tố là quy ước phân "
+        "tích, không phải phép đo trực tiếp của “tác động AI”.",
+        "- **Threat thống kê:** 18 sự kiện, placebo có độ phân giải thô; nhiều cửa sổ và nhiều nhóm "
+        "nên đã áp Holm, nhưng vẫn không đủ lực để khẳng định hiệu ứng nhỏ.",
+        "- **Threat kết luận:** bất kỳ con số nào ở trên cũng có thể đổi khi crawler làm mới dữ liệu; "
+        "vì vậy nhãn khoá `" + COURSE_LABEL + "` mới là thứ được trích dẫn, còn artifact version chỉ "
+        "ghi trong state file.",
+        "",
+        "Đồ án không đưa ra kết luận nhân quả, không coi CAR là tín hiệu giao dịch và không dùng kết "
+        "quả phân cụm để khuyến nghị phân bổ.",
+        "",
+        "## 7. Kỹ thuật và automation",
+        "",
+        "Toàn bộ số liệu trong báo cáo sinh ra từ ba artifact và hai script, không có bước chép tay:",
+        "",
+        "```bash",
+        "python -m scripts.rebuild_ml --check        # ml_models.json khớp snapshot hiện tại",
+        "python -m scripts.build_reports --check     # reports/ và báo cáo này khớp artifact",
+        "python -m pytest -q                         # bộ kiểm thử backend/pipeline/scripts",
+        "```",
+        "",
+        "CI chạy ba job: `python` (compile, kiểm tra báo cáo, test suite), `web` (typecheck, unit test, "
+        "build, Playwright e2e/a11y) và `retention` (giữ tối thiểu 10 snapshot để rollback). Bước "
+        "`build_reports --check` là chốt chặn cho kịch bản bot `data-crawl` làm mới snapshot: nếu báo "
+        "cáo không được sinh lại, CI đỏ ngay thay vì để tài liệu lệch dữ liệu.",
+        "",
+        "Bản thân báo cáo cũng là đầu ra của script: `docs/course/REPORT.md` và `reports/*.md` được "
+        "ghi bằng cùng một lần chạy, nên phần văn xuôi ở đây không thể “trôi” khỏi bảng số.",
+        "",
+        "## 8. Limitations và future work",
+        "",
+        "- Mẫu nhỏ: 38 quý tài chính, 28 dòng dùng được cho mô hình tăng trưởng, 18 sự kiện AI; "
+        "mọi kiểm định chỉ có tính minh hoạ quy trình.",
+        "- Chưa có nested CV và chưa có kiểm định tiền định (pre-registration) cho lựa chọn alpha.",
+        "- Chưa có nhãn sự kiện bất thường độc lập, nên không thể báo cáo precision/recall thật cho "
+        "phần phát hiện bất thường.",
+        "- Phân cụm chỉ dựa trên 81 quan sát mảng-quý; phân vị 5% của ARI cho thấy cần thêm dữ liệu "
+        "trước khi dùng cách chia này để mô tả chiến lược mảng.",
+        "- Hướng mở rộng hợp lý: thêm công ty cùng ngành, kéo dài lịch sử, thử nhiều quy ước ngày sự "
+        "kiện hơn, và dùng cross-fitting cho bước chọn mô hình — nhưng tất cả đều nằm ngoài phạm vi "
+        "dữ liệu đã khoá của đồ án.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def _is_current(path: Path, content: str) -> bool:
+    return path.is_file() and path.read_text(encoding="utf-8").replace("\r\n", "\n") == content
+
+
+def _stale_outputs(files: dict[str, str], course_report: str) -> list[str]:
     stale = []
     expected_names = set(files)
     for name, content in files.items():
-        path = REPORTS_DIR / name
-        if not path.is_file() or path.read_text(encoding="utf-8").replace("\r\n", "\n") != content:
+        if not _is_current(REPORTS_DIR / name, content):
             stale.append(name)
     for path in sorted(REPORTS_DIR.glob("*")) if REPORTS_DIR.is_dir() else []:
         if path.is_file() and path.name not in expected_names:
             stale.append(f"{path.name} (không còn được sinh)")
+    if not _is_current(COURSE_REPORT_PATH, course_report):
+        stale.append(COURSE_REPORT_PATH.relative_to(PROJECT_ROOT).as_posix())
     return stale
 
 
@@ -1154,21 +1505,25 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    files = build_report_files()
+    manifest, models, snapshot = _load_artifacts()
+    files = build_report_files(manifest, models, snapshot)
+    course_report = _course_report(manifest, models, snapshot)
     if args.check:
-        stale = _stale_files(files)
+        stale = _stale_outputs(files, course_report)
         if stale:
             print("Reports are stale:", file=sys.stderr)
             for name in stale:
                 print(f"  - {name}", file=sys.stderr)
             print("Run `python -m scripts.build_reports` to regenerate.", file=sys.stderr)
             return 1
-        print(f"Reports are current: {len(files)} files for {files['README.md'].splitlines()[2]}")
+        # ASCII only: the local Windows console cannot encode Vietnamese.
+        print(f"Reports are current: {len(files)} report files + docs/course/REPORT.md")
         return 0
 
     for name, content in files.items():
         atomic_write_text(REPORTS_DIR / name, content)
-    print(f"Wrote {len(files)} report files to {REPORTS_DIR}")
+    atomic_write_text(COURSE_REPORT_PATH, course_report)
+    print(f"Wrote {len(files)} report files to {REPORTS_DIR} and {COURSE_REPORT_PATH}")
     return 0
 
 

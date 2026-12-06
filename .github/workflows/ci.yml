@@ -36,6 +36,11 @@ jobs:
       - name: Compile backend, pipeline and scripts
         run: python -m compileall -q backend pipeline scripts
 
+      # The report set under reports/ and docs/course/REPORT.md is generated
+      # from the shipped artifacts, so a snapshot refresh must regenerate it.
+      - name: Check the generated reports match the artifacts
+        run: python -m scripts.build_reports --check
+
       - name: Run the test suite
         run: python -m pytest -q
 
