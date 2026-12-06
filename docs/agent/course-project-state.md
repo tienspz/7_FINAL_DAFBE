@@ -1,8 +1,8 @@
 # Course project state — AICOR
 
 Nhãn khoá dữ liệu của đồ án: **`course-v20261204.7`** · tag đề xuất: **`course-v20261204.7`** (chưa tạo; cần người dùng xác nhận trước khi `git tag`/push tag).
-Artifact hiện tại: **`v20261204.10`** · data as of `2026-12-04` · run `run_20261206T065404Z_c16cf90f` · sinh lúc `2026-12-06T06:56:00Z`.
-Lịch sử artifact: `v20261204.6` → `.7` → `.8` → `.9` → `.10`; số liệu ML không đổi qua các lần bot refresh.
+Artifact hiện tại: **`v20261204.11`** · data as of `2026-12-04` · run `run_20261206T065811Z_09c410d0` · sinh lúc `2026-12-06T07:09:36Z`.
+Lịch sử artifact: `v20261204.6` → `.7` → `.8` → `.9` → `.10` → `.11`; số liệu ML không đổi qua các lần bot refresh.
 
 Ghi vào file này sau **mỗi** iteration, chỉ ghi việc đã verify được.
 
@@ -76,7 +76,7 @@ Ghi vào file này sau **mỗi** iteration, chỉ ghi việc đã verify đượ
 | Lệnh | Kết quả | Phân loại |
 | --- | --- | --- |
 | `python -m pytest -q` | **PASS** — 295 passed, 2 skipped (114,99 s) | — |
-| `python -m scripts.rebuild_ml --check` | **PASS** — `ML artifact is current: v20261204.10` | — |
+| `python -m scripts.rebuild_ml --check` | **PASS** — `ML artifact is current: v20261204.11` | — |
 | `python -m scripts.build_reports --check` | **PASS** — 16 tệp + `docs/course/REPORT.md` | — |
 | `python -m scripts.acceptance_check --contracts-only` | **FAIL** — 40/43 pass, 3 fail, `failed_regression=0` | môi trường local |
 | `cd web && npm run typecheck` | **PASS** | — |
@@ -88,7 +88,7 @@ Ghi vào file này sau **mỗi** iteration, chỉ ghi việc đã verify đượ
 - **Ba FAIL của acceptance_check** (đều `failed_environment_dependency`, không phải regression):
   1. `adjusted_close_contract` — thiếu `TIINGO_API_KEY` nên 4 dòng adjusted close ở trạng thái *unverified*.
   2. `run_audit_trail` — không có `data/raw/runs/run_20261206T065404Z_c16cf90f` (thư mục gitignored, chỉ có khi crawl local).
-  3. `sqlite_handoff` — `data/db/aicor.sqlite` build từ `v20261106.9` (prices 5.964) trong khi manifest `v20261204.10` có 6.040; `data/db` gitignored.
+  3. `sqlite_handoff` — `data/db/aicor.sqlite` build từ `v20261106.9` (prices 5.964) trong khi manifest v20261204.x có 6.040; `data/db` gitignored.
 - **Kết luận**: mọi thứ kiểm được trên máy này đều xanh; phần đỏ là do thiếu input local (API key, archive crawl, sqlite), không do thay đổi mã. CI trên GitHub là nguồn xác nhận độc lập cho pytest + build + e2e.
 
 ### Iteration 0 — khởi tạo (2026-12-06)
@@ -102,9 +102,9 @@ Checksum ghi theo **dạng đã commit (LF)** — cách chuẩn để kiểm tr�
 
 | File | sha256 (LF, `git show HEAD:<path> \| sha256sum`) |
 | --- | --- |
-| `data/verified/manifest.json` | `2abef97a23f8dba64c0852d6e742f254a2388591105f3b3f72e6dff5543ef53f` |
-| `web/public/data/manifest.json` | `2abef97a23f8dba64c0852d6e742f254a2388591105f3b3f72e6dff5543ef53f` (giống hệt bản verified) |
-| `web/public/data/ml_models.json` | `3dc472fea47b2a4c7870d717ad40c4f8c454a40c57c7986dd1b44492692ed308` (trùng `checksums["ml_models.json"]` trong manifest) |
+| `data/verified/manifest.json` | `bd33869ba292717c140b7faea0b527e845bfed913f230427026ffb6b743f2272` |
+| `web/public/data/manifest.json` | `bd33869ba292717c140b7faea0b527e845bfed913f230427026ffb6b743f2272` (giống hệt bản verified) |
+| `web/public/data/ml_models.json` | `c2995996cccaf9eabd77825763954e94277c46f2fd91d974f3151b4b61446bd9` (trùng `checksums["ml_models.json"]` trong manifest) |
 
 Đối chiếu nội bộ: cả 12 entry trong `manifest.checksums` khớp khi hash theo LF (đã kiểm hết, không chỉ `ml_models.json`).
 
@@ -116,10 +116,11 @@ Checksum các lần trước (giá trị ghi nhận lúc đó; các bản này �
 | `v20261204.7` | `4ddad0370381d814e95880ec640de41a1610917e69b40623dd6d3b9e89298584` | `74843d50145276b59947f3536de4c99ab5049353ac31d5148eea4d9857c85342` |
 | `v20261204.8` | `a9c167212648cc10fd25bf9507f745c40e42594daed4f03e7da60c4b2f34309b` | `6e048d7e6503a58f6ca905a1d26a79591c06b5be6dff0035ecf7b53b87b8d8f4` |
 | `v20261204.9` | `8a08e15a4598ed19f5fc6993b9e010e0812146b88ffc10c28b0fe712fb919c3a` | `92eaa4a3796abb61d976c7d7f67d1fbd896eb31db2a99476d682d6f7d778e594` |
+| `v20261204.10` | `2abef97a23f8dba64c0852d6e742f254a2388591105f3b3f72e6dff5543ef53f` | `3dc472fea47b2a4c7870d717ad40c4f8c454a40c57c7986dd1b44492692ed308` |
 
 Kiểm lại bất cứ lúc nào: `git show HEAD:data/verified/manifest.json | sha256sum`,
 `git show HEAD:web/public/data/ml_models.json | sha256sum`,
-hoặc `python -m scripts.rebuild_ml --check` (kỳ vọng: `ML artifact is current: v20261204.10`).
+hoặc `python -m scripts.rebuild_ml --check` (kỳ vọng: `ML artifact is current: v20261204.11`).
 
 ---
 
