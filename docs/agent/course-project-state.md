@@ -59,6 +59,38 @@ Ghi vào file này sau **mỗi** iteration, chỉ ghi việc đã verify đượ
 - **Biến cố**: bot đẩy `v20261204.9` (rồi `.10`) khi commit đang được rebase; `--check` báo stale đúng như thiết kế, nên đã sinh lại `reports/` + `REPORT.md` cho artifact mới nhất. Số ML không đổi (CAR +1,53%, 6/18, k=3, MAE log 0,0209), chỉ metadata/checksum thay đổi.
 - **Tiếp theo**: P0.5 demo hardening, P0.6 final verification.
 
+### Iteration 6 — P0.5 demo hardening ✅ (Vercel vẫn BLOCKED)
+- **Task**: build production, kiểm `/`, `/ml`, `/methodology` trả 200 trên bản build; ghi blocker Vercel và phương án local.
+- **Đã làm**: `cd web && npm run build` (tsc + vite build, `dist/`, 13,87 s); phục vụ chính `dist/` bằng `npx vite preview --port 4173 --strictPort --host 127.0.0.1` (log `logs/preview-p05.log`), rồi curl từng route.
+- **Verify**:
+  - `/` → 200, `/ml` → 200, `/methodology` → 200 (SPA fallback của `vite preview`; route khai báo ở `web/src/App.tsx`).
+  - Bundle có chunk riêng cho `ML` (31,84 kB) và `Methodology` (12,14 kB) — không phải trang rỗng.
+- **Kết quả**: bản build production phục vụ được cả ba route. **Blocker Vercel**: run `47613209015` (sha `7bc2491`) fail ở bước `Verify Vercel credentials are configured`, job `deploy` bị skip → repo thiếu secret `VERCEL_TOKEN`, `VERCEL_PROJECT_ID` (và tùy chọn `VERCEL_ORG_ID`); domain cũ vẫn trả `404 DEPLOYMENT_NOT_FOUND`. Chi tiết cách mở khoá ở `web/GAPS.md` §5.
+- **Phương án local/static khi bảo vệ**: `cd web && npm run build && npm run preview -- --host 127.0.0.1` (mặc định `http://127.0.0.1:4173`), hoặc `python -m http.server 4173 --directory web/dist`; cả hai phục vụ đúng `dist/` đã kiểm ở trên. Vì domain công khai chưa deploy được, README/không nên hứa URL Vercel — dùng local + video quay màn hình làm phương án dự phòng.
+- **Tiếp theo**: P0.6 final verification.
+
+### Iteration 7 — P0.6 final verification ✅ (1 lệnh FAIL do môi trường)
+- **Task**: chạy đủ bộ lệnh mục 6 của `docs/agent/course-project-prompt.md`, ghi pass/fail và phân loại lỗi.
+- **Kết quả từng lệnh** (máy này, 2026-12-06):
+
+| Lệnh | Kết quả | Phân loại |
+| --- | --- | --- |
+| `python -m pytest -q` | **PASS** — 295 passed, 2 skipped (114,99 s) | — |
+| `python -m scripts.rebuild_ml --check` | **PASS** — `ML artifact is current: v20261204.10` | — |
+| `python -m scripts.build_reports --check` | **PASS** — 16 tệp + `docs/course/REPORT.md` | — |
+| `python -m scripts.acceptance_check --contracts-only` | **FAIL** — 40/43 pass, 3 fail, `failed_regression=0` | môi trường local |
+| `cd web && npm run typecheck` | **PASS** | — |
+| `cd web && npm test` | **PASS** — 31 test / 7 file | — |
+| `cd web && npm run build` | **PASS** — `dist/` | — |
+| `cd web && CI=1 npx playwright test` | **PASS** — 67 passed, 1 skipped (1,2 m) | — |
+| `git diff --check` | **PASS** | — |
+
+- **Ba FAIL của acceptance_check** (đều `failed_environment_dependency`, không phải regression):
+  1. `adjusted_close_contract` — thiếu `TIINGO_API_KEY` nên 4 dòng adjusted close ở trạng thái *unverified*.
+  2. `run_audit_trail` — không có `data/raw/runs/run_20261206T065404Z_c16cf90f` (thư mục gitignored, chỉ có khi crawl local).
+  3. `sqlite_handoff` — `data/db/aicor.sqlite` build từ `v20261106.9` (prices 5.964) trong khi manifest `v20261204.10` có 6.040; `data/db` gitignored.
+- **Kết luận**: mọi thứ kiểm được trên máy này đều xanh; phần đỏ là do thiếu input local (API key, archive crawl, sqlite), không do thay đổi mã. CI trên GitHub là nguồn xác nhận độc lập cho pytest + build + e2e.
+
 ### Iteration 0 — khởi tạo (2026-12-06)
 - Tạo `docs/agent/course-project-prompt.md` + state file này. Baseline verification ghi ở các mục dưới.
 
@@ -138,7 +170,8 @@ không phải số liệu artifact, nên không sửa.
 
 - ~~P0.3 bộ báo cáo tái lập~~ — xong: `scripts/build_reports.py` + `reports/` (16 tệp, có `--check`).
 - ~~P0.4 khung báo cáo học thuật `docs/course/REPORT.md`~~ — xong: 8 mục, sinh tự động, có trong `--check` và CI.
-- P0.5 demo hardening (`/`, `/ml`, `/methodology` 200; Vercel vẫn thiếu secret).
-- P0.6 final verification (đã có sẵn baseline: pytest 295 passed, typecheck/test/build/e2e xanh).
+- ~~P0.5 demo hardening~~ — xong: `/`, `/ml`, `/methodology` trả 200 trên `dist/`; **Vercel vẫn blocked** vì thiếu `VERCEL_TOKEN`/`VERCEL_PROJECT_ID` (phương án local: `npm run preview` trên `web/dist`).
+- ~~P0.6 final verification~~ — xong: 8/9 lệnh PASS; `acceptance_check --contracts-only` FAIL 3/43 do môi trường local, `failed_regression=0`.
 - Tag `course-v20261204.7`: đã đề xuất, **chưa tạo**.
+- Còn mở thật sự: cấu hình secret Vercel (cần người dùng) để domain công khai hoạt động; `acceptance_check` chỉ xanh khi chạy trên máy có `TIINGO_API_KEY` + crawl local + sqlite mới.
 - Đã đóng: chart "Khoảng dự báo" + chart hệ số hồi quy trên `/ml` ở 390px (commit `af5132a`, `7bc2491`).
