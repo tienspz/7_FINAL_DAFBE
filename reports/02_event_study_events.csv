@@ -3,8 +3,8 @@ published_date,event_date,ticker,category,car_minus1_plus1,status
 2023-02-06,2023-02-06,GOOGL,model_launch,0.011042,ok
 2023-03-16,2023-03-16,MSFT,product_launch,0.070251,ok
 2023-12-06,2023-12-06,GOOGL,model_launch,0.052087,ok
-2024-02-15,2024-02-15,GOOGL,model_launch,-0.046103,ok
-2024-05-20,2024-05-20,MSFT,product_launch,0.014517,ok
+2024-02-15,2024-02-15,GOOGL,model_launch,-0.046102,ok
+2024-05-20,2024-05-20,MSFT,product_launch,0.014518,ok
 2024-12-11,2024-12-11,GOOGL,model_launch,0.096649,ok
 2025-05-06,2025-05-06,GOOGL,model_launch,-0.066091,ok
 2025-05-19,2025-05-19,MSFT,platform_launch,0.008086,ok

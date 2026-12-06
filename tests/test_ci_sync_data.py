@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import subprocess
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -116,6 +117,53 @@ def test_unchanged_semantic_data_does_not_create_a_commit(monkeypatch, tmp_path)
     monkeypatch.setattr(ci_sync_data, "_run", unexpected_run)
 
     assert ci_sync_data.commit(force=False) == 0
+
+
+def test_commit_regenerates_reports_before_staging_the_data_commit(monkeypatch, tmp_path):
+    """The refresh commit must carry matching reports/, not the previous snapshot's."""
+    data_file = _configure_fixture(monkeypatch, tmp_path)
+    ci_sync_data._write_text(ci_sync_data.FINGERPRINT_PATH, "stale-fingerprint")
+    data_file.write_text("symbol,value\nAICOR,3\n", encoding="utf-8")
+
+    commands: list[list[str]] = []
+
+    def fake_run(args: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
+        commands.append(args)
+        return subprocess.CompletedProcess(args, 1 if args[:3] == ["git", "diff", "--cached"] else 0, "", "")
+
+    monkeypatch.setattr(ci_sync_data, "_run", fake_run)
+
+    assert ci_sync_data.commit(force=False) == 0
+    regenerate = [sys.executable, "-m", "scripts.build_reports"]
+    assert regenerate in commands
+    assert commands.index(regenerate) < commands.index(
+        ["git", "add", "--", "data/semantic.csv", ".github/aicor_fingerprint", ".github/aicor_last_commit"]
+    )
+
+
+def test_generated_documents_are_part_of_the_data_commit():
+    assert "reports" in ci_sync_data.COMMIT_PATHS
+    assert "docs/course/REPORT.md" in ci_sync_data.COMMIT_PATHS
+
+
+def test_failed_report_regeneration_blocks_the_data_commit(monkeypatch, tmp_path):
+    data_file = _configure_fixture(monkeypatch, tmp_path)
+    ci_sync_data._write_text(ci_sync_data.FINGERPRINT_PATH, "stale-fingerprint")
+    data_file.write_text("symbol,value\nAICOR,4\n", encoding="utf-8")
+
+    commands: list[list[str]] = []
+
+    def fake_run(args: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
+        commands.append(args)
+        if args[1:] == ["-m", "scripts.build_reports"]:
+            return subprocess.CompletedProcess(args, 1, "", "ValueError: snapshots disagree")
+        return subprocess.CompletedProcess(args, 1 if args[:3] == ["git", "diff", "--cached"] else 0, "", "")
+
+    monkeypatch.setattr(ci_sync_data, "_run", fake_run)
+
+    assert ci_sync_data.commit(force=False) == 1
+    assert not any(args[:2] == ["git", "add"] for args in commands)
+    assert not any(args[:2] == ["git", "commit"] for args in commands)
 
 
 def test_sync_log_metadata_does_not_change_semantic_fingerprint(monkeypatch, tmp_path):

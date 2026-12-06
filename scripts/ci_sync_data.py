@@ -52,6 +52,8 @@ COMMIT_PATHS = [
     "data/verified/quality_report.json",
     "data/verified/ai_events_report.json",
     "web/public/data",
+    "reports",
+    "docs/course/REPORT.md",
     "DataProcessedView",
     "docs/evidence",
     ".github/aicor_fingerprint",
@@ -182,12 +184,35 @@ def check() -> int:
     return 0
 
 
+def regenerate_reports() -> bool:
+    """Rewrite ``reports/`` and ``docs/course/REPORT.md`` for the new snapshot.
+
+    The data commit ships the artifacts that the generated documents read, so the
+    documents have to be regenerated in the same commit. Otherwise every refresh
+    publishes artifacts whose reports still describe the previous snapshot and the
+    ``build_reports --check`` guard turns the bot's own commit red.
+    """
+    result = _run([sys.executable, "-m", "scripts.build_reports"], check=False)
+    if result.returncode != 0:
+        print(
+            "could not regenerate reports; refusing to publish stale documents\n"
+            f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}",
+            file=sys.stderr,
+        )
+        return False
+    print(result.stdout.strip())
+    return True
+
+
 def commit(*, force: bool) -> int:
     current = compute_fingerprint()
     saved = _read_text(FINGERPRINT_PATH)
     if current == saved and not force:
         print("no semantic data change; nothing to commit")
         return 0
+
+    if not regenerate_reports():
+        return 1
 
     today = datetime.now(timezone.utc).date().isoformat()
     _write_text(FINGERPRINT_PATH, current)

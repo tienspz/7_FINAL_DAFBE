@@ -189,6 +189,7 @@ Workflow [`.github/workflows/data-crawl.yml`](.github/workflows/data-crawl.yml):
 - Cài dependency pinned từ `requirements.txt`, chạy unit tests, crawl đầy đủ (raw + preprocess), rồi nghiệm thu 10/10 nguồn và toàn bộ contract.
 - `permissions: contents: write` để bot có thể commit dữ liệu.
 - Bot chỉ commit khi **fingerprint ngữ nghĩa** thay đổi và tối đa **một lần mỗi ngày UTC**; commit có `[skip ci]` và workflow bỏ qua thay đổi dữ liệu để tránh vòng lặp.
+- Trước khi commit, bot chạy lại `python -m scripts.build_reports`, nên `reports/` và `docs/course/REPORT.md` đi cùng commit với artifact chúng đọc — snapshot mới không bao giờ publish kèm báo cáo của snapshot cũ.
 - Có thể bắt buộc commit khi chạy tay bằng input `force_commit`.
 - Secret: `SEC_USER_AGENT` phải có tên dự án và email liên hệ thật; workflow dừng rõ ràng nếu chưa cấu hình bằng GitHub Secret. Tạo **repository secret** tại **Settings → Secrets and variables → Actions → New repository secret**, đặt tên chính xác `SEC_USER_AGENT` và giá trị theo dạng `AICOR research project (contact: email-liên-hệ-thật)`. Không commit giá trị này vào mã nguồn; pipeline không dùng địa chỉ liên hệ giả. Sau khi thêm secret, push tiếp theo hoặc chạy thủ công **Actions → Data crawl (twice daily) → Run workflow** sẽ kích hoạt lại crawler. `TIINGO_API_KEY` là tùy chọn; khi thiếu token, adjusted-close check được ghi `unverified`.
 - `data/verified/sync_log.jsonl` lưu thời gian, nguồn, trạng thái, số dòng và thông tin lỗi; acceptance kiểm tra sync log và checksum raw archive theo `run_id`.

@@ -1,8 +1,8 @@
 # Course project state — AICOR
 
 Nhãn khoá dữ liệu của đồ án: **`course-v20261204.7`** · tag đề xuất: **`course-v20261204.7`** (chưa tạo; cần người dùng xác nhận trước khi `git tag`/push tag).
-Artifact hiện tại: **`v20261204.11`** · data as of `2026-12-04` · run `run_20261206T065811Z_09c410d0` · sinh lúc `2026-12-06T07:09:36Z`.
-Lịch sử artifact: `v20261204.6` → `.7` → `.8` → `.9` → `.10` → `.11`; số liệu ML không đổi qua các lần bot refresh.
+Artifact hiện tại: **`v20261204.12`** · data as of `2026-12-04` · run `run_20261206T071532Z_56b2f335` · sinh lúc `2026-12-06T07:18:39Z`.
+Lịch sử artifact: `v20261204.6` → `.7` → `.8` → `.9` → `.10` → `.11` → `.12`; số liệu ML không đổi qua các lần bot refresh (chỉ lệch chữ số cuối của CI bootstrap).
 
 Ghi vào file này sau **mỗi** iteration, chỉ ghi việc đã verify được.
 
@@ -91,6 +91,17 @@ Ghi vào file này sau **mỗi** iteration, chỉ ghi việc đã verify đượ
   3. `sqlite_handoff` — `data/db/aicor.sqlite` build từ `v20261106.9` (prices 5.964) trong khi manifest v20261204.x có 6.040; `data/db` gitignored.
 - **Kết luận**: mọi thứ kiểm được trên máy này đều xanh; phần đỏ là do thiếu input local (API key, archive crawl, sqlite), không do thay đổi mã. CI trên GitHub là nguồn xác nhận độc lập cho pytest + build + e2e.
 
+### Iteration 8 — bot `data-crawl` tự sinh lại báo cáo trong cùng commit ✅
+- **Task**: bỏ chuỗi commit đỏ sau mỗi lần bot refresh snapshot — bot phải sinh lại `reports/` + `docs/course/REPORT.md` rồi commit kèm, push và CI xanh.
+- **Đã làm**: `scripts/ci_sync_data.py` thêm `regenerate_reports()` chạy `python -m scripts.build_reports` trước khi stage; `commit()` dừng với exit 1 nếu bước sinh báo cáo lỗi (không publish tài liệu cũ); `COMMIT_PATHS` thêm `reports` và `docs/course/REPORT.md`; `data-crawl.yml` thêm `reports/**` + `docs/course/REPORT.md` vào `paths-ignore` của trigger `push`; 3 test mới trong `tests/test_ci_sync_data.py`; `README.md` ghi lại hành vi mới.
+- **Verify**:
+  - `python -m pytest -q tests/test_ci_sync_data.py` → 8 passed (3 test mới: sinh báo cáo trước khi stage, `reports`/`REPORT.md` nằm trong `COMMIT_PATHS`, sinh báo cáo lỗi thì không commit).
+  - `python -c "from scripts import ci_sync_data; ci_sync_data.regenerate_reports()"` → chạy subprocess thật, `Wrote 16 report files ... and docs/course/REPORT.md`, trả `True`.
+  - `python -m compileall -q scripts` → OK; `python -c "import yaml..."` parse `data-crawl.yml` OK, `paths-ignore` của trigger `push` có thêm `reports/**` và `docs/course/REPORT.md`.
+  - `python -m scripts.build_reports --check` → current; `git diff --check` → sạch.
+- **Biến cố (đúng kịch bản cần sửa)**: trong lúc commit, bot đẩy `.12` (`a3b291e`); sau `git pull --rebase --autostash`, `build_reports --check` báo 11 tệp stale, chạy `python -m scripts.build_reports` là xanh lại. Chênh lệch chỉ ở chữ số cuối của CI bootstrap (`-0,004508` → `-0,004507`, `0,034903` → `0,034902`) và checksum/metadata; `rebuild_ml --check` → `ML artifact is current: v20261204.12`.
+- **Kết quả**: artifact mới và báo cáo mô tả nó nằm trong một commit, nên job `python` (bước `build_reports --check`) không còn đỏ vì bot refresh.
+
 ### Iteration 0 — khởi tạo (2026-12-06)
 - Tạo `docs/agent/course-project-prompt.md` + state file này. Baseline verification ghi ở các mục dưới.
 
@@ -102,9 +113,9 @@ Checksum ghi theo **dạng đã commit (LF)** — cách chuẩn để kiểm tr�
 
 | File | sha256 (LF, `git show HEAD:<path> \| sha256sum`) |
 | --- | --- |
-| `data/verified/manifest.json` | `bd33869ba292717c140b7faea0b527e845bfed913f230427026ffb6b743f2272` |
-| `web/public/data/manifest.json` | `bd33869ba292717c140b7faea0b527e845bfed913f230427026ffb6b743f2272` (giống hệt bản verified) |
-| `web/public/data/ml_models.json` | `c2995996cccaf9eabd77825763954e94277c46f2fd91d974f3151b4b61446bd9` (trùng `checksums["ml_models.json"]` trong manifest) |
+| `data/verified/manifest.json` | `1b81176409e132f00be63d5f9522f4fe14b05efc91c0f4321041ba527b1a77dc` |
+| `web/public/data/manifest.json` | `1b81176409e132f00be63d5f9522f4fe14b05efc91c0f4321041ba527b1a77dc` (giống hệt bản verified) |
+| `web/public/data/ml_models.json` | `e2336be61cfbe284af6c8c383db163af1457e392b5c0ca9f14f3953f57fdb3d7` (trùng `checksums["ml_models.json"]` trong manifest) |
 
 Đối chiếu nội bộ: cả 12 entry trong `manifest.checksums` khớp khi hash theo LF (đã kiểm hết, không chỉ `ml_models.json`).
 
@@ -117,6 +128,7 @@ Checksum các lần trước (giá trị ghi nhận lúc đó; các bản này �
 | `v20261204.8` | `a9c167212648cc10fd25bf9507f745c40e42594daed4f03e7da60c4b2f34309b` | `6e048d7e6503a58f6ca905a1d26a79591c06b5be6dff0035ecf7b53b87b8d8f4` |
 | `v20261204.9` | `8a08e15a4598ed19f5fc6993b9e010e0812146b88ffc10c28b0fe712fb919c3a` | `92eaa4a3796abb61d976c7d7f67d1fbd896eb31db2a99476d682d6f7d778e594` |
 | `v20261204.10` | `2abef97a23f8dba64c0852d6e742f254a2388591105f3b3f72e6dff5543ef53f` | `3dc472fea47b2a4c7870d717ad40c4f8c454a40c57c7986dd1b44492692ed308` |
+| `v20261204.11` | `bd33869ba292717c140b7faea0b527e845bfed913f230427026ffb6b743f2272` | `c2995996cccaf9eabd77825763954e94277c46f2fd91d974f3151b4b61446bd9` |
 
 Kiểm lại bất cứ lúc nào: `git show HEAD:data/verified/manifest.json | sha256sum`,
 `git show HEAD:web/public/data/ml_models.json | sha256sum`,

@@ -35,6 +35,8 @@ on:
       - "data/**"
       - "web/public/data/**"
       - "docs/evidence/**"
+      - "reports/**"
+      - "docs/course/REPORT.md"
       - ".github/aicor_fingerprint"
       - ".github/aicor_last_commit"
 
