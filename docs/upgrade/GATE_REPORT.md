@@ -18,6 +18,9 @@ Phần dưới giữ nguyên như bằng chứng lịch sử của lần chạy 
 - Test hiện tại: **295 passed, 2 skipped** (gồm 12 test event study); frontend typecheck/build/test và
   Playwright `/ml` đã chạy lại sau thay đổi.
 - Tài liệu chi tiết: `docs/ml/README.md` mục 2.5 và 7; gap vận hành: `web/GAPS.md` mục 4.
+- Cập nhật 2026-12-06: artifact hiện tại là snapshot **v20261204.7** (schema 2.3, vẫn 18 sự kiện);
+  các số event study ở trên không đổi so với `v20261204.3`. Chạy lại `python -m pytest -q` trên máy
+  local: **295 passed, 2 skipped** (144,64 s).
 
 ## 0. Hiện trạng repository (đã xác minh)
 

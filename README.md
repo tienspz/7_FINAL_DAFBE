@@ -202,7 +202,13 @@ Workflow [`.github/workflows/data-crawl.yml`](.github/workflows/data-crawl.yml):
 
 ## Nghiệm thu
 
-Lần chạy gần nhất (snapshot `v20261106.5`, `data_as_of=2026-11-06`, run `run_20261107T122003Z_a523f1b1`):
+Snapshot hiện tại là `v20261204.7` (`data_as_of=2026-12-04`, run `run_20261206T052914Z_a3056b2b`);
+row counts, quality summary và checksum từng file nằm trong
+[`data/verified/manifest.json`](data/verified/manifest.json).
+
+Khối dưới đây là **bản ghi acceptance lịch sử** của snapshot `v20261106.5` (`data_as_of=2026-11-06`,
+run `run_20261107T122003Z_a523f1b1`), tương ứng `docs/evidence/acceptance_2026-11-06.json`. Các số
+10/10, 42/42 và 79 kết quả BT thuộc lần chạy đó, không phải snapshot hiện tại.
 
 - **10/10** mẫu nguồn trực tiếp khớp; **42/42** contract dashboard pass trong acceptance live ngày 2026-11-07.
 - Pipeline live hoàn tất với 4.677 facts, 48 filings, 5.964 price rows, 461 segment rows, 38 financial quarters; 0 missing metric cell và `verified_ratio=1.0`.

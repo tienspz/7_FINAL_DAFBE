@@ -1,7 +1,7 @@
 # AICOR — Builder / Reviewer agent prompts (course project)
 
 Bộ prompt dùng theo kiểu **Builder → Reviewer → Loop đến khi đạt endpoint**.
-Snapshot đang khoá: `v20261204.3` (data as of `2026-12-04`).
+Snapshot đang khoá: `v20261204.7` (data as of `2026-12-04`).
 
 ---
 
@@ -13,7 +13,7 @@ ENDPOINT = "{{ENDPOINT}}"
 
 Mặc định khi chưa điền:
 
-> Từ snapshot v20261204.3, hoàn tất bộ hồ sơ đồ án có thể bảo vệ trong 10 phút:
+> Từ snapshot v20261204.7, hoàn tất bộ hồ sơ đồ án có thể bảo vệ trong 10 phút:
 > demo chạy ổn định, số liệu khớp artifact, báo cáo/hình tái lập được, tài liệu
 > không còn số cũ, kiểm thử đạt, không thêm dữ liệu/model mới.
 
@@ -32,7 +32,7 @@ Bạn là AI coding agent chịu trách nhiệm hoàn tất đồ án môn học
 
 ## 0. ENDPOINT
 ENDPOINT = "{{ENDPOINT}}"   (mặc định: xem docs/agent/course-project-prompt.md mục 0)
-Snapshot cố định: v20261204.3
+Snapshot cố định: v20261204.7
 State file: docs/agent/course-project-state.md
 
 ## 1. NHIỆM VỤ
@@ -107,7 +107,7 @@ chưa hoàn thành. Không xin phép sau mỗi bước.
 Bạn là reviewer độc lập cho đồ án AICOR. Bạn KHÔNG sửa code.
 
 ENDPOINT = "{{ENDPOINT}}"
-Snapshot = v20261204.3
+Snapshot = v20261204.7
 
 1. Đọc state file và `git diff` (+ `git log --oneline` các commit mới).
 2. Kiểm tra vi phạm ràng buộc:
@@ -155,14 +155,14 @@ Builder iteration 1 → Reviewer kiểm tra
 
 ### P0 — Bắt buộc
 
-- [ ] **P0.1 Freeze snapshot** — xác nhận artifact là `v20261204.3`, ghi checksum
+- [ ] **P0.1 Freeze snapshot** — xác nhận artifact là `v20261204.7`, ghi checksum
       `data/verified/manifest.json` và `web/public/data/ml_models.json`, đề xuất tag
-      `course-v20261204.3`, không chạy crawl mới trong lúc làm đồ án.
+      `course-v20261204.7`, không chạy crawl mới trong lúc làm đồ án.
       Verify: đọc manifest, so khớp checksum.
 - [ ] **P0.2 Audit và đồng bộ số liệu** — rà `README.md`, `docs/ml/README.md`,
       `web/GAPS.md`, `docs/upgrade/GATE_REPORT.md`; tìm số cũ (`v20261106.5`,
       `v20261106.9`, `42/42`, `6 trang`, `79 BT results`); cập nhật về
-      `v20261204.3` hoặc gắn nhãn *historical*.
+      `v20261204.7` hoặc gắn nhãn *historical*.
       Verify: grep không còn số cũ chưa gắn nhãn.
 - [ ] **P0.3 Bộ báo cáo tái lập** — tạo `reports/` (hoặc `docs/course/`) + script đọc
       artifact sinh: baseline vs challenger, event study + CI + sensitivity,
@@ -230,8 +230,8 @@ git diff --check
 
 ### Trạng thái máy này (đã kiểm 2026-12-06)
 
-- Snapshot trong `data/verified/manifest.json`: `v20261204.3`.
-- Commit run hiện tại: `run_20261205T062433Z_0cd3e787`.
+- Snapshot trong `data/verified/manifest.json`: `v20261204.7`.
+- Commit run hiện tại: `run_20261206T052914Z_a3056b2b`.
 - `ml_models.json` schema `2.3`; 4 model card đúng ID; forecast publish = `growth_persistence`.
 - `acceptance_check --contracts-only` → overall FAIL, **toàn bộ do môi trường local**:
   - `adjusted_close_contract`: thiếu `TIINGO_API_KEY` → 4 dòng adjusted close ở trạng thái *unverified*.

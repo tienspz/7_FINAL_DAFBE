@@ -55,7 +55,7 @@ Cùng một bộ fold được dùng cho mọi ứng viên Ridge/Lasso và cho c
 
 **Khoảng dự báo.** Dùng phân vị thực nghiệm 80% của `|residual|` ngoài mẫu trong log space (`method="higher"`), không giả định phân phối chuẩn. Khoảng được tính từ phần dư của **baseline carry-forward** — đúng mô hình được xuất bản — và coverage backtest được báo cáo thay vì tuyên bố 80% trên lý thuyết.
 
-**Kết quả snapshot `v20261106.9`:**
+**Kết quả snapshot `v20261204.7`:**
 
 | Hạng mục | Kết quả |
 |---|---|
@@ -84,7 +84,7 @@ Hệ số dương lớn nhất trong mẫu: CapEx intensity, biên hoạt độn
 ### 2.3 Ngày bất thường quanh sự kiện AI — `anomaly_detection`
 
 - **Đặc trưng ngày**: lợi suất, biên độ trong ngày `(high−low)/close`, thay đổi log khối lượng, độ biến động 5 phiên.
-- **Mô hình**: `IsolationForest(n_estimators=200, contamination=0.05, random_state=seed)` fit riêng cho từng mã trên 1.486 phiên.
+- **Mô hình**: `IsolationForest(n_estimators=200, contamination=0.05, random_state=seed)` fit riêng cho từng mã trên 1.505 phiên.
 - **Kiểm định làm giàu**: mỗi sự kiện AI ánh xạ vào phiên giao dịch gần nhất; "trúng" nếu trong cửa sổ ±1 phiên có ngày bị gắn cờ. So sánh với phân phối hoán vị 10.000 lần.
 - **Baseline bắt buộc**: top 5% `|daily return|`. Kết quả: Isolation Forest **6/18**, baseline cũng **6/18**; McNemar **p = 1,0** → `not_better_than_naive`. Permutation p của IF là 0,0112, nhưng không đủ để nói IF tốt hơn baseline đơn giản.
 - **Diễn giải**: giá trị của IF là xếp hạng mức bất thường, không phải phát hiện sự kiện nhân quả. n=18 sự kiện là mẫu rất nhỏ.
@@ -105,12 +105,12 @@ Hệ số dương lớn nhất trong mẫu: CapEx intensity, biên hoạt độn
 - **Event day**: phiên giao dịch đầu tiên sau `published_date`. Vì dữ liệu sự kiện chỉ có ngày, không có giờ, artifact chạy thêm **sensitivity next-session** (dời một phiên) để mô phỏng tin công bố sau giờ đóng cửa.
 - **Cửa sổ CAR**: `[-1,+1]`, `[-5,+5]`, `[0,+20]`; placebo 1.000 lần rút ngày ngẫu nhiên cùng mã, p một phía, Holm cho 3 cửa sổ.
 - **Khoảng tin cậy**: bootstrap percentile 2.000 lần cho CAR trung bình; CI 95% được báo cáo trong artifact và UI.
-- **Kết quả snapshot `v20261204.3`**: 18/18 sự kiện dùng được. CAR `[-1,+1]` trung bình **+1,53%**, trung vị +0,96%, 66,7% dương; placebo p = **0,004**, Holm = **0,012**; CI 95% **[-0,45%; +3,47%]**. Tập không chồng lấn 13/18 sự kiện: CAR trung bình +1,66%, p = 0,007, Holm = 0,021.
+- **Kết quả snapshot `v20261204.7`**: 18/18 sự kiện dùng được. CAR `[-1,+1]` trung bình **+1,53%**, trung vị +0,96%, 66,7% dương; placebo p = **0,004**, Holm = **0,012**; CI 95% **[-0,45%; +3,47%]**. Tập không chồng lấn 13/18 sự kiện: CAR trung bình +1,66%, p = 0,007, Holm = 0,021.
 - **Độ nhạy**: dời sự kiện thêm một phiên, CAR `[-1,+1]` đổi thành **−0,46%**, p = **0,796**, Holm = 1,0. Vì vậy kết quả same-day **không robust** với quy ước ngày; phải đọc cả hai cột và không coi p = 0,004 là phát hiện độc lập.
 - **Benchmark QQQ**: CAR trung bình +0,99%, p = 0,019, cùng dấu với SPY nhưng nhỏ hơn; không thay đổi kết luận thận trọng.
 - **Category aggregate**: chỉ để mô tả; mỗi nhóm 1–10 sự kiện, CI rất rộng, không kiểm định riêng.
 
-## 3. Kết quả snapshot `v20261204.3`
+## 3. Kết quả snapshot `v20261204.7`
 
 | Hạng mục | Kết quả | Diễn giải |
 |---|---|---|

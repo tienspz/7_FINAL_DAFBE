@@ -1,51 +1,115 @@
 # Course project state — AICOR
 
-Snapshot: `v20261204.3` · data as of `2026-12-04` · commit run `run_20261205T062433Z_0cd3e787`
+Snapshot đang khoá: **`v20261204.7`** · data as of `2026-12-04` · run `run_20261206T052914Z_a3056b2b`
+Freeze ngày 2026-12-06 · tag đề xuất: **`course-v20261204.7`** (chưa tạo; cần người dùng xác nhận trước khi `git tag`/push tag).
+Lịch sử freeze: `v20261204.6` (Iteration 1) → bot `data-crawl` đẩy `v20261204.7` với **số liệu ML y hệt** (Iteration 3).
 
-Ghi vào file này sau **mỗi** iteration: chỉ ghi việc đã verify được.
+Ghi vào file này sau **mỗi** iteration, chỉ ghi việc đã verify được.
 
 ---
 
 ## Iteration log
 
-### Iteration 0 — khởi tạo
-- Task: tạo state file cho loop Builder/Reviewer (`docs/agent/course-project-prompt.md`).
-- Đã làm: thêm `docs/agent/course-project-prompt.md` + `docs/agent/course-project-state.md`.
-- Verify:
-  - `python -c` đọc `data/verified/manifest.json` → `snapshot_version = v20261204.3`.
-  - `python -c` đọc `web/public/data/ml_models.json` → schema `2.3`, 4 card ID đúng.
-  - `python -m scripts.acceptance_check --contracts-only` → FAIL, 3 contract, cả 3 là lỗi môi trường local (xem dưới).
-- Kết quả: chưa có thay đổi code/artifact; baseline verification đã ghi nhận.
-- Tiếp theo: P0.1 (freeze + checksum) rồi P0.2 (audit số cũ).
+### Iteration 1 — P0.1 Freeze snapshot ✅
+- **Task**: chốt artifact ở `v20261204.6`, ghi checksum, đề xuất tag. _(Bị thay bởi `v20261204.7` — xem Iteration 3; các số liệu bên dưới không đổi.)_
+- **Đã làm**: đọc `data/verified/manifest.json` và `web/public/data/ml_models.json`; `sha256sum` cả hai (bảng dưới); đối chiếu checksum nội bộ của manifest; không chạy crawl.
+- **Verify**:
+  - `sha256sum` (dạng LF đã commit) → `manifest.json` `4ddad037…`, `ml_models.json` `74843d50…`; `web/public/data/manifest.json` trùng khít `data/verified/manifest.json`.
+  - Manifest ghi đúng `checksums["ml_models.json"] = sha256:74843d501452…` ⇒ checksum nội bộ khớp file.
+  - Cả ba artifact đều `snapshot_version = v20261204.6`, `data_as_of = 2026-12-04`, `generated_at = 2026-12-06T05:19:55Z`.
+- **Kết quả**: snapshot đã freeze; số liệu dùng cho báo cáo lấy đúng bộ file này.
+- **Tiếp theo**: P0.2.
+
+### Iteration 2 — P0.2 Rà số liệu cũ trong README và docs ✅
+- **Task**: tìm số cũ còn sót, cập nhật hoặc gắn nhãn *historical*.
+- **Verify**: `grep -rn "v2026\|42/42\|295\|79 test\|6 trang" --include=*.md`; đối chiếu từng con số với artifact hiện tại.
+- **Kết quả**: chi tiết ở mục "P0.2 — phát hiện và xử lý" bên dưới.
+- **Tiếp theo**: P0.3 (bộ báo cáo tái lập từ artifact).
+
+### Iteration 3 — Re-freeze trên `v20261204.7` ✅
+- **Bối cảnh**: trong lúc chờ push, bot `data-crawl` đẩy commit `556d23b` (snapshot `v20261204.7`, run `run_20261206T052914Z_a3056b2b`, `generated_at = 2026-12-06T05:31:36Z`).
+- **Đã làm**: fetch + rebase commit tài liệu lên `origin/main`; tính lại `sha256sum`; đối chiếu toàn bộ số liệu ML giữa `.6` và `.7`; đổi nhãn snapshot hiện tại trong 5 file docs sang `.7`.
+- **Verify**:
+  - `data_as_of` vẫn `2026-12-04`; event study CAR `[-1,+1]` mean 0,015274, CI [-0,004508; 0,034704], next-session −0,004584, QQQ 0,009862; `usable_event_count` 18; anomaly 6/18, `p = 0,011`, lift 2,9471; cluster k=3, silhouette 0,5639, 81 quan sát; forecast publish `growth_persistence` (GOOGL 141.889,617 / MSFT 96.555,961) — **không đổi một số nào**.
+  - `trading_days = 1505` cho cả hai mã ⇒ mục §2.3 (`1.505 phiên`) vẫn đúng.
+  - `python -m scripts.rebuild_ml --check` → `ML artifact is current: v20261204.7`.
+- **Kết quả**: chỉ có snapshot label, run id và checksum thay đổi; nội dung phân tích giữ nguyên.
+- **Tiếp theo**: push commit tài liệu, xác nhận CI.
+
+### Iteration 0 — khởi tạo (2026-12-06)
+- Tạo `docs/agent/course-project-prompt.md` + state file này. Baseline verification ghi ở các mục dưới.
 
 ---
 
-## Backend facts đã verify
+## Snapshot freeze — checksums (sha256)
+
+Checksum ghi theo **dạng đã commit (LF)** — cách chuẩn để kiểm trên Windows (CRLF trong working tree làm `sha256sum` file lệch):
+
+| File | sha256 (LF, `git show HEAD:<path> \| sha256sum`) |
+| --- | --- |
+| `data/verified/manifest.json` | `4ddad0370381d814e95880ec640de41a1610917e69b40623dd6d3b9e89298584` |
+| `web/public/data/manifest.json` | `4ddad0370381d814e95880ec640de41a1610917e69b40623dd6d3b9e89298584` (giống hệt bản verified) |
+| `web/public/data/ml_models.json` | `74843d50145276b59947f3536de4c99ab5049353ac31d5148eea4d9857c85342` (trùng `checksums["ml_models.json"]` trong manifest) |
+
+Đối chiếu nội bộ: cả 12 entry trong `manifest.checksums` khớp khi hash theo LF (đã kiểm hết, không chỉ `ml_models.json`).
+
+Checksum của lần freeze trước (`v20261204.6`): giá trị đã ghi nhận lúc đó là manifest `5d2620d5df42768ae40266876fda790efb68f3d0e40b7af77b67e382c3410710`,
+ml_models `0faf1f9a2353187bd4afab35e15765483ddea56e5dffdec727e53b1615eadf42`; hai bản `.6` đã bị commit bot ghi đè nên không còn tái lập được, chỉ giữ mốc run `run_20261206T051726Z_8ee456e5`.
+
+Kiểm lại bất cứ lúc nào: `git show HEAD:data/verified/manifest.json | sha256sum`,
+`git show HEAD:web/public/data/ml_models.json | sha256sum`,
+hoặc `python -m scripts.rebuild_ml --check` (kỳ vọng: `ML artifact is current: v20261204.7`).
+
+---
+
+## Facts đã verify trên `v20261204.7`
 
 | Mục | Giá trị | Nguồn |
 | --- | --- | --- |
-| Snapshot | `v20261204.3` | `data/verified/manifest.json` |
+| Snapshot / data as of | `v20261204.7` / `2026-12-04` | `data/verified/manifest.json` |
+| Generated at | `2026-12-06T05:31:36Z` | manifest |
 | Schema ML | `2.3` | `web/public/data/ml_models.json` |
 | Model card | `revenue_forecast`, `investment_growth`, `anomaly_detection`, `segment_clustering` | `model_cards[]` |
-| Forecast publish | `growth_persistence` | `pipeline/ml/models.py`, `scripts/acceptance_check.py` |
-| ML status | `experimental` | `ml_models.json` |
+| Forecast publish | `growth_persistence` (MAE log 0,016073; MAPE 1,59%) | artifact |
+| ML status | `experimental` | artifact |
+| Row counts | facts 4.677 · filings 48 · prices 6.040 · segments 461 · quarters 38 · AI events 18 · ML forecasts 2 · anomaly days 152 · event-study events 18 | manifest |
+| Quality | `missing_metric_cells=0`, `low_metric_cells=34`, `excluded_quarters=16`, `verified_ratio=1.0` | manifest |
+| Test suite (local) | **295 passed, 2 skipped** (144,64 s) | `python -m pytest -q` |
+
+---
+
+## P0.2 — phát hiện và xử lý
+
+| File | Số cũ | Xử lý |
+| --- | --- | --- |
+| `README.md` (mục Nghiệm thu) | `v20261106.5`, `42/42`, `79 kết quả BT`, prices 5.964 | Thêm dòng snapshot hiện tại (`v20261204.7`, run `run_20261206T052914Z_a3056b2b`) và gắn nhãn **bản ghi acceptance lịch sử** cho khối số cũ (gắn với `docs/evidence/acceptance_2026-11-06.json`); không xoá số, không dán nhãn mới cho bằng chứng cũ |
+| `docs/ml/README.md` §2.1 | `v20261106.9` | → `v20261204.7` (số MAE/MAPE/coverage/dự báo trong bảng khớp artifact hiện tại) |
+| `docs/ml/README.md` §2.3 | `1.486 phiên` | → `1.505 phiên` (`anomalies.companies[*].trading_days = 1505`) |
+| `docs/ml/README.md` §2.5, §3 | `v20261204.3` | → `v20261204.7` (CAR +1,53%, p 0,004, CI [-0,45; +3,47], next-session −0,46% p 0,796, QQQ +0,99% p 0,019, 13/18 đều không đổi) |
+| `docs/upgrade/GATE_REPORT.md` | khối cập nhật ghi `v20261204.3` | Thêm dòng trạng thái 2026-12-06: snapshot `v20261204.7`, số event study không đổi; `295 passed, 2 skipped` vẫn đúng nên giữ |
+| `docs/agent/*` | `v20261204.3`, run cũ | → `v20261204.7`, `run_20261206T052914Z_a3056b2b` |
+| `docs/plans/**` | `v20261105.x` … `v20261127.x`, `42/42`, `79 tests` | **Giữ nguyên**: đây là bản ghi kế hoạch có ngày, mỗi câu gắn với run/snapshot cụ thể; sửa số sẽ làm sai bằng chứng lịch sử |
+| `docs/evidence/**` | — | Không đụng (ràng buộc bất khả xâm phạm) |
+
+Chưa xử lý (ngoài phạm vi README + docs): `web/GAPS.md` mục 4–6, `web/PROGRESS.md`,
+`docs/FRONTEND_BRIEF.md` §8 "6 trang" — các câu này mô tả đúng phạm vi 6 trang của sản phẩm,
+không phải số liệu artifact, nên không sửa.
+
+---
 
 ## Lỗi môi trường đã biết (không phải regression)
 
 1. `adjusted_close_contract` — thiếu `TIINGO_API_KEY`; 4 dòng adjusted close là `unverified`.
-2. `run_audit_trail` — thiếu `data/raw/runs/run_20261205T062433Z_0cd3e787` (gitignored, cần crawl local).
-3. `sqlite_handoff` — `data/db/aicor.sqlite` build từ `v20261106.9`; cần chạy pipeline local để thay.
+2. `run_audit_trail` — thiếu `data/raw/runs/<run_id>` (gitignored, cần crawl local).
+3. `sqlite_handoff` — `data/db/aicor.sqlite` build từ snapshot cũ; cần chạy pipeline local để thay.
+
+---
 
 ## Việc còn mở
 
-- P0.1 … P0.6 (xem checklist trong `docs/agent/course-project-prompt.md`).
-
-## Đã đóng
-
-- Chart "Khoảng dự báo" trên `/ml` ở 390px: tên trục y đè legend, nhãn trục x bị cắt
-  (`web/src/pages/ML/index.tsx`, `intervalChart` + `forecastChart`). Kiểm lại ở 390×844
-  và 1200×900: tên trục y xoay 90° tách khỏi tick label và legend, nhãn quý
-  "Q1 2025"…"Q4 2026" không bị cắt, `scrollWidth` 375 < 390.
-- Rà các biểu đồ còn lại của `/ml` ở 390px: biểu đồ hệ số hồi quy bị cắt tên trục x
-  `pp / 1 độ lệch chuẩn` ở mép phải — đã chuyển về giữa dưới trục. Biểu đồ bất thường
-  theo tháng và 3 histogram placebo không có nhãn bị cắt hay đè legend, không sửa.
+- P0.3 bộ báo cáo tái lập (`reports/` hoặc `docs/course/`, sinh từ artifact bằng script).
+- P0.4 khung báo cáo học thuật `docs/course/REPORT.md`.
+- P0.5 demo hardening (`/`, `/ml`, `/methodology` 200; Vercel vẫn thiếu secret).
+- P0.6 final verification (đã có sẵn baseline: pytest 295 passed, typecheck/test/build/e2e xanh).
+- Tag `course-v20261204.7`: đã đề xuất, **chưa tạo**.
+- Đã đóng: chart "Khoảng dự báo" + chart hệ số hồi quy trên `/ml` ở 390px (commit `af5132a`, `7bc2491`).
