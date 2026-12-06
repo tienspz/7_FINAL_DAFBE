@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.2",
+  "schema_version": "2.3",
   "snapshot_version": "v20261204.5",
   "generated_at": "2026-12-06T03:20:16Z",
   "data_as_of": "2026-12-04",
@@ -19,7 +19,8 @@
     "anomaly_flagged_days": 152,
     "segment_observations": 81,
     "segment_clusters": 3,
-    "event_study_events": 18
+    "event_study_events": 18,
+    "event_study_usable_events": 18
   },
   "inputs": {
     "rows": {
@@ -36,11 +37,12 @@
       "ai_analysis.json": "e099af0727259d52b0d28bb80bcacf189289e08ef7810216eb783c7f675cba13",
       "prices/MSFT.json": "16a1d5cfe3440504d83dcaae590389693f88dab5653890feaa0a0e25732aaee6",
       "prices/GOOGL.json": "dbdad08f1bfca7ddeff5f21825381ce51cff75cb3dbd4a49321ff74656ebd56f",
-      "prices/SPY.json": "dc2bcf8c277961a747b3526bc343845bccb3a013a73cce75aedd9f83b7eca455"
+      "prices/SPY.json": "dc2bcf8c277961a747b3526bc343845bccb3a013a73cce75aedd9f83b7eca455",
+      "prices/QQQ.json": "63ca12e22a723785160bfed5510107bc9da25873bb898bb5b2b2899b02d02945"
     }
   },
   "environment": {
-    "python": "3.14.10",
+    "python": "3.14.7",
     "scikit_learn": "1.8.0",
     "numpy": "2.4.6",
     "pandas": "3.0.3",
@@ -2170,6 +2172,11 @@
       "return_definition": "simple_daily_return_on_adjusted_close",
       "event_date_rule": "first_trading_session_on_or_after_published_date"
     },
+    "inference": {
+      "ci95_method": "bootstrap_percentile",
+      "ci95_iterations": 2000,
+      "ci95_seed": 20261109
+    },
     "estimation_window": {
       "start": -120,
       "end": -21,
@@ -2181,6 +2188,7 @@
       "0,+20"
     ],
     "available": true,
+    "usable": true,
     "event_count": 18,
     "usable_event_count": 18,
     "events": [
@@ -2496,19 +2504,25 @@
         "n": 18,
         "mean": 0.015274,
         "median": 0.009564,
-        "positive_share": 0.6667
+        "positive_share": 0.6667,
+        "ci95_low": -0.004507,
+        "ci95_high": 0.034704
       },
       "-5,+5": {
         "n": 18,
         "mean": 0.003237,
         "median": -0.015148,
-        "positive_share": 0.4444
+        "positive_share": 0.4444,
+        "ci95_low": -0.025642,
+        "ci95_high": 0.033609
       },
       "0,+20": {
         "n": 18,
         "mean": -0.001366,
         "median": -0.015467,
-        "positive_share": 0.3333
+        "positive_share": 0.3333,
+        "ci95_low": -0.035962,
+        "ci95_high": 0.038505
       }
     },
     "placebo": {
@@ -2744,19 +2758,25 @@
           "n": 13,
           "mean": 0.016553,
           "median": 0.014518,
-          "positive_share": 0.6154
+          "positive_share": 0.6154,
+          "ci95_low": -0.007702,
+          "ci95_high": 0.040802
         },
         "-5,+5": {
           "n": 13,
           "mean": -0.003862,
           "median": -0.021394,
-          "positive_share": 0.3846
+          "positive_share": 0.3846,
+          "ci95_low": -0.03698,
+          "ci95_high": 0.031036
         },
         "0,+20": {
           "n": 13,
           "mean": -0.015035,
           "median": -0.013827,
-          "positive_share": 0.3077
+          "positive_share": 0.3077,
+          "ci95_low": -0.052285,
+          "ci95_high": 0.019069
         }
       },
       "placebo": {
@@ -2957,7 +2977,411 @@
       "Market model một nhân tố (SPY) bỏ qua beta biến thiên và tin tức ngành.",
       "Cửa sổ [0,+20] dài, dễ hấp thụ các sự kiện khác; đây là phân tích exploratory.",
       "Placebo chỉ so sánh với phân bố CAR của chính hai mã này, không phải kiểm định nhân quả.",
-      "p đã hiệu chỉnh Holm cho 3 cửa sổ, nhưng vẫn chưa hiệu chỉnh cho các phân tích khác trong dự án."
+      "p đã hiệu chỉnh Holm cho 3 cửa sổ, nhưng vẫn chưa hiệu chỉnh cho các phân tích khác trong dự án.",
+      "Ngày sự kiện là phiên đầu tiên sau published_date; nếu tin công bố sau giờ đóng cửa, phản ứng thực tế ở phiên kế tiếp. Xem sensitivity.next_session.",
+      "Khoảng tin cậy 95% bootstrap cho CAR trung bình; nếu khoảng chứa 0 thì chưa đủ bằng chứng về phản ứng dương.",
+      "Category aggregate có n rất nhỏ (1-10 sự kiện/nhóm); chỉ để mô tả, không kiểm định."
+    ],
+    "sensitivity": {
+      "available": true,
+      "rule": "shift_event_one_trading_session_forward",
+      "reason": "Kiểm tra độ nhạy khi tin được công bố sau giờ đóng cửa: phản ứng thực tế rơi vào phiên giao dịch kế tiếp.",
+      "study": {
+        "available": true,
+        "reason": null,
+        "benchmark": "SPY",
+        "event_date_rule": "trading_session_after_first_session_on_or_after_published_date",
+        "event_count": 18,
+        "usable_event_count": 18,
+        "summary": {
+          "-1,+1": {
+            "n": 18,
+            "mean": -0.004584,
+            "median": -0.005526,
+            "positive_share": 0.4444,
+            "ci95_low": -0.016549,
+            "ci95_high": 0.007079
+          },
+          "-5,+5": {
+            "n": 18,
+            "mean": -0.004352,
+            "median": -0.021431,
+            "positive_share": 0.4444,
+            "ci95_low": -0.032419,
+            "ci95_high": 0.024331
+          },
+          "0,+20": {
+            "n": 18,
+            "mean": 0.002685,
+            "median": -0.004389,
+            "positive_share": 0.4444,
+            "ci95_low": -0.03082,
+            "ci95_high": 0.039688
+          }
+        },
+        "placebo": {
+          "available": true,
+          "iterations": 1000,
+          "events_per_draw": 18,
+          "windows": {
+            "-1,+1": {
+              "observed": -0.004584,
+              "p_value": 0.7962,
+              "p_value_holm": 1.0,
+              "null_mean": -0.000337,
+              "null_p05": -0.009234,
+              "null_p95": 0.008156
+            },
+            "-5,+5": {
+              "observed": -0.004352,
+              "p_value": 0.5754,
+              "p_value_holm": 1.0,
+              "null_mean": -0.002185,
+              "null_p05": -0.01879,
+              "null_p95": 0.015247
+            },
+            "0,+20": {
+              "observed": 0.002685,
+              "p_value": 0.3047,
+              "p_value_holm": 0.9141,
+              "null_mean": -0.004648,
+              "null_p05": -0.027308,
+              "null_p95": 0.018685
+            }
+          }
+        },
+        "independence": {
+          "available": true,
+          "event_count": 13,
+          "summary": {
+            "-1,+1": {
+              "n": 13,
+              "mean": -0.004102,
+              "median": -0.005287,
+              "positive_share": 0.4615,
+              "ci95_low": -0.018548,
+              "ci95_high": 0.009187
+            },
+            "-5,+5": {
+              "n": 13,
+              "mean": -0.008296,
+              "median": -0.025367,
+              "positive_share": 0.3846,
+              "ci95_low": -0.039587,
+              "ci95_high": 0.024589
+            },
+            "0,+20": {
+              "n": 13,
+              "mean": -0.006939,
+              "median": -0.004001,
+              "positive_share": 0.4615,
+              "ci95_low": -0.039924,
+              "ci95_high": 0.026388
+            }
+          },
+          "placebo": {
+            "-1,+1": {
+              "p_value": 0.7443,
+              "p_value_holm": 1.0
+            },
+            "-5,+5": {
+              "p_value": 0.7003,
+              "p_value_holm": 1.0
+            },
+            "0,+20": {
+              "p_value": 0.5465,
+              "p_value_holm": 1.0
+            }
+          }
+        }
+      },
+      "comparison": {
+        "near_window": "-1,+1",
+        "mean_same_day": 0.015274,
+        "mean_next_session": -0.004584,
+        "mean_delta": -0.019858,
+        "p_same_day": 0.004,
+        "p_next_session": 0.7962,
+        "sign_flip": true,
+        "p_crosses_0_05": true,
+        "verdict": "sensitive",
+        "verdict_text": "Kết quả đổi dấu hoặc mất ý nghĩa khi dời ngày sự kiện một phiên; không nên đọc kết quả same-day như một phát hiện độc lập."
+      }
+    },
+    "benchmark_sensitivity": {
+      "available": true,
+      "benchmark": "QQQ",
+      "reason": "Kiểm tra độ nhạy của market model khi đổi benchmark.",
+      "study": {
+        "available": true,
+        "reason": null,
+        "benchmark": "QQQ",
+        "event_date_rule": "first_trading_session_on_or_after_published_date",
+        "event_count": 18,
+        "usable_event_count": 18,
+        "summary": {
+          "-1,+1": {
+            "n": 18,
+            "mean": 0.009862,
+            "median": 0.009722,
+            "positive_share": 0.6111,
+            "ci95_low": -0.007559,
+            "ci95_high": 0.027416
+          },
+          "-5,+5": {
+            "n": 18,
+            "mean": -0.008819,
+            "median": -0.022318,
+            "positive_share": 0.3889,
+            "ci95_low": -0.034832,
+            "ci95_high": 0.018603
+          },
+          "0,+20": {
+            "n": 18,
+            "mean": -0.007822,
+            "median": -0.014811,
+            "positive_share": 0.2778,
+            "ci95_low": -0.043968,
+            "ci95_high": 0.034903
+          }
+        },
+        "placebo": {
+          "available": true,
+          "iterations": 1000,
+          "events_per_draw": 18,
+          "windows": {
+            "-1,+1": {
+              "observed": 0.009862,
+              "p_value": 0.019,
+              "p_value_holm": 0.057,
+              "null_mean": -0.000123,
+              "null_p05": -0.008045,
+              "null_p95": 0.007523
+            },
+            "-5,+5": {
+              "observed": -0.008819,
+              "p_value": 0.7842,
+              "p_value_holm": 1.0,
+              "null_mean": -0.00164,
+              "null_p05": -0.016572,
+              "null_p95": 0.013383
+            },
+            "0,+20": {
+              "observed": -0.007822,
+              "p_value": 0.6224,
+              "p_value_holm": 1.0,
+              "null_mean": -0.003769,
+              "null_p05": -0.024787,
+              "null_p95": 0.01833
+            }
+          }
+        },
+        "independence": {
+          "available": true,
+          "event_count": 13,
+          "summary": {
+            "-1,+1": {
+              "n": 13,
+              "mean": 0.009983,
+              "median": 0.011381,
+              "positive_share": 0.6154,
+              "ci95_low": -0.01156,
+              "ci95_high": 0.03126
+            },
+            "-5,+5": {
+              "n": 13,
+              "mean": -0.01978,
+              "median": -0.025814,
+              "positive_share": 0.3077,
+              "ci95_low": -0.044076,
+              "ci95_high": 0.007008
+            },
+            "0,+20": {
+              "n": 13,
+              "mean": -0.020701,
+              "median": -0.021425,
+              "positive_share": 0.2308,
+              "ci95_low": -0.055859,
+              "ci95_high": 0.015604
+            }
+          },
+          "placebo": {
+            "-1,+1": {
+              "p_value": 0.043,
+              "p_value_holm": 0.129
+            },
+            "-5,+5": {
+              "p_value": 0.959,
+              "p_value_holm": 1.0
+            },
+            "0,+20": {
+              "p_value": 0.8811,
+              "p_value_holm": 1.0
+            }
+          }
+        }
+      },
+      "comparison": {
+        "near_window": "-1,+1",
+        "mean_primary": 0.015274,
+        "mean_alternative": 0.009862,
+        "mean_delta": -0.005412,
+        "p_primary": 0.004,
+        "p_alternative": 0.019,
+        "same_sign": true
+      }
+    },
+    "categories": [
+      {
+        "category": "infrastructure",
+        "event_count": 3,
+        "summary": {
+          "-1,+1": {
+            "n": 3,
+            "mean": 0.021127,
+            "median": 0.002923,
+            "positive_share": 0.6667,
+            "ci95_low": -0.000383,
+            "ci95_high": 0.060842
+          },
+          "-5,+5": {
+            "n": 3,
+            "mean": -0.011051,
+            "median": -0.038422,
+            "positive_share": 0.3333,
+            "ci95_low": -0.055923,
+            "ci95_high": 0.061193
+          },
+          "0,+20": {
+            "n": 3,
+            "mean": 0.06142,
+            "median": 0.090706,
+            "positive_share": 0.6667,
+            "ci95_low": -0.134832,
+            "ci95_high": 0.228387
+          }
+        }
+      },
+      {
+        "category": "model_launch",
+        "event_count": 10,
+        "summary": {
+          "-1,+1": {
+            "n": 10,
+            "mean": 0.009263,
+            "median": 0.002024,
+            "positive_share": 0.5,
+            "ci95_low": -0.021482,
+            "ci95_high": 0.040559
+          },
+          "-5,+5": {
+            "n": 10,
+            "mean": -0.004725,
+            "median": -0.027881,
+            "positive_share": 0.3,
+            "ci95_low": -0.045625,
+            "ci95_high": 0.04154
+          },
+          "0,+20": {
+            "n": 10,
+            "mean": -0.022766,
+            "median": -0.019137,
+            "positive_share": 0.1,
+            "ci95_low": -0.049409,
+            "ci95_high": 0.008798
+          }
+        }
+      },
+      {
+        "category": "partnership",
+        "event_count": 2,
+        "summary": {
+          "-1,+1": {
+            "n": 2,
+            "mean": 0.013033,
+            "median": 0.013033,
+            "positive_share": 1.0,
+            "ci95_low": 0.005051,
+            "ci95_high": 0.021016
+          },
+          "-5,+5": {
+            "n": 2,
+            "mean": -0.001074,
+            "median": -0.001074,
+            "positive_share": 0.5,
+            "ci95_low": -0.012801,
+            "ci95_high": 0.010653
+          },
+          "0,+20": {
+            "n": 2,
+            "mean": -0.023462,
+            "median": -0.023462,
+            "positive_share": 0.5,
+            "ci95_low": -0.100698,
+            "ci95_high": 0.053773
+          }
+        }
+      },
+      {
+        "category": "platform_launch",
+        "event_count": 1,
+        "summary": {
+          "-1,+1": {
+            "n": 1,
+            "mean": 0.008086,
+            "median": 0.008086,
+            "positive_share": 1.0,
+            "ci95_low": null,
+            "ci95_high": null
+          },
+          "-5,+5": {
+            "n": 1,
+            "mean": 0.01185,
+            "median": 0.01185,
+            "positive_share": 1.0,
+            "ci95_low": null,
+            "ci95_high": null
+          },
+          "0,+20": {
+            "n": 1,
+            "mean": 0.050009,
+            "median": 0.050009,
+            "positive_share": 1.0,
+            "ci95_low": null,
+            "ci95_high": null
+          }
+        }
+      },
+      {
+        "category": "product_launch",
+        "event_count": 2,
+        "summary": {
+          "-1,+1": {
+            "n": 2,
+            "mean": 0.042384,
+            "median": 0.042384,
+            "positive_share": 1.0,
+            "ci95_low": 0.014518,
+            "ci95_high": 0.070251
+          },
+          "-5,+5": {
+            "n": 2,
+            "mean": 0.064485,
+            "median": 0.064485,
+            "positive_share": 1.0,
+            "ci95_low": 0.023893,
+            "ci95_high": 0.105077
+          },
+          "0,+20": {
+            "n": 2,
+            "mean": 0.007862,
+            "median": 0.007862,
+            "positive_share": 0.5,
+            "ci95_low": -0.013827,
+            "ci95_high": 0.029552
+          }
+        }
+      }
     ]
   },
   "segment_clusters": {
@@ -4081,6 +4505,8 @@
     "Event study dùng market model một nhân tố (SPY) trên 18 sự kiện; CAR chỉ là tương quan quanh sự kiện, không phải nhân quả hay khuyến nghị đầu tư.",
     "Placebo dùng 1000 lần rút, mỗi lần 18 ngày ngẫu nhiên cùng mã; p-value một phía, đã hiệu chỉnh Holm cho 3 cửa sổ CAR.",
     "Chỉ 13/18 sự kiện không chồng lấn (> 20 phiên); CAR trên tập đó được báo cáo riêng.",
+    "Event study nhạy với quy ước ngày sự kiện: CAR [-1,+1] trung bình +1.53% (same-day, p=0.004) so với -0.46% (next-session, p=0.7962); không nên đọc kết quả same-day như một phát hiện độc lập.",
+    "Đổi benchmark sang QQQ: CAR [-1,+1] trung bình +0.99% so với +1.53% với SPY.",
     "Cụm mảng dựa trên 9 quý tăng trưởng mỗi mảng; không dùng để suy rộng ra ngoài mẫu."
   ]
 }

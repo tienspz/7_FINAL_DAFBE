@@ -30,7 +30,8 @@
     "financial_quarters": 38,
     "ai_events": 18,
     "ml_forecasts": 2,
-    "ml_anomaly_days": 152
+    "ml_anomaly_days": 152,
+    "ml_event_study_events": 18
   },
   "source_versions": {
     "yfinance": "1.7.0",
@@ -71,7 +72,7 @@
     "prices/MSFT.json": "sha256:16a1d5cfe3440504d83dcaae590389693f88dab5653890feaa0a0e25732aaee6",
     "prices/QQQ.json": "sha256:63ca12e22a723785160bfed5510107bc9da25873bb898bb5b2b2899b02d02945",
     "prices/SPY.json": "sha256:dc2bcf8c277961a747b3526bc343845bccb3a013a73cce75aedd9f83b7eca455",
-    "ml_models.json": "sha256:547aa2a53ae83d2fa30666a8fa4d160ad03306b11dcb01bd41d9e5b47e7697a8"
+    "ml_models.json": "sha256:ca39a5410d627ac102b82d423ad7418cb68c3cf14aac38bdd2adde581e6b5dde"
   },
   "run_id": "run_20261206T031755Z_642e661b"
 }
