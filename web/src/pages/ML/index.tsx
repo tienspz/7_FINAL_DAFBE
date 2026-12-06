@@ -286,8 +286,16 @@ export const MLPage: React.FC = () => {
         },
       },
       legend: { ...base.legend, show: false },
-      grid: { ...base.grid, left: '2%', right: '8%', top: '6%', bottom: '6%' },
-      xAxis: { ...base.xAxis, type: 'value', name: 'pp / 1 độ lệch chuẩn' },
+      // The unit used to be drawn at the axis end, where a narrow screen cut it
+      // in half; centre it under the ticks with room for the label row instead.
+      grid: { ...base.grid, left: '2%', right: '10%', top: '6%', bottom: '18%' },
+      xAxis: {
+        ...base.xAxis,
+        type: 'value',
+        name: 'pp / 1 độ lệch chuẩn',
+        nameLocation: 'middle',
+        nameGap: 22,
+      },
       yAxis: {
         ...base.yAxis,
         type: 'category',

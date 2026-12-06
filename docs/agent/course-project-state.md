@@ -46,3 +46,6 @@ Ghi vào file này sau **mỗi** iteration: chỉ ghi việc đã verify đượ
   (`web/src/pages/ML/index.tsx`, `intervalChart` + `forecastChart`). Kiểm lại ở 390×844
   và 1200×900: tên trục y xoay 90° tách khỏi tick label và legend, nhãn quý
   "Q1 2025"…"Q4 2026" không bị cắt, `scrollWidth` 375 < 390.
+- Rà các biểu đồ còn lại của `/ml` ở 390px: biểu đồ hệ số hồi quy bị cắt tên trục x
+  `pp / 1 độ lệch chuẩn` ở mép phải — đã chuyển về giữa dưới trục. Biểu đồ bất thường
+  theo tháng và 3 histogram placebo không có nhãn bị cắt hay đè legend, không sửa.
