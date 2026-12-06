@@ -1,8 +1,8 @@
 # Course project state — AICOR
 
 Nhãn khoá dữ liệu của đồ án: **`course-v20261204.7`** · tag đề xuất: **`course-v20261204.7`** (chưa tạo; cần người dùng xác nhận trước khi `git tag`/push tag).
-Artifact hiện tại: **`v20261204.9`** · data as of `2026-12-04` · run `run_20261206T060313Z_32f6fc45` · sinh lúc `2026-12-06T06:15:56Z`.
-Lịch sử artifact: `v20261204.6` → `.7` → `.8` → `.9`; số liệu ML không đổi qua bốn lần bot refresh.
+Artifact hiện tại: **`v20261204.10`** · data as of `2026-12-04` · run `run_20261206T065404Z_c16cf90f` · sinh lúc `2026-12-06T06:56:00Z`.
+Lịch sử artifact: `v20261204.6` → `.7` → `.8` → `.9` → `.10`; số liệu ML không đổi qua các lần bot refresh.
 
 Ghi vào file này sau **mỗi** iteration, chỉ ghi việc đã verify được.
 
@@ -56,7 +56,7 @@ Ghi vào file này sau **mỗi** iteration, chỉ ghi việc đã verify đượ
   - `REPORT.md` có đủ 8 mục + bảng GQM + bảng model card; không có placeholder (`TODO`/`TBD`/`{{`).
   - Số trong báo cáo khớp artifact `.8`: CAR +1,53% (CI [-0,45; +3,47], p 0,0040, Holm 0,012), next-session −0,46% p 0,7962, QQQ +0,99% p 0,0190, 13/18; anomaly 6/18 lift 2,9471 p 0,0110, baseline 6/18, McNemar 1,0; cluster k=3 silhouette 0,5639 ARI 0,845 p05 0,4277 trên 81 quan sát; forecast MAE log 0,0209 vs baseline 0,0161; growth MAE 2,36 pp vs 1,71; dự báo GOOGL 141.889,6 [139.098,7; 144.736,5], MSFT 96.556,0 [94.656,8; 98.493,3].
 - **Kết quả**: tài liệu học thuật và bộ báo cáo không thể lệch artifact mà không làm đỏ CI.
-- **Biến cố**: bot đẩy `v20261204.9` khi commit đang được rebase; `--check` báo stale đúng như thiết kế, nên đã sinh lại `reports/` + `REPORT.md` cho `.9`. Số ML không đổi (CAR +1,53%, 6/18, k=3, MAE log 0,0209), chỉ metadata/checksum thay đổi.
+- **Biến cố**: bot đẩy `v20261204.9` (rồi `.10`) khi commit đang được rebase; `--check` báo stale đúng như thiết kế, nên đã sinh lại `reports/` + `REPORT.md` cho artifact mới nhất. Số ML không đổi (CAR +1,53%, 6/18, k=3, MAE log 0,0209), chỉ metadata/checksum thay đổi.
 - **Tiếp theo**: P0.5 demo hardening, P0.6 final verification.
 
 ### Iteration 0 — khởi tạo (2026-12-06)
@@ -70,9 +70,9 @@ Checksum ghi theo **dạng đã commit (LF)** — cách chuẩn để kiểm tr�
 
 | File | sha256 (LF, `git show HEAD:<path> \| sha256sum`) |
 | --- | --- |
-| `data/verified/manifest.json` | `8a08e15a4598ed19f5fc6993b9e010e0812146b88ffc10c28b0fe712fb919c3a` |
-| `web/public/data/manifest.json` | `8a08e15a4598ed19f5fc6993b9e010e0812146b88ffc10c28b0fe712fb919c3a` (giống hệt bản verified) |
-| `web/public/data/ml_models.json` | `92eaa4a3796abb61d976c7d7f67d1fbd896eb31db2a99476d682d6f7d778e594` (trùng `checksums["ml_models.json"]` trong manifest) |
+| `data/verified/manifest.json` | `2abef97a23f8dba64c0852d6e742f254a2388591105f3b3f72e6dff5543ef53f` |
+| `web/public/data/manifest.json` | `2abef97a23f8dba64c0852d6e742f254a2388591105f3b3f72e6dff5543ef53f` (giống hệt bản verified) |
+| `web/public/data/ml_models.json` | `3dc472fea47b2a4c7870d717ad40c4f8c454a40c57c7986dd1b44492692ed308` (trùng `checksums["ml_models.json"]` trong manifest) |
 
 Đối chiếu nội bộ: cả 12 entry trong `manifest.checksums` khớp khi hash theo LF (đã kiểm hết, không chỉ `ml_models.json`).
 
@@ -83,10 +83,11 @@ Checksum các lần trước (giá trị ghi nhận lúc đó; các bản này �
 | `v20261204.6` | `5d2620d5df42768ae40266876fda790efb68f3d0e40b7af77b67e382c3410710` | `0faf1f9a2353187bd4afab35e15765483ddea56e5dffdec727e53b1615eadf42` |
 | `v20261204.7` | `4ddad0370381d814e95880ec640de41a1610917e69b40623dd6d3b9e89298584` | `74843d50145276b59947f3536de4c99ab5049353ac31d5148eea4d9857c85342` |
 | `v20261204.8` | `a9c167212648cc10fd25bf9507f745c40e42594daed4f03e7da60c4b2f34309b` | `6e048d7e6503a58f6ca905a1d26a79591c06b5be6dff0035ecf7b53b87b8d8f4` |
+| `v20261204.9` | `8a08e15a4598ed19f5fc6993b9e010e0812146b88ffc10c28b0fe712fb919c3a` | `92eaa4a3796abb61d976c7d7f67d1fbd896eb31db2a99476d682d6f7d778e594` |
 
 Kiểm lại bất cứ lúc nào: `git show HEAD:data/verified/manifest.json | sha256sum`,
 `git show HEAD:web/public/data/ml_models.json | sha256sum`,
-hoặc `python -m scripts.rebuild_ml --check` (kỳ vọng: `ML artifact is current: v20261204.9`).
+hoặc `python -m scripts.rebuild_ml --check` (kỳ vọng: `ML artifact is current: v20261204.10`).
 
 ---
 
