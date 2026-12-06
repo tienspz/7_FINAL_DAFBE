@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "snapshot_version": "v20261204.5",
-  "generated_at": "2026-12-06T03:20:16Z",
+  "snapshot_version": "v20261204.6",
+  "generated_at": "2026-12-06T05:19:55Z",
   "label_definitions": {
     "Reported": "Value taken directly from an SEC filing.",
     "Proxy": "R&D or CapEx used as a company-level proxy for AI investment; not AI-specific spend.",
@@ -6363,7 +6363,7 @@
       "n": 14,
       "alpha": 0.05,
       "decision": "exploratory",
-      "note": "Lag family=MSFT|revenue_growth_yoy|stock_return_quarter|lags0-4 (m=5); lag 0; n_eff=14; ADF x level p=0.1328115688775942, y level p=0.205380039992411; transformation=first_difference; n < 30: reference only; fragility=evaluated fragile=False; Holm lag family m=5 p_adj=1.0; Holm BT family m=5 p_adj=1.0; primary=bt; fragile=False",
+      "note": "Lag family=MSFT|revenue_growth_yoy|stock_return_quarter|lags0-4 (m=5); lag 0; n_eff=14; ADF x level p=0.1328115688775942, y level p=0.20537996871787662; transformation=first_difference; n < 30: reference only; fragility=evaluated fragile=False; Holm lag family m=5 p_adj=1.0; Holm BT family m=5 p_adj=1.0; primary=bt; fragile=False",
       "ticker": "MSFT",
       "x": "revenue_growth_yoy",
       "y": "stock_return_quarter",
@@ -6391,15 +6391,15 @@
           "n": 19,
           "regression": "c",
           "autolag": "AIC",
-          "statistic": -2.4986087047001218,
-          "p_value": 0.11581320903078601,
+          "statistic": -2.498669885404292,
+          "p_value": 0.11579829152457749,
           "stationary": false,
           "transformation": "first_difference",
-          "level_statistic": -2.202387592687575,
-          "level_p_value": 0.205380039992411,
+          "level_statistic": -2.2023877895862154,
+          "level_p_value": 0.20537996871787662,
           "level_stationary": false,
-          "differenced_statistic": -2.4986087047001218,
-          "differenced_p_value": 0.11581320903078601,
+          "differenced_statistic": -2.498669885404292,
+          "differenced_p_value": 0.11579829152457749,
           "differenced_stationary": false
         }
       },
@@ -6445,7 +6445,7 @@
       "n": 13,
       "alpha": 0.05,
       "decision": "exploratory",
-      "note": "Lag family=MSFT|revenue_growth_yoy|stock_return_quarter|lags0-4 (m=5); lag 1; n_eff=13; ADF x level p=0.1328115688775942, y level p=0.205380039992411; transformation=first_difference; n < 30: reference only; fragility=evaluated fragile=False; Holm lag family m=5 p_adj=1.0; Holm BT family m=5 p_adj=1.0; primary=bt; fragile=False",
+      "note": "Lag family=MSFT|revenue_growth_yoy|stock_return_quarter|lags0-4 (m=5); lag 1; n_eff=13; ADF x level p=0.1328115688775942, y level p=0.20537996871787662; transformation=first_difference; n < 30: reference only; fragility=evaluated fragile=False; Holm lag family m=5 p_adj=1.0; Holm BT family m=5 p_adj=1.0; primary=bt; fragile=False",
       "ticker": "MSFT",
       "x": "revenue_growth_yoy",
       "y": "stock_return_quarter",
@@ -6473,15 +6473,15 @@
           "n": 19,
           "regression": "c",
           "autolag": "AIC",
-          "statistic": -2.4986087047001218,
-          "p_value": 0.11581320903078601,
+          "statistic": -2.498669885404292,
+          "p_value": 0.11579829152457749,
           "stationary": false,
           "transformation": "first_difference",
-          "level_statistic": -2.202387592687575,
-          "level_p_value": 0.205380039992411,
+          "level_statistic": -2.2023877895862154,
+          "level_p_value": 0.20537996871787662,
           "level_stationary": false,
-          "differenced_statistic": -2.4986087047001218,
-          "differenced_p_value": 0.11581320903078601,
+          "differenced_statistic": -2.498669885404292,
+          "differenced_p_value": 0.11579829152457749,
           "differenced_stationary": false
         }
       },
@@ -6527,7 +6527,7 @@
       "n": 12,
       "alpha": 0.05,
       "decision": "exploratory",
-      "note": "Lag family=MSFT|revenue_growth_yoy|stock_return_quarter|lags0-4 (m=5); lag 2; n_eff=12; ADF x level p=0.1328115688775942, y level p=0.205380039992411; transformation=first_difference; n < 30: reference only; fragility=evaluated fragile=False; Holm lag family m=5 p_adj=1.0; Holm BT family m=5 p_adj=1.0; primary=bt; fragile=False",
+      "note": "Lag family=MSFT|revenue_growth_yoy|stock_return_quarter|lags0-4 (m=5); lag 2; n_eff=12; ADF x level p=0.1328115688775942, y level p=0.20537996871787662; transformation=first_difference; n < 30: reference only; fragility=evaluated fragile=False; Holm lag family m=5 p_adj=1.0; Holm BT family m=5 p_adj=1.0; primary=bt; fragile=False",
       "ticker": "MSFT",
       "x": "revenue_growth_yoy",
       "y": "stock_return_quarter",
@@ -6555,15 +6555,15 @@
           "n": 19,
           "regression": "c",
           "autolag": "AIC",
-          "statistic": -2.4986087047001218,
-          "p_value": 0.11581320903078601,
+          "statistic": -2.498669885404292,
+          "p_value": 0.11579829152457749,
           "stationary": false,
           "transformation": "first_difference",
-          "level_statistic": -2.202387592687575,
-          "level_p_value": 0.205380039992411,
+          "level_statistic": -2.2023877895862154,
+          "level_p_value": 0.20537996871787662,
           "level_stationary": false,
-          "differenced_statistic": -2.4986087047001218,
-          "differenced_p_value": 0.11581320903078601,
+          "differenced_statistic": -2.498669885404292,
+          "differenced_p_value": 0.11579829152457749,
           "differenced_stationary": false
         }
       },
@@ -6609,7 +6609,7 @@
       "n": 11,
       "alpha": 0.05,
       "decision": "exploratory",
-      "note": "Lag family=MSFT|revenue_growth_yoy|stock_return_quarter|lags0-4 (m=5); lag 3; n_eff=11; ADF x level p=0.1328115688775942, y level p=0.205380039992411; transformation=first_difference; n < 30: reference only; fragility=evaluated fragile=False; Holm lag family m=5 p_adj=1.0; Holm BT family m=5 p_adj=1.0; primary=bt; fragile=False",
+      "note": "Lag family=MSFT|revenue_growth_yoy|stock_return_quarter|lags0-4 (m=5); lag 3; n_eff=11; ADF x level p=0.1328115688775942, y level p=0.20537996871787662; transformation=first_difference; n < 30: reference only; fragility=evaluated fragile=False; Holm lag family m=5 p_adj=1.0; Holm BT family m=5 p_adj=1.0; primary=bt; fragile=False",
       "ticker": "MSFT",
       "x": "revenue_growth_yoy",
       "y": "stock_return_quarter",
@@ -6637,15 +6637,15 @@
           "n": 19,
           "regression": "c",
           "autolag": "AIC",
-          "statistic": -2.4986087047001218,
-          "p_value": 0.11581320903078601,
+          "statistic": -2.498669885404292,
+          "p_value": 0.11579829152457749,
           "stationary": false,
           "transformation": "first_difference",
-          "level_statistic": -2.202387592687575,
-          "level_p_value": 0.205380039992411,
+          "level_statistic": -2.2023877895862154,
+          "level_p_value": 0.20537996871787662,
           "level_stationary": false,
-          "differenced_statistic": -2.4986087047001218,
-          "differenced_p_value": 0.11581320903078601,
+          "differenced_statistic": -2.498669885404292,
+          "differenced_p_value": 0.11579829152457749,
           "differenced_stationary": false
         }
       },
@@ -6691,7 +6691,7 @@
       "n": 10,
       "alpha": 0.05,
       "decision": "exploratory",
-      "note": "Lag family=MSFT|revenue_growth_yoy|stock_return_quarter|lags0-4 (m=5); lag 4; n_eff=10; ADF x level p=0.1328115688775942, y level p=0.205380039992411; transformation=first_difference; n < 30: reference only; fragility=evaluated fragile=False; Holm lag family m=5 p_adj=1.0; Holm BT family m=5 p_adj=1.0; primary=bt; fragile=False",
+      "note": "Lag family=MSFT|revenue_growth_yoy|stock_return_quarter|lags0-4 (m=5); lag 4; n_eff=10; ADF x level p=0.1328115688775942, y level p=0.20537996871787662; transformation=first_difference; n < 30: reference only; fragility=evaluated fragile=False; Holm lag family m=5 p_adj=1.0; Holm BT family m=5 p_adj=1.0; primary=bt; fragile=False",
       "ticker": "MSFT",
       "x": "revenue_growth_yoy",
       "y": "stock_return_quarter",
@@ -6719,15 +6719,15 @@
           "n": 19,
           "regression": "c",
           "autolag": "AIC",
-          "statistic": -2.4986087047001218,
-          "p_value": 0.11581320903078601,
+          "statistic": -2.498669885404292,
+          "p_value": 0.11579829152457749,
           "stationary": false,
           "transformation": "first_difference",
-          "level_statistic": -2.202387592687575,
-          "level_p_value": 0.205380039992411,
+          "level_statistic": -2.2023877895862154,
+          "level_p_value": 0.20537996871787662,
           "level_stationary": false,
-          "differenced_statistic": -2.4986087047001218,
-          "differenced_p_value": 0.11581320903078601,
+          "differenced_statistic": -2.498669885404292,
+          "differenced_p_value": 0.11579829152457749,
           "differenced_stationary": false
         }
       },
@@ -6773,7 +6773,7 @@
       "n": 14,
       "alpha": 0.05,
       "decision": "exploratory",
-      "note": "Lag family=GOOGL|revenue_growth_yoy|stock_return_quarter|lags0-4 (m=5); lag 0; n_eff=14; ADF x level p=0.8899856020306087, y level p=0.006114085993406664; transformation=first_difference; n < 30: reference only; fragility=evaluated fragile=False; Holm lag family m=5 p_adj=1.0; Holm BT family m=5 p_adj=1.0; primary=bt; fragile=False",
+      "note": "Lag family=GOOGL|revenue_growth_yoy|stock_return_quarter|lags0-4 (m=5); lag 0; n_eff=14; ADF x level p=0.8899856020306087, y level p=0.006114096910441091; transformation=first_difference; n < 30: reference only; fragility=evaluated fragile=False; Holm lag family m=5 p_adj=1.0; Holm BT family m=5 p_adj=1.0; primary=bt; fragile=False",
       "ticker": "GOOGL",
       "x": "revenue_growth_yoy",
       "y": "stock_return_quarter",
@@ -6801,12 +6801,12 @@
           "n": 19,
           "regression": "c",
           "autolag": "AIC",
-          "statistic": -3.582026537834026,
-          "p_value": 0.006114085993406664,
+          "statistic": -3.5820259967722303,
+          "p_value": 0.006114096910441091,
           "stationary": true,
           "transformation": "level",
-          "level_statistic": -3.582026537834026,
-          "level_p_value": 0.006114085993406664,
+          "level_statistic": -3.5820259967722303,
+          "level_p_value": 0.006114096910441091,
           "level_stationary": true,
           "differenced_statistic": null,
           "differenced_p_value": null,
@@ -6881,7 +6881,7 @@
       "n": 13,
       "alpha": 0.05,
       "decision": "exploratory",
-      "note": "Lag family=GOOGL|revenue_growth_yoy|stock_return_quarter|lags0-4 (m=5); lag 1; n_eff=13; ADF x level p=0.8899856020306087, y level p=0.006114085993406664; transformation=first_difference; n < 30: reference only; fragility=evaluated fragile=False; Holm lag family m=5 p_adj=1.0; Holm BT family m=5 p_adj=1.0; primary=bt; fragile=False",
+      "note": "Lag family=GOOGL|revenue_growth_yoy|stock_return_quarter|lags0-4 (m=5); lag 1; n_eff=13; ADF x level p=0.8899856020306087, y level p=0.006114096910441091; transformation=first_difference; n < 30: reference only; fragility=evaluated fragile=False; Holm lag family m=5 p_adj=1.0; Holm BT family m=5 p_adj=1.0; primary=bt; fragile=False",
       "ticker": "GOOGL",
       "x": "revenue_growth_yoy",
       "y": "stock_return_quarter",
@@ -6909,12 +6909,12 @@
           "n": 19,
           "regression": "c",
           "autolag": "AIC",
-          "statistic": -3.582026537834026,
-          "p_value": 0.006114085993406664,
+          "statistic": -3.5820259967722303,
+          "p_value": 0.006114096910441091,
           "stationary": true,
           "transformation": "level",
-          "level_statistic": -3.582026537834026,
-          "level_p_value": 0.006114085993406664,
+          "level_statistic": -3.5820259967722303,
+          "level_p_value": 0.006114096910441091,
           "level_stationary": true,
           "differenced_statistic": null,
           "differenced_p_value": null,
@@ -6989,7 +6989,7 @@
       "n": 12,
       "alpha": 0.05,
       "decision": "exploratory",
-      "note": "Lag family=GOOGL|revenue_growth_yoy|stock_return_quarter|lags0-4 (m=5); lag 2; n_eff=12; ADF x level p=0.8899856020306087, y level p=0.006114085993406664; transformation=first_difference; n < 30: reference only; fragility=evaluated fragile=False; Holm lag family m=5 p_adj=1.0; Holm BT family m=5 p_adj=1.0; primary=bt; fragile=False",
+      "note": "Lag family=GOOGL|revenue_growth_yoy|stock_return_quarter|lags0-4 (m=5); lag 2; n_eff=12; ADF x level p=0.8899856020306087, y level p=0.006114096910441091; transformation=first_difference; n < 30: reference only; fragility=evaluated fragile=False; Holm lag family m=5 p_adj=1.0; Holm BT family m=5 p_adj=1.0; primary=bt; fragile=False",
       "ticker": "GOOGL",
       "x": "revenue_growth_yoy",
       "y": "stock_return_quarter",
@@ -7017,12 +7017,12 @@
           "n": 19,
           "regression": "c",
           "autolag": "AIC",
-          "statistic": -3.582026537834026,
-          "p_value": 0.006114085993406664,
+          "statistic": -3.5820259967722303,
+          "p_value": 0.006114096910441091,
           "stationary": true,
           "transformation": "level",
-          "level_statistic": -3.582026537834026,
-          "level_p_value": 0.006114085993406664,
+          "level_statistic": -3.5820259967722303,
+          "level_p_value": 0.006114096910441091,
           "level_stationary": true,
           "differenced_statistic": null,
           "differenced_p_value": null,
@@ -7085,7 +7085,7 @@
       "n": 11,
       "alpha": 0.05,
       "decision": "exploratory",
-      "note": "Lag family=GOOGL|revenue_growth_yoy|stock_return_quarter|lags0-4 (m=5); lag 3; n_eff=11; ADF x level p=0.8899856020306087, y level p=0.006114085993406664; transformation=first_difference; n < 30: reference only; fragility=evaluated fragile=False; Holm lag family m=5 p_adj=1.0; Holm BT family m=5 p_adj=1.0; primary=bt; fragile=False",
+      "note": "Lag family=GOOGL|revenue_growth_yoy|stock_return_quarter|lags0-4 (m=5); lag 3; n_eff=11; ADF x level p=0.8899856020306087, y level p=0.006114096910441091; transformation=first_difference; n < 30: reference only; fragility=evaluated fragile=False; Holm lag family m=5 p_adj=1.0; Holm BT family m=5 p_adj=1.0; primary=bt; fragile=False",
       "ticker": "GOOGL",
       "x": "revenue_growth_yoy",
       "y": "stock_return_quarter",
@@ -7113,12 +7113,12 @@
           "n": 19,
           "regression": "c",
           "autolag": "AIC",
-          "statistic": -3.582026537834026,
-          "p_value": 0.006114085993406664,
+          "statistic": -3.5820259967722303,
+          "p_value": 0.006114096910441091,
           "stationary": true,
           "transformation": "level",
-          "level_statistic": -3.582026537834026,
-          "level_p_value": 0.006114085993406664,
+          "level_statistic": -3.5820259967722303,
+          "level_p_value": 0.006114096910441091,
           "level_stationary": true,
           "differenced_statistic": null,
           "differenced_p_value": null,
@@ -7181,7 +7181,7 @@
       "n": 10,
       "alpha": 0.05,
       "decision": "exploratory",
-      "note": "Lag family=GOOGL|revenue_growth_yoy|stock_return_quarter|lags0-4 (m=5); lag 4; n_eff=10; ADF x level p=0.8899856020306087, y level p=0.006114085993406664; transformation=first_difference; n < 30: reference only; fragility=evaluated fragile=False; Holm lag family m=5 p_adj=1.0; Holm BT family m=5 p_adj=1.0; primary=bt; fragile=False",
+      "note": "Lag family=GOOGL|revenue_growth_yoy|stock_return_quarter|lags0-4 (m=5); lag 4; n_eff=10; ADF x level p=0.8899856020306087, y level p=0.006114096910441091; transformation=first_difference; n < 30: reference only; fragility=evaluated fragile=False; Holm lag family m=5 p_adj=1.0; Holm BT family m=5 p_adj=1.0; primary=bt; fragile=False",
       "ticker": "GOOGL",
       "x": "revenue_growth_yoy",
       "y": "stock_return_quarter",
@@ -7209,12 +7209,12 @@
           "n": 19,
           "regression": "c",
           "autolag": "AIC",
-          "statistic": -3.582026537834026,
-          "p_value": 0.006114085993406664,
+          "statistic": -3.5820259967722303,
+          "p_value": 0.006114096910441091,
           "stationary": true,
           "transformation": "level",
-          "level_statistic": -3.582026537834026,
-          "level_p_value": 0.006114085993406664,
+          "level_statistic": -3.5820259967722303,
+          "level_p_value": 0.006114096910441091,
           "level_stationary": true,
           "differenced_statistic": null,
           "differenced_p_value": null,
@@ -7278,7 +7278,7 @@
         "revenue_growth_yoy": null,
         "fcf_growth_yoy": null,
         "operating_margin": 0.4125607779578606,
-        "stock_return_quarter": -0.08138818449139562
+        "stock_return_quarter": -0.08138844507499265
       },
       {
         "calendar_key": "2022-Q2",
@@ -7287,7 +7287,7 @@
         "revenue_growth_yoy": null,
         "fcf_growth_yoy": null,
         "operating_margin": 0.3959124650535043,
-        "stock_return_quarter": -0.16503467098717994
+        "stock_return_quarter": -0.1650346195198198
       },
       {
         "calendar_key": "2022-Q3",
@@ -7296,7 +7296,7 @@
         "revenue_growth_yoy": null,
         "fcf_growth_yoy": null,
         "operating_margin": 0.42931247755476637,
-        "stock_return_quarter": -0.0912496861747567
+        "stock_return_quarter": -0.09124968055011584
       },
       {
         "calendar_key": "2022-Q4",
@@ -7305,7 +7305,7 @@
         "revenue_growth_yoy": null,
         "fcf_growth_yoy": null,
         "operating_margin": 0.3867328947617874,
-        "stock_return_quarter": 0.03261454595007107
+        "stock_return_quarter": 0.03261427241969672
       },
       {
         "calendar_key": "2023-Q1",
@@ -7314,7 +7314,7 @@
         "revenue_growth_yoy": 0.0708468395461912,
         "fcf_growth_yoy": -0.11034620373141779,
         "operating_margin": 0.4228768185859962,
-        "stock_return_quarter": 0.2051624871006794
+        "stock_return_quarter": 0.20516272459191343
       },
       {
         "calendar_key": "2023-Q2",
@@ -7323,7 +7323,7 @@
         "revenue_growth_yoy": 0.08337028824833692,
         "fcf_growth_yoy": 0.11651086834102942,
         "operating_margin": 0.4316503230169606,
-        "stock_return_quarter": 0.1837822387926613
+        "stock_return_quarter": 0.18378245681200345
       },
       {
         "calendar_key": "2023-Q3",
@@ -7332,7 +7332,7 @@
         "revenue_growth_yoy": 0.12758868361198683,
         "fcf_growth_yoy": 0.22175583801359733,
         "operating_margin": 0.4758745156324646,
-        "stock_return_quarter": -0.07083303865840396
+        "stock_return_quarter": -0.07083311769885448
       },
       {
         "calendar_key": "2023-Q4",
@@ -7341,7 +7341,7 @@
         "revenue_growth_yoy": 0.17580146738203117,
         "fcf_growth_yoy": 0.8611961624821391,
         "operating_margin": 0.43585940019348596,
-        "stock_return_quarter": 0.19335935061066079
+        "stock_return_quarter": 0.19335933144761275
       },
       {
         "calendar_key": "2024-Q1",
@@ -7350,7 +7350,7 @@
         "revenue_growth_yoy": 0.17028964943148495,
         "fcf_growth_yoy": 0.17556353033531447,
         "operating_margin": 0.4458760386692101,
-        "stock_return_quarter": 0.12088597734322737
+        "stock_return_quarter": 0.12088605035171995
       },
       {
         "calendar_key": "2024-Q2",
@@ -7359,7 +7359,7 @@
         "revenue_growth_yoy": 0.15195144957198026,
         "fcf_growth_yoy": 0.17627477681948855,
         "operating_margin": 0.43142737960974553,
-        "stock_return_quarter": 0.06426191247974078
+        "stock_return_quarter": 0.06426175477482676
       },
       {
         "calendar_key": "2024-Q3",
@@ -7368,7 +7368,7 @@
         "revenue_growth_yoy": 0.1604472990427659,
         "fcf_growth_yoy": -0.06817961869737732,
         "operating_margin": 0.4658382252039338,
-        "stock_return_quarter": -0.03551716383984915
+        "stock_return_quarter": -0.03551723345732205
       },
       {
         "calendar_key": "2024-Q4",
@@ -7377,7 +7377,7 @@
         "revenue_growth_yoy": 0.12273460174137374,
         "fcf_growth_yoy": -0.28855012064049135,
         "operating_margin": 0.4545754825367647,
-        "stock_return_quarter": -0.018490282324989282
+        "stock_return_quarter": -0.018490139297344
       },
       {
         "calendar_key": "2025-Q1",
@@ -7386,7 +7386,7 @@
         "revenue_growth_yoy": 0.13269100197225914,
         "fcf_growth_yoy": -0.031767231099451454,
         "operating_margin": 0.456712242742557,
-        "stock_return_quarter": -0.10760906727370301
+        "stock_return_quarter": -0.10760920644189131
       },
       {
         "calendar_key": "2025-Q2",
@@ -7395,7 +7395,7 @@
         "revenue_growth_yoy": 0.18097548163826538,
         "fcf_growth_yoy": 0.0963039190463939,
         "operating_margin": 0.44901296424693554,
-        "stock_return_quarter": 0.32748109437341033
+        "stock_return_quarter": 0.3274812037696462
       },
       {
         "calendar_key": "2025-Q3",
@@ -7404,7 +7404,7 @@
         "revenue_growth_yoy": 0.18431043683769155,
         "fcf_growth_yoy": 0.3326582541413512,
         "operating_margin": 0.48872838695557014,
-        "stock_return_quarter": 0.04300581706321993
+        "stock_return_quarter": 0.04300556874668193
       },
       {
         "calendar_key": "2025-Q4",
@@ -7413,7 +7413,7 @@
         "revenue_growth_yoy": 0.16717888327205888,
         "fcf_growth_yoy": -0.09326344997687686,
         "operating_margin": 0.47094360980891564,
-        "stock_return_quarter": -0.0645330133567602
+        "stock_return_quarter": -0.06453285016224408
       },
       {
         "calendar_key": "2026-Q1",
@@ -7422,7 +7422,7 @@
         "revenue_growth_yoy": 0.18297034224873698,
         "fcf_growth_yoy": -0.22148874328784673,
         "operating_margin": 0.46326279468185216,
-        "stock_return_quarter": -0.23283800543055433
+        "stock_return_quarter": -0.23283795661957007
       },
       {
         "calendar_key": "2026-Q2",
@@ -7431,7 +7431,7 @@
         "revenue_growth_yoy": 0.17747020577962092,
         "fcf_growth_yoy": -0.2318914267834794,
         "operating_margin": 0.4511093581610319,
-        "stock_return_quarter": 0.009881582240802933
+        "stock_return_quarter": 0.009881665176858734
       },
       {
         "calendar_key": "2026-Q3",
@@ -7440,7 +7440,7 @@
         "revenue_growth_yoy": 0.18804475171552526,
         "fcf_growth_yoy": -0.2739352375014612,
         "operating_margin": 0.4975671604590427,
-        "stock_return_quarter": 0.3775819235356517
+        "stock_return_quarter": 0.3775818104023856
       }
     ],
     "GOOGL": [
@@ -7478,7 +7478,7 @@
         "revenue_growth_yoy": null,
         "fcf_growth_yoy": null,
         "operating_margin": 0.2387965495476541,
-        "stock_return_quarter": -0.0775746477294541
+        "stock_return_quarter": -0.07757448668412825
       },
       {
         "calendar_key": "2023-Q1",
@@ -7487,7 +7487,7 @@
         "revenue_growth_yoy": 0.026113422828660138,
         "fcf_growth_yoy": 0.12402088772845943,
         "operating_margin": 0.24954504420594092,
-        "stock_return_quarter": 0.17567721984465945
+        "stock_return_quarter": 0.1756771891733535
       },
       {
         "calendar_key": "2023-Q2",
@@ -7496,7 +7496,7 @@
         "revenue_growth_yoy": 0.07058907942885839,
         "fcf_growth_yoy": 0.7292361441956487,
         "operating_margin": 0.2927188890676103,
-        "stock_return_quarter": 0.15395738665620828
+        "stock_return_quarter": 0.15395721529263962
       },
       {
         "calendar_key": "2023-Q3",
@@ -7505,7 +7505,7 @@
         "revenue_growth_yoy": 0.11001273664100042,
         "fcf_growth_yoy": 0.4057971014492754,
         "operating_margin": 0.27829136948613303,
-        "stock_return_quarter": 0.0932331194748488
+        "stock_return_quarter": 0.09323299078656211
       },
       {
         "calendar_key": "2023-Q4",
@@ -7514,7 +7514,7 @@
         "revenue_growth_yoy": 0.13494108983799702,
         "fcf_growth_yoy": -0.5070853361633061,
         "operating_margin": 0.27455683003128256,
-        "stock_return_quarter": 0.067476668891844
+        "stock_return_quarter": 0.06747679454826394
       },
       {
         "calendar_key": "2024-Q1",
@@ -7532,7 +7532,7 @@
         "revenue_growth_yoy": 0.1358908369524423,
         "fcf_growth_yoy": -0.3822205895858205,
         "operating_margin": 0.32362936914399,
-        "stock_return_quarter": 0.2082361377375559
+        "stock_return_quarter": 0.20823603567707738
       },
       {
         "calendar_key": "2024-Q3",
@@ -7541,7 +7541,7 @@
         "revenue_growth_yoy": 0.15092642092498654,
         "fcf_growth_yoy": -0.21963629927879302,
         "operating_margin": 0.3231182308424344,
-        "stock_return_quarter": -0.08827857538240069
+        "stock_return_quarter": -0.0882784138980568
       },
       {
         "calendar_key": "2024-Q4",
@@ -7550,7 +7550,7 @@
         "revenue_growth_yoy": 0.11770362646275045,
         "fcf_growth_yoy": 2.145516717325228,
         "operating_margin": 0.3210565051985612,
-        "stock_return_quarter": 0.14270097531323223
+        "stock_return_quarter": 0.14270086944243654
       },
       {
         "calendar_key": "2025-Q1",
@@ -7559,7 +7559,7 @@
         "revenue_growth_yoy": 0.12037646357665222,
         "fcf_growth_yoy": 0.1257424566405323,
         "operating_margin": 0.3391847862224882,
-        "stock_return_quarter": -0.1821548902082324
+        "stock_return_quarter": -0.18215480912874005
       },
       {
         "calendar_key": "2025-Q2",
@@ -7568,7 +7568,7 @@
         "revenue_growth_yoy": 0.13790092280097244,
         "fcf_growth_yoy": -0.6059907834101382,
         "operating_margin": 0.3242937735927324,
-        "stock_return_quarter": 0.14099419904165322
+        "stock_return_quarter": 0.14099408592583185
       },
       {
         "calendar_key": "2025-Q3",
@@ -7577,7 +7577,7 @@
         "revenue_growth_yoy": 0.1594915484660353,
         "fcf_growth_yoy": 0.38691387424165113,
         "operating_margin": 0.30512184159615424,
-        "stock_return_quarter": 0.3806813462255616
+        "stock_return_quarter": 0.3806812593382174
       },
       {
         "calendar_key": "2025-Q4",
@@ -7586,7 +7586,7 @@
         "revenue_growth_yoy": 0.17994381614819277,
         "fcf_growth_yoy": -0.01151507831058507,
         "operating_margin": 0.315686825737077,
-        "stock_return_quarter": 0.2883781902834006
+        "stock_return_quarter": 0.2883782713620411
       },
       {
         "calendar_key": "2026-Q1",
@@ -7630,7 +7630,7 @@
       "evidence_quote": "It extends our ongoing collaboration across AI supercomputing and research and enables each of us to independently commercialize the resulting advanced AI technologies.",
       "content_sha256": "767b19a930811c546d5436248b26e73cbbe614e4a389a29a018f2f71b3cb9467",
       "http_status": 200,
-      "fetched_at": "2026-12-06T03:19:18Z",
+      "fetched_at": "2026-12-06T05:18:58Z",
       "entered_by": "curated:config/ai_events.yaml",
       "reviewed_by": "pipeline.ai_events.autoverify@1.0",
       "review_method": "automated_evidence_check",
@@ -7653,7 +7653,7 @@
       "evidence_quote": "We've been working on an experimental conversational AI service, powered by LaMDA, that we're calling Bard.",
       "content_sha256": "a872f84d46a285d792b778f89994ea5d46c997f700fd8de87d8d20646c76a1b7",
       "http_status": 200,
-      "fetched_at": "2026-12-06T03:19:17Z",
+      "fetched_at": "2026-12-06T05:18:57Z",
       "entered_by": "curated:config/ai_events.yaml",
       "reviewed_by": "pipeline.ai_events.autoverify@1.0",
       "review_method": "automated_evidence_check",
@@ -7676,7 +7676,7 @@
       "evidence_quote": "Today, we are bringing the power of next-generation AI to work.",
       "content_sha256": "44030db1a159ee3a953f0dd27766414ab1f81317be5fe29ca0c238327341be94",
       "http_status": 200,
-      "fetched_at": "2026-12-06T03:19:19Z",
+      "fetched_at": "2026-12-06T05:19:00Z",
       "entered_by": "curated:config/ai_events.yaml",
       "reviewed_by": "pipeline.ai_events.autoverify@1.0",
       "review_method": "automated_evidence_check",
@@ -7699,7 +7699,7 @@
       "evidence_quote": "Today, we're a step closer to this vision as we introduce Gemini, the most capable and general model we've ever built.",
       "content_sha256": "ef5f6674f7dc3d1e06a81a8bea4629efb26354df6f4568d7eb1f75d4d432ca48",
       "http_status": 200,
-      "fetched_at": "2026-12-06T03:19:20Z",
+      "fetched_at": "2026-12-06T05:19:01Z",
       "entered_by": "curated:config/ai_events.yaml",
       "reviewed_by": "pipeline.ai_events.autoverify@1.0",
       "review_method": "automated_evidence_check",
@@ -7722,7 +7722,7 @@
       "evidence_quote": "Today, we're announcing our next-generation model: Gemini 1.5.",
       "content_sha256": "b8af5ba6b3b8f2adfc523c927090bc2aa71baede5d809b9e6d306e838810dd81",
       "http_status": 200,
-      "fetched_at": "2026-12-06T03:19:21Z",
+      "fetched_at": "2026-12-06T05:19:02Z",
       "entered_by": "curated:config/ai_events.yaml",
       "reviewed_by": "pipeline.ai_events.autoverify@1.0",
       "review_method": "automated_evidence_check",
@@ -7745,7 +7745,7 @@
       "evidence_quote": "Today, at a special event on our new Microsoft campus, we introduced the world to a new category of Windows PCs designed for AI, Copilot+ PCs.",
       "content_sha256": "ccbe9855c59c10e91907bd5a33d37257d25c1cbe4f329b68a5ab26f794b4dc31",
       "http_status": 200,
-      "fetched_at": "2026-12-06T03:19:22Z",
+      "fetched_at": "2026-12-06T05:19:03Z",
       "entered_by": "curated:config/ai_events.yaml",
       "reviewed_by": "pipeline.ai_events.autoverify@1.0",
       "review_method": "automated_evidence_check",
@@ -7768,7 +7768,7 @@
       "evidence_quote": "Today we're excited to launch our next era of models built for this new agentic era: introducing Gemini 2.0, our most capable model yet.",
       "content_sha256": "90241f669709951a437400220a58919fd84214172591d9f2da9ec21acdbbe40f",
       "http_status": 200,
-      "fetched_at": "2026-12-06T03:19:23Z",
+      "fetched_at": "2026-12-06T05:19:04Z",
       "entered_by": "curated:config/ai_events.yaml",
       "reviewed_by": "pipeline.ai_events.autoverify@1.0",
       "review_method": "automated_evidence_check",
@@ -7791,7 +7791,7 @@
       "evidence_quote": "This builds on the overwhelmingly positive feedback to Gemini 2.5 Pro's coding and multimodal reasoning capabilities.",
       "content_sha256": "96853fc3a732fd0a52b3d4e1b6a45fbbb595627a7a9646d2e72374a52aa58be4",
       "http_status": 200,
-      "fetched_at": "2026-12-06T03:19:25Z",
+      "fetched_at": "2026-12-06T05:19:05Z",
       "entered_by": "curated:config/ai_events.yaml",
       "reviewed_by": "pipeline.ai_events.autoverify@1.0",
       "review_method": "automated_evidence_check",
@@ -7814,7 +7814,7 @@
       "evidence_quote": "We've entered the era of AI agents.",
       "content_sha256": "da0c56b032e01f85ccd2bad678b4a596453d35084d42ad7efbb040dda476f1ae",
       "http_status": 200,
-      "fetched_at": "2026-12-06T03:19:26Z",
+      "fetched_at": "2026-12-06T05:19:06Z",
       "entered_by": "curated:config/ai_events.yaml",
       "reviewed_by": "pipeline.ai_events.autoverify@1.0",
       "review_method": "automated_evidence_check",
@@ -7837,7 +7837,7 @@
       "evidence_quote": "As we enter the next phase of this partnership, we've signed a new definitive agreement that builds on our foundation, strengthens our partnership, and sets the stage for long-term success for both organizations.",
       "content_sha256": "38e100bc54030996f34cf9533d265dd156b9e59c57bdb88d6d9b08e13510adf6",
       "http_status": 200,
-      "fetched_at": "2026-12-06T03:19:27Z",
+      "fetched_at": "2026-12-06T05:19:07Z",
       "entered_by": "curated:config/ai_events.yaml",
       "reviewed_by": "pipeline.ai_events.autoverify@1.0",
       "review_method": "automated_evidence_check",
@@ -7860,7 +7860,7 @@
       "evidence_quote": "Google introduces Gemini 3, its most intelligent AI model, enhancing reasoning and multimodal capabilities.",
       "content_sha256": "0b11d86ce6a4ce159459ef33a971663a169bd89884edf39619e2b3dd037fdb8d",
       "http_status": 200,
-      "fetched_at": "2026-12-06T03:19:28Z",
+      "fetched_at": "2026-12-06T05:19:08Z",
       "entered_by": "curated:config/ai_events.yaml",
       "reviewed_by": "pipeline.ai_events.autoverify@1.0",
       "review_method": "automated_evidence_check",
@@ -7883,7 +7883,7 @@
       "evidence_quote": "Maia 200 is also the most efficient inference system Microsoft has ever deployed, with 30% better performance per dollar than the latest generation hardware in our fleet today.",
       "content_sha256": "a66d187a0c0ead3ae58f1fc135002c909acfd027d94b9c5519affa525df006da",
       "http_status": 200,
-      "fetched_at": "2026-12-06T03:19:29Z",
+      "fetched_at": "2026-12-06T05:19:10Z",
       "entered_by": "curated:config/ai_events.yaml",
       "reviewed_by": "pipeline.ai_events.autoverify@1.0",
       "review_method": "automated_evidence_check",
@@ -7906,7 +7906,7 @@
       "evidence_quote": "This represents a major leap forward in building more capable, intelligent agents.",
       "content_sha256": "8cbfdd8aada00a8c8df2fd9b3128012fb8d63a97eec3f8eaebcfe201f5ad0047",
       "http_status": 200,
-      "fetched_at": "2026-12-06T03:19:30Z",
+      "fetched_at": "2026-12-06T05:19:11Z",
       "entered_by": "curated:config/ai_events.yaml",
       "reviewed_by": "pipeline.ai_events.autoverify@1.0",
       "review_method": "automated_evidence_check",
@@ -7929,7 +7929,7 @@
       "evidence_quote": "We launched Gemini 3.5 Flash: the first in our latest series of models combining frontier intelligence with action.",
       "content_sha256": "980c8d84188a61b13e4bfb2a67149bd0856214ebbcaabf57796a749751d0b31c",
       "http_status": 200,
-      "fetched_at": "2026-12-06T03:19:31Z",
+      "fetched_at": "2026-12-06T05:19:12Z",
       "entered_by": "curated:config/ai_events.yaml",
       "reviewed_by": "pipeline.ai_events.autoverify@1.0",
       "review_method": "automated_evidence_check",
@@ -7952,7 +7952,7 @@
       "evidence_quote": "Today, Microsoft is announcing one of the largest single capacity additions in our history.",
       "content_sha256": "26e7204fcdd2713eef2d03bcd4297fbefac507c3dbe5a7e2e5afafe67876dabf",
       "http_status": 200,
-      "fetched_at": "2026-12-06T03:19:32Z",
+      "fetched_at": "2026-12-06T05:19:13Z",
       "entered_by": "curated:config/ai_events.yaml",
       "reviewed_by": "pipeline.ai_events.autoverify@1.0",
       "review_method": "automated_evidence_check",
@@ -7975,7 +7975,7 @@
       "evidence_quote": "Building on our close collaboration with AMD, Microsoft is bringing AMD's latest Helios AI platform and next-generation EPYC datacenter processors to Azure.",
       "content_sha256": "bf6bc761110e1bd32381ad25083f928763c55ee6470cb30789a75f70c8081d23",
       "http_status": 200,
-      "fetched_at": "2026-12-06T03:19:33Z",
+      "fetched_at": "2026-12-06T05:19:14Z",
       "entered_by": "curated:config/ai_events.yaml",
       "reviewed_by": "pipeline.ai_events.autoverify@1.0",
       "review_method": "automated_evidence_check",
@@ -7998,7 +7998,7 @@
       "evidence_quote": "Today, we're building on the progress of our widely used Flash series by introducing Gemini 3.7 Flash, our most intelligent workhorse model yet for coding and agents.",
       "content_sha256": "c4438b0215c5b0aba20936d7d120173ab6e97ca62e092c64aa9adbdc7f0afdaa",
       "http_status": 200,
-      "fetched_at": "2026-12-06T03:19:34Z",
+      "fetched_at": "2026-12-06T05:19:15Z",
       "entered_by": "curated:config/ai_events.yaml",
       "reviewed_by": "pipeline.ai_events.autoverify@1.0",
       "review_method": "automated_evidence_check",
@@ -8021,7 +8021,7 @@
       "evidence_quote": "We are launching Gemini 3.8 Live and Gemini 3.8 Live Extended Thinking to make voice interactions more natural, fluid, and intelligent.",
       "content_sha256": "700d579134067a8b7b0b110f8622717a571aed39b6670767b82b60b311b0478e",
       "http_status": 200,
-      "fetched_at": "2026-12-06T03:19:35Z",
+      "fetched_at": "2026-12-06T05:19:16Z",
       "entered_by": "curated:config/ai_events.yaml",
       "reviewed_by": "pipeline.ai_events.autoverify@1.0",
       "review_method": "automated_evidence_check",

@@ -24,6 +24,7 @@
     "ml_models__anomalies__companies__MSFT__top_days.csv",
     "ml_models__anomalies__event_overlap__baseline_matches.csv",
     "ml_models__anomalies__event_overlap__matches.csv",
+    "ml_models__event_study__categories.csv",
     "ml_models__event_study__events.csv",
     "ml_models__event_study__independence__dropped_events.csv",
     "ml_models__forecast__holdout.csv",
