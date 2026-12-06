@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "snapshot_version": "v20261204.11",
-  "generated_at": "2026-12-06T07:09:36Z",
+  "snapshot_version": "v20261204.12",
+  "generated_at": "2026-12-06T07:18:39Z",
   "thresholds_version": "1.1",
   "comparison": [
     {
@@ -16,8 +16,8 @@
       "capex_intensity": 0.4266084374559759,
       "eps_trailing_4q": 19.15,
       "pe_trailing": 26.73165184399478,
-      "annualized_volatility": 0.2730496882442396,
-      "max_drawdown": -0.37148494954324907,
+      "annualized_volatility": 0.27304964083103966,
+      "max_drawdown": -0.371484891288833,
       "status": "Tích cực",
       "reasons": [
         "Revenue growth above threshold",
@@ -37,8 +37,8 @@
       "capex_intensity": 0.40254121040626445,
       "eps_trailing_4q": 19.16,
       "pe_trailing": 17.958245645734113,
-      "annualized_volatility": 0.31666654378766523,
-      "max_drawdown": -0.44320045957476384,
+      "annualized_volatility": 0.3166664464981608,
+      "max_drawdown": -0.4432005168159483,
       "status": "Tích cực",
       "reasons": [
         "Revenue growth above threshold",
