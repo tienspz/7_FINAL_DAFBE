@@ -1,0 +1,4 @@
+cluster,label,observations,mean_growth,mean_share,mean_revenue_musd,growth_volatility
+2,Trụ cột doanh thu,13,0.116556,0.847821,82030.923,0.035878
+0,Động cơ tăng trưởng,55,0.207596,0.289399,21123.927,0.230809
+1,Mảng thử nghiệm quy mô nhỏ,13,0.172136,0.004311,407.308,0.57213

@@ -1,8 +1,8 @@
 # Course project state — AICOR
 
-Snapshot đang khoá: **`v20261204.7`** · data as of `2026-12-04` · run `run_20261206T052914Z_a3056b2b`
-Freeze ngày 2026-12-06 · tag đề xuất: **`course-v20261204.7`** (chưa tạo; cần người dùng xác nhận trước khi `git tag`/push tag).
-Lịch sử freeze: `v20261204.6` (Iteration 1) → bot `data-crawl` đẩy `v20261204.7` với **số liệu ML y hệt** (Iteration 3).
+Nhãn khoá dữ liệu của đồ án: **`course-v20261204.7`** · tag đề xuất: **`course-v20261204.7`** (chưa tạo; cần người dùng xác nhận trước khi `git tag`/push tag).
+Artifact hiện tại: **`v20261204.8`** · data as of `2026-12-04` · run `run_20261206T055247Z_b35de1a9` · sinh lúc `2026-12-06T05:54:55Z`.
+Lịch sử artifact: `v20261204.6` → `v20261204.7` → `v20261204.8`; số liệu ML không đổi qua ba lần bot refresh.
 
 Ghi vào file này sau **mỗi** iteration, chỉ ghi việc đã verify được.
 
@@ -36,38 +36,52 @@ Ghi vào file này sau **mỗi** iteration, chỉ ghi việc đã verify đượ
 - **Kết quả**: chỉ có snapshot label, run id và checksum thay đổi; nội dung phân tích giữ nguyên.
 - **Tiếp theo**: push commit tài liệu, xác nhận CI.
 
+### Iteration 4 — P0.3 bộ báo cáo tái lập + đổi nhãn khoá ✅
+- **Task**: chuyển cách ghi trong README/docs sang nhãn khoá cố định `course-v20261204.7` (artifact version chỉ còn trong state file); tạo `reports/` sinh từ artifact.
+- **Đã làm**: thêm `scripts/build_reports.py` (`python -m scripts.build_reports`, có `--check`); sinh 16 tệp trong `reports/` (5 báo cáo `.md` + 10 bảng `.csv` + `README.md` index); sửa `README.md`, `docs/ml/README.md`, `docs/upgrade/GATE_REPORT.md`, `docs/agent/course-project-prompt.md` sang nhãn khoá.
+- **Verify**:
+  - `python -m scripts.build_reports --check` → `Reports are current: 16 files`.
+  - Script chặn lệch artifact: manifest verified vs web phải cùng `snapshot_version`, và `ml_models.json` phải thuộc đúng snapshot đó.
+  - Đối chiếu tay vài số trong `reports/02_event_study.md` với artifact: CAR `-1,+1` +1,53%, CI [-0,45%; +3,47%], p 0,0040, Holm 0,012; next-session −0,46%, p 0,7962; QQQ +0,99%, p 0,0190 — khớp.
+- **Kết quả**: báo cáo report-ready không còn số chép tay; tài liệu không còn phụ thuộc version artifact đang trôi.
+- **Tiếp theo**: P0.4 khung `docs/course/REPORT.md`.
+
 ### Iteration 0 — khởi tạo (2026-12-06)
 - Tạo `docs/agent/course-project-prompt.md` + state file này. Baseline verification ghi ở các mục dưới.
 
 ---
 
-## Snapshot freeze — checksums (sha256)
+## Artifact hiện tại — checksums (sha256)
 
 Checksum ghi theo **dạng đã commit (LF)** — cách chuẩn để kiểm trên Windows (CRLF trong working tree làm `sha256sum` file lệch):
 
 | File | sha256 (LF, `git show HEAD:<path> \| sha256sum`) |
 | --- | --- |
-| `data/verified/manifest.json` | `4ddad0370381d814e95880ec640de41a1610917e69b40623dd6d3b9e89298584` |
-| `web/public/data/manifest.json` | `4ddad0370381d814e95880ec640de41a1610917e69b40623dd6d3b9e89298584` (giống hệt bản verified) |
-| `web/public/data/ml_models.json` | `74843d50145276b59947f3536de4c99ab5049353ac31d5148eea4d9857c85342` (trùng `checksums["ml_models.json"]` trong manifest) |
+| `data/verified/manifest.json` | `a9c167212648cc10fd25bf9507f745c40e42594daed4f03e7da60c4b2f34309b` |
+| `web/public/data/manifest.json` | `a9c167212648cc10fd25bf9507f745c40e42594daed4f03e7da60c4b2f34309b` (giống hệt bản verified) |
+| `web/public/data/ml_models.json` | `6e048d7e6503a58f6ca905a1d26a79591c06b5be6dff0035ecf7b53b87b8d8f4` (trùng `checksums["ml_models.json"]` trong manifest) |
 
 Đối chiếu nội bộ: cả 12 entry trong `manifest.checksums` khớp khi hash theo LF (đã kiểm hết, không chỉ `ml_models.json`).
 
-Checksum của lần freeze trước (`v20261204.6`): giá trị đã ghi nhận lúc đó là manifest `5d2620d5df42768ae40266876fda790efb68f3d0e40b7af77b67e382c3410710`,
-ml_models `0faf1f9a2353187bd4afab35e15765483ddea56e5dffdec727e53b1615eadf42`; hai bản `.6` đã bị commit bot ghi đè nên không còn tái lập được, chỉ giữ mốc run `run_20261206T051726Z_8ee456e5`.
+Checksum các lần trước (giá trị ghi nhận lúc đó; các bản này đã bị commit bot ghi đè nên không tái lập được):
+
+| Artifact | manifest | ml_models |
+| --- | --- | --- |
+| `v20261204.6` | `5d2620d5df42768ae40266876fda790efb68f3d0e40b7af77b67e382c3410710` | `0faf1f9a2353187bd4afab35e15765483ddea56e5dffdec727e53b1615eadf42` |
+| `v20261204.7` | `4ddad0370381d814e95880ec640de41a1610917e69b40623dd6d3b9e89298584` | `74843d50145276b59947f3536de4c99ab5049353ac31d5148eea4d9857c85342` |
 
 Kiểm lại bất cứ lúc nào: `git show HEAD:data/verified/manifest.json | sha256sum`,
 `git show HEAD:web/public/data/ml_models.json | sha256sum`,
-hoặc `python -m scripts.rebuild_ml --check` (kỳ vọng: `ML artifact is current: v20261204.7`).
+hoặc `python -m scripts.rebuild_ml --check` (kỳ vọng: `ML artifact is current: v20261204.8`).
 
 ---
 
-## Facts đã verify trên `v20261204.7`
+## Facts đã verify trên `v20261204.8`
 
 | Mục | Giá trị | Nguồn |
 | --- | --- | --- |
-| Snapshot / data as of | `v20261204.7` / `2026-12-04` | `data/verified/manifest.json` |
-| Generated at | `2026-12-06T05:31:36Z` | manifest |
+| Artifact / data as of | `v20261204.8` / `2026-12-04` | `data/verified/manifest.json` |
+| Generated at | `2026-12-06T05:54:55Z` | manifest |
 | Schema ML | `2.3` | `web/public/data/ml_models.json` |
 | Model card | `revenue_forecast`, `investment_growth`, `anomaly_detection`, `segment_clustering` | `model_cards[]` |
 | Forecast publish | `growth_persistence` (MAE log 0,016073; MAPE 1,59%) | artifact |
@@ -107,7 +121,7 @@ không phải số liệu artifact, nên không sửa.
 
 ## Việc còn mở
 
-- P0.3 bộ báo cáo tái lập (`reports/` hoặc `docs/course/`, sinh từ artifact bằng script).
+- ~~P0.3 bộ báo cáo tái lập~~ — xong: `scripts/build_reports.py` + `reports/` (16 tệp, có `--check`).
 - P0.4 khung báo cáo học thuật `docs/course/REPORT.md`.
 - P0.5 demo hardening (`/`, `/ml`, `/methodology` 200; Vercel vẫn thiếu secret).
 - P0.6 final verification (đã có sẵn baseline: pytest 295 passed, typecheck/test/build/e2e xanh).

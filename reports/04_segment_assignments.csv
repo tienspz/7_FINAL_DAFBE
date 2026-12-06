@@ -1,0 +1,82 @@
+ticker,segment_name,segment_scheme,calendar_key,growth,share,value_musd,cluster
+GOOGL,Google Cloud,goog_3,2023-Q1,0.280536,0.106811,7454.0,0
+GOOGL,Google Cloud,goog_3,2023-Q4,0.256596,0.1065,9192.0,0
+GOOGL,Google Cloud,goog_3,2024-Q1,0.284411,0.118874,9574.0,0
+GOOGL,Google Cloud,goog_3,2024-Q2,0.288383,0.1221,10347.0,0
+GOOGL,Google Cloud,goog_3,2024-Q3,0.34978,0.12862,11353.0,0
+GOOGL,Google Cloud,goog_3,2024-Q4,0.300587,0.123926,11955.0,0
+GOOGL,Google Cloud,goog_3,2025-Q1,0.280551,0.135869,12260.0,0
+GOOGL,Google Cloud,goog_3,2025-Q2,0.31671,0.141287,13624.0,0
+GOOGL,Google Cloud,goog_3,2025-Q3,0.335066,0.148096,15157.0,0
+GOOGL,Google Cloud,goog_3,2025-Q4,0.477541,0.155182,17664.0,0
+GOOGL,Google Cloud,goog_3,2026-Q1,0.633605,0.182245,20028.0,0
+GOOGL,Google Cloud,goog_3,2026-Q2,0.817968,0.206751,24768.0,0
+GOOGL,Google Cloud,goog_3,2026-Q3,1.026061,0.24071,30709.0,0
+GOOGL,Google Services,goog_3,2023-Q1,0.007955,0.887859,61961.0,2
+GOOGL,Google Services,goog_3,2023-Q4,0.1249,0.88415,76311.0,2
+GOOGL,Google Services,goog_3,2024-Q1,0.136166,0.874086,70398.0,2
+GOOGL,Google Services,goog_3,2024-Q2,0.115305,0.872389,73928.0,2
+GOOGL,Google Services,goog_3,2024-Q3,0.125379,0.866792,76510.0,2
+GOOGL,Google Services,goog_3,2024-Q4,0.101991,0.87172,84094.0,2
+GOOGL,Google Services,goog_3,2025-Q1,0.097531,0.856263,77264.0,2
+GOOGL,Google Services,goog_3,2025-Q2,0.116532,0.856007,82543.0,2
+GOOGL,Google Services,goog_3,2025-Q3,0.137786,0.850566,87052.0,2
+GOOGL,Google Services,goog_3,2025-Q4,0.139939,0.842165,95862.0,2
+GOOGL,Google Services,goog_3,2026-Q1,0.160139,0.815653,89637.0,2
+GOOGL,Google Services,goog_3,2026-Q2,0.145342,0.789175,94540.0,2
+GOOGL,Google Services,goog_3,2026-Q3,0.106258,0.754854,96302.0,2
+GOOGL,Other Bets,goog_3,2023-Q1,-0.345455,0.004127,288.0,1
+GOOGL,Other Bets,goog_3,2023-Q4,1.90708,0.007612,657.0,1
+GOOGL,Other Bets,goog_3,2024-Q1,0.71875,0.006146,495.0,1
+GOOGL,Other Bets,goog_3,2024-Q2,0.280702,0.004307,365.0,1
+GOOGL,Other Bets,goog_3,2024-Q3,0.306397,0.004396,388.0,1
+GOOGL,Other Bets,goog_3,2024-Q4,-0.391172,0.004146,400.0,1
+GOOGL,Other Bets,goog_3,2025-Q1,-0.090909,0.004987,450.0,1
+GOOGL,Other Bets,goog_3,2025-Q2,0.021918,0.003868,373.0,1
+GOOGL,Other Bets,goog_3,2025-Q3,-0.113402,0.003361,344.0,1
+GOOGL,Other Bets,goog_3,2025-Q4,-0.075,0.003251,370.0,1
+GOOGL,Other Bets,goog_3,2026-Q1,-0.086667,0.00374,411.0,1
+GOOGL,Other Bets,goog_3,2026-Q2,0.024129,0.003189,382.0,1
+GOOGL,Other Bets,goog_3,2026-Q3,0.081395,0.002916,372.0,1
+MSFT,Intelligent Cloud,msft_legacy_3,2023-Q1,0.159047,0.41775,22081.0,0
+MSFT,Intelligent Cloud,msft_legacy_3,2023-Q2,0.147496,0.427005,23993.0,0
+MSFT,Intelligent Cloud,msft_legacy_3,2023-Q3,0.193555,0.429234,24259.0,0
+MSFT,Intelligent Cloud,msft_legacy_3,2023-Q4,0.203273,0.417285,25880.0,0
+MSFT,Intelligent Cloud,msft_legacy_3,2024-Q1,0.209547,0.431763,26708.0,0
+MSFT,Intelligent Cloud,msft_legacy_3,2024-Q2,0.188472,0.440543,28515.0,0
+MSFT,Intelligent Cloud,msft_legacy_3,2024-Q3,-0.006884,0.36734,24092.0,0
+MSFT,Intelligent Cloud,msft_legacy_3,2024-Q4,-0.012983,0.366843,25544.0,0
+MSFT,Intelligent Cloud,msft_legacy_3,2025-Q1,0.00161,0.381797,26751.0,0
+MSFT,Intelligent Cloud,msft_legacy_3,2025-Q2,0.047799,0.390864,29878.0,0
+MSFT,Intelligent Cloud,msft_legacy_3,2025-Q3,0.282459,0.397783,30897.0,0
+MSFT,Intelligent Cloud,msft_legacy_3,2025-Q4,0.288248,0.404895,32907.0,0
+MSFT,Intelligent Cloud,msft_legacy_3,2026-Q1,0.296438,0.418418,34681.0,0
+MSFT,Intelligent Cloud,msft_legacy_3,2026-Q2,0.31555,0.436699,39306.0,0
+MSFT,More Personal Computing,msft_legacy_3,2023-Q1,-0.086777,0.250866,13260.0,0
+MSFT,More Personal Computing,msft_legacy_3,2023-Q2,-0.031415,0.247468,13905.0,0
+MSFT,More Personal Computing,msft_legacy_3,2023-Q3,0.025053,0.241803,13666.0,0
+MSFT,More Personal Computing,msft_legacy_3,2023-Q4,0.186416,0.272348,16891.0,0
+MSFT,More Personal Computing,msft_legacy_3,2024-Q1,0.174962,0.251867,15580.0,0
+MSFT,More Personal Computing,msft_legacy_3,2024-Q2,0.143114,0.24557,15895.0,0
+MSFT,More Personal Computing,msft_legacy_3,2024-Q3,-0.035855,0.2009,13176.0,0
+MSFT,More Personal Computing,msft_legacy_3,2024-Q4,-0.132615,0.210406,14651.0,0
+MSFT,More Personal Computing,msft_legacy_3,2025-Q1,-0.141784,0.190834,13371.0,0
+MSFT,More Personal Computing,msft_legacy_3,2025-Q2,-0.153759,0.175966,13451.0,0
+MSFT,More Personal Computing,msft_legacy_3,2025-Q3,0.044019,0.177101,13756.0,0
+MSFT,More Personal Computing,msft_legacy_3,2025-Q4,-0.02737,0.175335,14250.0,0
+MSFT,More Personal Computing,msft_legacy_3,2026-Q1,-0.013387,0.159158,13192.0,0
+MSFT,More Personal Computing,msft_legacy_3,2026-Q2,-0.044383,0.142811,12854.0,0
+MSFT,Productivity & Business Processes,msft_legacy_3,2023-Q1,0.10938,0.331385,17516.0,0
+MSFT,Productivity & Business Processes,msft_legacy_3,2023-Q2,0.101867,0.325526,18291.0,0
+MSFT,Productivity & Business Processes,msft_legacy_3,2023-Q3,0.129183,0.328963,18592.0,0
+MSFT,Productivity & Business Processes,msft_legacy_3,2023-Q4,0.132161,0.310368,19249.0,0
+MSFT,Productivity & Business Processes,msft_legacy_3,2024-Q1,0.117264,0.31637,19570.0,0
+MSFT,Productivity & Business Processes,msft_legacy_3,2024-Q2,0.110765,0.313888,20317.0,0
+MSFT,Productivity & Business Processes,msft_legacy_3,2024-Q3,0.523074,0.43176,28317.0,0
+MSFT,Productivity & Business Processes,msft_legacy_3,2024-Q4,0.529274,0.422751,29437.0,0
+MSFT,Productivity & Business Processes,msft_legacy_3,2025-Q1,0.530097,0.427368,29944.0,0
+MSFT,Productivity & Business Processes,msft_legacy_3,2025-Q2,0.629768,0.433171,33112.0,0
+MSFT,Productivity & Business Processes,msft_legacy_3,2025-Q3,0.166084,0.425116,33020.0,0
+MSFT,Productivity & Business Processes,msft_legacy_3,2025-Q4,0.15895,0.41977,34116.0,0
+MSFT,Productivity & Business Processes,msft_legacy_3,2026-Q1,0.169283,0.422424,35013.0,0
+MSFT,Productivity & Business Processes,msft_legacy_3,2026-Q2,0.143,0.42049,37847.0,0

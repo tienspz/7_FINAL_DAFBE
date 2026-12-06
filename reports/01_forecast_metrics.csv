@@ -1,0 +1,6 @@
+model,n,mae_log,rmse_log,mape_percent,bias_log
+revenue_forecast,12,0.020929,0.026983,2.063,-0.011981
+seasonal_naive,12,0.172576,0.174468,15.823,-0.172576
+last_quarter_naive,12,0.091315,0.101063,8.641,-0.091244
+mean_growth_naive,12,0.051382,0.056032,4.985,-0.051382
+growth_persistence,12,0.016073,0.01948,1.59,-0.012867
