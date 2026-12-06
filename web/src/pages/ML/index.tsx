@@ -134,7 +134,9 @@ export const MLPage: React.FC = () => {
         ...base.legend,
         data: [`${company} thực tế`, `${company} cơ sở`, `${company} ML`],
       },
-      grid: { ...base.grid, top: '18%' },
+      // The first and last quarter labels are centred on the plot edges, so they
+      // need half a label of room on each side to avoid being cut off.
+      grid: { ...base.grid, top: '18%', left: 36, right: 36 },
       xAxis: { ...base.xAxis, type: 'category', data: categories, boundaryGap: false },
       yAxis: { ...base.yAxis, type: 'value', name: 'M$', scale: true },
       series: [
@@ -203,12 +205,20 @@ export const MLPage: React.FC = () => {
         ...base.legend,
         data: ['Cận dưới', 'Cận trên', 'Điểm dự báo cơ sở'],
       },
-      grid: { ...base.grid, top: '18%', bottom: '8%' },
+      // Same treatment as the cluster scatter: the legend wraps on a narrow
+      // screen, so the y name sits rotated inside the frame and the category
+      // labels get room below the plot instead of being clipped. The gutter is
+      // in pixels because the tick labels need ~48px at any chart width, and the
+      // name is shortened because the full sentence was taller than the plot.
+      grid: { ...base.grid, top: '24%', left: 84, right: '4%', bottom: '17%' },
       xAxis: { ...base.xAxis, type: 'category', data: tickers },
       yAxis: {
         ...base.yAxis,
         type: 'value',
-        name: 'Δ M$ so với điểm dự báo',
+        name: 'Δ M$',
+        nameLocation: 'middle',
+        nameRotate: 90,
+        nameGap: 70,
         nameTextStyle: { color: colors.textMuted, fontSize: 13 },
         scale: true,
       },
