@@ -10,7 +10,7 @@ GOOGL,googl-gemini-2-5-pro-update,"Gemini 2.5 Pro update: Coding, web apps with 
 MSFT,msft-build-2025-agentic-web,Microsoft Build 2025: The age of AI agents and building the open agentic web,2025-05-19,platform_launch,False,,1
 MSFT,msft-openai-next-chapter,The next chapter of the Microsoft-OpenAI partnership,2025-10-28,partnership,False,,1
 GOOGL,googl-gemini-3,Gemini 3: Introducing the latest Gemini AI model from Google,2025-11-18,model_launch,True,2025-11-19,1
-MSFT,msft-maia-200,Maia 200: The AI accelerator built for inference,2026-01-26,infrastructure,False,,1
+MSFT,msft-maia-200,Maia 200: The AI accelerator built for inference,2026-01-26,infrastructure,True,2026-01-23,1
 GOOGL,googl-gemini-3-5,Gemini 3.5: frontier intelligence with action,2026-05-19,model_launch,False,,1
 GOOGL,googl-io-2026-gemini-3-5-flash,100 things we announced at Google I/O 2026,2026-05-20,model_launch,False,,1
 MSFT,msft-pecos-datacenter,Powering the next wave of AI: Expanding capacity with our new datacenter in Pecos,2026-06-22,infrastructure,False,,1

@@ -1,6 +1,6 @@
 # Báo cáo 3 — Bất thường ngày giao dịch vs baseline đơn giản
 
-Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-04` · artifact `v20261204.15` sinh lúc `2026-12-07T03:35:36Z`.
+Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-07` · artifact `v20261207.1` sinh lúc `2026-12-08T03:02:40Z`.
 
 Nguồn: `web/public/data/ml_models.json` → `anomalies`.
 Mô hình `IsolationForest` (contamination 0.05, 200 cây, seed 20261108); baseline `top_abs_daily_return`.
@@ -11,11 +11,11 @@ _Tệp này được sinh tự động bằng `python -m scripts.build_reports`;
 
 | Chỉ số | Isolation Forest | Baseline \|return\| |
 | --- | --- | --- |
-| Số sự kiện trúng (±1 phiên) | 6/18 | 6/18 |
-| Tỷ lệ trúng | 33,33% | 33,33% |
-| Kỳ vọng ngẫu nhiên | 2,0359 | 2,5023 |
-| Lift so với ngẫu nhiên | 2,9471 | 2,3978 |
-| p hoán vị | 0,0110 | 0,0311 |
+| Số sự kiện trúng (±1 phiên) | 7/18 | 6/18 |
+| Tỷ lệ trúng | 38,89% | 33,33% |
+| Kỳ vọng ngẫu nhiên | 2,0279 | 2,5060 |
+| Lift so với ngẫu nhiên | 3,4519 | 2,3943 |
+| p hoán vị | 0,0018 | 0,0314 |
 
 Hoán vị 10000 lần. Kết luận artifact: `enriched` — Ngày công bố AI rơi vào cửa sổ bất thường nhiều hơn ngẫu nhiên có ý nghĩa thống kê (mẫu nhỏ, tham khảo).
 
@@ -24,9 +24,9 @@ Hoán vị 10000 lần. Kết luận artifact: `enriched` — Ngày công bố A
 | Ô | Số sự kiện |
 | --- | --- |
 | Cả hai cùng bắt | 5 |
-| Chỉ Isolation Forest bắt | 1 |
+| Chỉ Isolation Forest bắt | 2 |
 | Chỉ baseline bắt | 1 |
-| Không bên nào bắt | 11 |
+| Không bên nào bắt | 10 |
 | McNemar p | 1,0000 |
 
 Kết luận: `not_better_than_naive` — Isolation Forest không vượt baseline biến động đơn giản; giá trị của mô hình chỉ là xếp hạng mức bất thường, không phải phát hiện sự kiện.
@@ -35,8 +35,8 @@ Kết luận: `not_better_than_naive` — Isolation Forest không vượt baseli
 
 | Mã | Số phiên | Ngày bị gắn cờ | Baseline gắn cờ | Tỷ lệ nền | Khoảng dữ liệu |
 | --- | --- | --- | --- | --- | --- |
-| GOOGL | 1505 | 76 | 76 | 5,05% | 2020-12-08 → 2026-12-04 |
-| MSFT | 1505 | 76 | 76 | 5,05% | 2020-12-08 → 2026-12-04 |
+| GOOGL | 1506 | 76 | 76 | 5,05% | 2020-12-08 → 2026-12-07 |
+| MSFT | 1506 | 76 | 76 | 5,05% | 2020-12-08 → 2026-12-07 |
 
 ## 4. Từng sự kiện
 
@@ -53,7 +53,7 @@ Kết luận: `not_better_than_naive` — Isolation Forest không vượt baseli
 | 2025-05-19 | MSFT | platform_launch | không | — | không | — |
 | 2025-10-28 | MSFT | partnership | không | — | không | — |
 | 2025-11-18 | GOOGL | model_launch | có | 2025-11-19 | không | — |
-| 2026-01-26 | MSFT | infrastructure | không | — | không | — |
+| 2026-01-26 | MSFT | infrastructure | có | 2026-01-23 | không | — |
 | 2026-05-19 | GOOGL | model_launch | không | — | không | — |
 | 2026-05-20 | GOOGL | model_launch | không | — | không | — |
 | 2026-06-22 | MSFT | infrastructure | không | — | không | — |

@@ -10,7 +10,7 @@ published_date,ticker,category,if_matched,if_matched_date,baseline_matched,basel
 2025-05-19,MSFT,platform_launch,False,,False,
 2025-10-28,MSFT,partnership,False,,False,
 2025-11-18,GOOGL,model_launch,True,2025-11-19,False,
-2026-01-26,MSFT,infrastructure,False,,False,
+2026-01-26,MSFT,infrastructure,True,2026-01-23,False,
 2026-05-19,GOOGL,model_launch,False,,False,
 2026-05-20,GOOGL,model_launch,False,,False,
 2026-06-22,MSFT,infrastructure,False,,False,

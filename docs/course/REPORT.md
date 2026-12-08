@@ -1,6 +1,6 @@
 # Báo cáo đồ án — AICOR
 
-Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-04` · artifact `v20261204.15` sinh lúc `2026-12-07T03:35:36Z` (run `run_20261207T033331Z_e93e7aa4`).
+Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-07` · artifact `v20261207.1` sinh lúc `2026-12-08T03:02:40Z` (run `run_20261208T025959Z_53b6940c`).
 
 _Tệp này được sinh tự động bằng `python -m scripts.build_reports`; không sửa tay._ Mọi con số trong báo cáo này được đọc từ `data/verified/manifest.json`, `web/public/data/manifest.json` và `web/public/data/ml_models.json`; chi tiết theo từng mô hình nằm trong `reports/`.
 
@@ -31,7 +31,7 @@ Thứ tư là tính ổn định của phân cụm (Hennig, 2007) và văn hoá 
 
 ## 3. Dữ liệu và provenance
 
-Hai công ty (MSFT, GOOGL) với 38/38 quý tài chính kỳ vọng (19 quý mỗi công ty), 18 sự kiện công bố AI, 6.040 dòng giá và 461 dòng doanh thu theo mảng. Số dòng đầy đủ theo bảng:
+Hai công ty (MSFT, GOOGL) với 38/38 quý tài chính kỳ vọng (19 quý mỗi công ty), 18 sự kiện công bố AI, 6.044 dòng giá và 461 dòng doanh thu theo mảng. Số dòng đầy đủ theo bảng:
 
 | Bảng | Số dòng |
 | --- | --- |
@@ -42,7 +42,7 @@ Hai công ty (MSFT, GOOGL) với 38/38 quý tài chính kỳ vọng (19 quý m�
 | `ml_anomaly_days` | 152 |
 | `ml_event_study_events` | 18 |
 | `ml_forecasts` | 2 |
-| `prices` | 6.040 |
+| `prices` | 6.044 |
 | `segments` | 461 |
 
 Ô metric thiếu: 0; ô giá trị thấp (bị đánh dấu chứ không xoá): 34; quý bị loại khỏi phân tích: 16; tỷ lệ bản ghi verified 100,0%. Chất lượng liên kết nguồn: `blocked` 0, `broken` 0, `low` 0, `ok` 2.351, `pending` 0, `soft404` 0, `total` 2.351.
@@ -88,14 +88,14 @@ Mọi con số trong báo cáo đi qua một đường ống duy nhất: crawler
 | Persistence (baseline) | 14 | 1,71 | 2,13 | — |
 | Mean growth (baseline) | 14 | 4,45 | 5,34 | — |
 
-**5.3 Event study.** CAR cửa sổ `-1,+1` trung bình +1,53% (CI 95% [-0,45%; +3,47%], p placebo 0,0040, Holm 0,012). Trên tập không chồng lấn còn 13 sự kiện, CAR là +1,66% (CI 95% [-0,77%; +4,08%]). Dời ngày sự kiện thêm một phiên làm CAR `-1,+1` đổi từ +1,53% (p 0,0040) sang -0,46% (p 0,7962), tức kết luận `sensitive`. Đổi benchmark sang `QQQ` cho CAR +0,99% (p 0,0190), cùng dấu: có.
+**5.3 Event study.** CAR cửa sổ `-1,+1` trung bình +1,53% (CI 95% [-0,45%; +3,47%], p placebo 0,0030, Holm 0,009). Trên tập không chồng lấn còn 13 sự kiện, CAR là +1,66% (CI 95% [-0,77%; +4,08%]). Dời ngày sự kiện thêm một phiên làm CAR `-1,+1` đổi từ +1,53% (p 0,0030) sang -0,46% (p 0,7772), tức kết luận `sensitive`. Đổi benchmark sang `QQQ` cho CAR +0,99% (p 0,0160), cùng dấu: có.
 
 | Tập sự kiện | n | CAR `-1,+1` | CI 95% | p placebo | Holm |
 | --- | --- | --- | --- | --- | --- |
-| Tập chính (18 sự kiện) | 18 | +1,53% | [-0,45%; +3,47%] | 0,0040 | 0,012 |
-| Không chồng lấn | 13 | +1,66% | [-0,77%; +4,08%] | 0,0070 | 0,021 |
+| Tập chính (18 sự kiện) | 18 | +1,53% | [-0,45%; +3,47%] | 0,0030 | 0,009 |
+| Không chồng lấn | 13 | +1,66% | [-0,77%; +4,08%] | 0,0080 | 0,024 |
 
-**5.4 Bất thường.** Isolation Forest bắt 6/18 sự kiện trong cửa sổ ±1 phiên (kỳ vọng ngẫu nhiên 2,04, lift 2,9471, p 0,0110). Baseline |return| cũng bắt 6/18 (p 0,0311); so trực tiếp, hai bên cùng bắt 5, chỉ Isolation Forest 1, chỉ baseline 1, McNemar p 1,0000 — `not_better_than_naive`.
+**5.4 Bất thường.** Isolation Forest bắt 7/18 sự kiện trong cửa sổ ±1 phiên (kỳ vọng ngẫu nhiên 2,03, lift 3,4519, p 0,0018). Baseline |return| cũng bắt 6/18 (p 0,0314); so trực tiếp, hai bên cùng bắt 5, chỉ Isolation Forest 2, chỉ baseline 1, McNemar p 1,0000 — `not_better_than_naive`.
 
 **5.5 Phân cụm.** K-means chọn k = 3 với silhouette 0,5639 trên 81 quan sát; ARI bootstrap trung bình 0,8450, phân vị 5% 0,4277. Mức phân vị 5% cho thấy cách chia không ổn định như con số trung bình gợi ý.
 
@@ -105,7 +105,7 @@ Mọi con số trong báo cáo đi qua một đường ống duy nhất: crawler
 | --- | --- | --- | --- | --- | --- |
 | `revenue_forecast` | Ridge | MAE (log) | 0,0209 | 0,0161 | `did_not_beat_baselines` |
 | `investment_growth` | Lasso | MAE (growth, pp) | 2,3611 | 1,7100 | `did_not_beat_persistence` |
-| `anomaly_detection` | IsolationForest | p (hoán vị) | 0,0110 | 0,0500 | `enriched` |
+| `anomaly_detection` | IsolationForest | p (hoán vị) | 0,0018 | 0,0500 | `enriched` |
 | `segment_clustering` | KMeans | silhouette | 0,5639 | không có | `descriptive` |
 
 ## 6. Thảo luận và threats to validity

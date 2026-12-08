@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "snapshot_version": "v20261204.15",
-  "generated_at": "2026-12-07T03:35:36Z",
+  "snapshot_version": "v20261207.1",
+  "generated_at": "2026-12-08T03:02:40Z",
   "thresholds_version": "1.1",
   "comparison": [
     {
@@ -16,8 +16,8 @@
       "capex_intensity": 0.4266084374559759,
       "eps_trailing_4q": 19.15,
       "pe_trailing": 26.73165184399478,
-      "annualized_volatility": 0.27304966052515794,
-      "max_drawdown": -0.37148494954324907,
+      "annualized_volatility": 0.27306237132148076,
+      "max_drawdown": -0.37148490320035676,
       "status": "Tích cực",
       "reasons": [
         "Revenue growth above threshold",
@@ -29,16 +29,16 @@
       "ticker": "GOOGL",
       "calendar_key": "2026-Q3",
       "period_end": "2026-09-30",
-      "stock_return_quarter": -0.03656952221088017,
+      "stock_return_quarter": -0.03656951311712742,
       "revenue_growth_yoy": 0.246526488577961,
       "operating_margin": 0.3180510593602295,
       "fcf_growth_yoy": -1.370589918646008,
       "rd_intensity": 0.16178464770295586,
       "capex_intensity": 0.40254121040626445,
       "eps_trailing_4q": 19.16,
-      "pe_trailing": 17.958245645734113,
-      "annualized_volatility": 0.3166664870360319,
-      "max_drawdown": -0.4432005226551581,
+      "pe_trailing": 17.94440283407,
+      "annualized_volatility": 0.31657876867222884,
+      "max_drawdown": -0.44320058618749414,
       "status": "Tích cực",
       "reasons": [
         "Revenue growth above threshold",

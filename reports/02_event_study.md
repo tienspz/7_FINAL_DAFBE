@@ -1,6 +1,6 @@
 # Báo cáo 2 — Event study quanh công bố AI
 
-Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-04` · artifact `v20261204.15` sinh lúc `2026-12-07T03:35:36Z`.
+Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-07` · artifact `v20261207.1` sinh lúc `2026-12-08T03:02:40Z`.
 
 Nguồn: `web/public/data/ml_models.json` → `event_study`.
 Benchmark chính `SPY`, market model `market_model_ols`, cửa sổ ước lượng [-120; -21].
@@ -11,9 +11,9 @@ _Tệp này được sinh tự động bằng `python -m scripts.build_reports`;
 
 | Cửa sổ | n | CAR trung bình | Trung vị | % phiên dương | CI 95% (bootstrap) | p placebo | Holm |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `-1,+1` | 18 | +1,53% | +0,96% | 66,7% | [-0,45%; +3,47%] | 0,0040 | 0,012 |
-| `-5,+5` | 18 | +0,32% | -1,51% | 44,4% | [-2,56%; +3,36%] | 0,2927 | 0,585 |
-| `0,+20` | 18 | -0,14% | -1,55% | 33,3% | [-3,60%; +3,85%] | 0,4196 | 0,585 |
+| `-1,+1` | 18 | +1,53% | +0,96% | 66,7% | [-0,45%; +3,47%] | 0,0030 | 0,009 |
+| `-5,+5` | 18 | +0,32% | -1,51% | 44,4% | [-2,56%; +3,36%] | 0,2997 | 0,599 |
+| `0,+20` | 18 | -0,14% | -1,55% | 33,3% | [-3,60%; +3,85%] | 0,4106 | 0,599 |
 
 Placebo: 1000 lần rút ngày ngẫu nhiên cùng mã, p một phía; CI: bootstrap_percentile 2000 lần (seed 20261109).
 
@@ -23,29 +23,29 @@ Quy tắc: `greedy_keep_earliest_pairwise_gap_above_separation`, khoảng tách 
 
 | Cửa sổ | n | CAR trung bình | Trung vị | % phiên dương | CI 95% | p placebo | Holm |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `-1,+1` | 13 | +1,66% | +1,45% | 61,5% | [-0,77%; +4,08%] | 0,0070 | 0,021 |
+| `-1,+1` | 13 | +1,66% | +1,45% | 61,5% | [-0,77%; +4,08%] | 0,0080 | 0,024 |
 | `-5,+5` | 13 | -0,39% | -2,14% | 38,5% | [-3,70%; +3,10%] | 0,5724 | 1,000 |
-| `0,+20` | 13 | -1,50% | -1,38% | 30,8% | [-5,23%; +1,91%] | 0,7512 | 1,000 |
+| `0,+20` | 13 | -1,50% | -1,38% | 30,8% | [-5,23%; +1,91%] | 0,7403 | 1,000 |
 
 ## 3. Độ nhạy theo quy ước ngày sự kiện
 
-Dời sự kiện thêm một phiên: `shift_event_one_trading_session_forward`. CAR `-1,+1` same-day +1,53% (p 0,0040) → next-session -0,46% (p 0,7962); chênh -1,99%. Kết luận: `sensitive` — Kết quả đổi dấu hoặc mất ý nghĩa khi dời ngày sự kiện một phiên; không nên đọc kết quả same-day như một phát hiện độc lập.
+Dời sự kiện thêm một phiên: `shift_event_one_trading_session_forward`. CAR `-1,+1` same-day +1,53% (p 0,0030) → next-session -0,46% (p 0,7772); chênh -1,99%. Kết luận: `sensitive` — Kết quả đổi dấu hoặc mất ý nghĩa khi dời ngày sự kiện một phiên; không nên đọc kết quả same-day như một phát hiện độc lập.
 
 | Cửa sổ | n | CAR trung bình | Trung vị | % phiên dương | CI 95% | p placebo | Holm |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `-1,+1` | 18 | -0,46% | -0,55% | 44,4% | [-1,65%; +0,71%] | 0,7962 | 1,000 |
-| `-5,+5` | 18 | -0,44% | -2,14% | 44,4% | [-3,24%; +2,43%] | 0,5754 | 1,000 |
-| `0,+20` | 18 | +0,27% | -0,44% | 44,4% | [-3,08%; +3,97%] | 0,3047 | 0,914 |
+| `-1,+1` | 18 | -0,46% | -0,55% | 44,4% | [-1,65%; +0,71%] | 0,7772 | 1,000 |
+| `-5,+5` | 18 | -0,44% | -2,14% | 44,4% | [-3,24%; +2,43%] | 0,5864 | 1,000 |
+| `0,+20` | 18 | +0,27% | -0,44% | 44,4% | [-3,08%; +3,97%] | 0,3137 | 0,941 |
 
 ## 4. Độ nhạy theo benchmark
 
-Benchmark thay thế `QQQ`: CAR `-1,+1` +0,99% (p 0,0190), chênh so với benchmark chính -0,54%; cùng dấu: có.
+Benchmark thay thế `QQQ`: CAR `-1,+1` +0,99% (p 0,0160), chênh so với benchmark chính -0,54%; cùng dấu: có.
 
 | Cửa sổ | n | CAR trung bình | Trung vị | % phiên dương | CI 95% | p placebo | Holm |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `-1,+1` | 18 | +0,99% | +0,97% | 61,1% | [-0,76%; +2,74%] | 0,0190 | 0,057 |
-| `-5,+5` | 18 | -0,88% | -2,23% | 38,9% | [-3,48%; +1,86%] | 0,7842 | 1,000 |
-| `0,+20` | 18 | -0,78% | -1,48% | 27,8% | [-4,40%; +3,49%] | 0,6224 | 1,000 |
+| `-1,+1` | 18 | +0,99% | +0,97% | 61,1% | [-0,76%; +2,74%] | 0,0160 | 0,048 |
+| `-5,+5` | 18 | -0,88% | -2,23% | 38,9% | [-3,48%; +1,86%] | 0,7702 | 1,000 |
+| `0,+20` | 18 | -0,78% | -1,48% | 27,8% | [-4,40%; +3,49%] | 0,6194 | 1,000 |
 
 ## 5. Tổng hợp theo nhóm sự kiện
 
