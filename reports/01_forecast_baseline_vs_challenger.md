@@ -1,6 +1,6 @@
 # Báo cáo 1 — Dự báo doanh thu: baseline vs challenger
 
-Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-07` · artifact `v20261207.1` sinh lúc `2026-12-08T03:02:40Z`.
+Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-07` · artifact `v20261207.2` sinh lúc `2026-12-08T07:47:57Z`.
 
 Nguồn: `web/public/data/ml_models.json` → `forecast`, `forecast.model`, `model_cards[id=revenue_forecast]`.
 

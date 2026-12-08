@@ -1,6 +1,6 @@
 # Báo cáo đồ án — AICOR
 
-Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-07` · artifact `v20261207.1` sinh lúc `2026-12-08T03:02:40Z` (run `run_20261208T025959Z_53b6940c`).
+Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-07` · artifact `v20261207.2` sinh lúc `2026-12-08T07:47:57Z` (run `run_20261208T074548Z_17c7fcfe`).
 
 _Tệp này được sinh tự động bằng `python -m scripts.build_reports`; không sửa tay._ Mọi con số trong báo cáo này được đọc từ `data/verified/manifest.json`, `web/public/data/manifest.json` và `web/public/data/ml_models.json`; chi tiết theo từng mô hình nằm trong `reports/`.
 

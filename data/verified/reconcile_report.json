@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "checked_at": "2026-12-08T03:02:40Z",
+  "checked_at": "2026-12-08T07:47:57Z",
   "summary": {
     "total": 21,
     "ok": 18,
@@ -152,7 +152,7 @@
       "matched_days": 30,
       "max_relative_difference": 3.4944312480202374e-05,
       "source_url": "https://api.tiingo.com/tiingo/daily/MSFT/prices?startDate=2026-09-08&endDate=2026-12-07&format=json",
-      "response_sha256": "fbea3f71bc951c302b1a58517f3112657cb2902818a6fbabd4c134b2b00684a2"
+      "response_sha256": "5fd4025f7b2eee0bc173163c99124a261aefb8b16a6b0217ef4a62df49621d52"
     },
     {
       "check": "secondary_close",
@@ -180,7 +180,7 @@
       "matched_days": 30,
       "max_relative_difference": 2.8594597291804315e-05,
       "source_url": "https://api.tiingo.com/tiingo/daily/QQQ/prices?startDate=2026-09-08&endDate=2026-12-07&format=json",
-      "response_sha256": "a78b1c64afce94a7a10878f95c5cf6ac9bf98599ecba4701059b11542b1fe688"
+      "response_sha256": "22f5b9dd6d55b74af47da7626847a353175a711e9e7f272c9e35ed3bf848b5fd"
     },
     {
       "check": "secondary_close",
@@ -213,10 +213,10 @@
     {
       "check": "adjusted_close_selfcheck",
       "status": "ok",
-      "detail": "MSFT: adjusted close recomputed from close + dividends; max relative difference 0.012906% (tolerance 0.100%); split continuity=True",
+      "detail": "MSFT: adjusted close recomputed from close + dividends; max relative difference 0.012883% (tolerance 0.100%); split continuity=True",
       "ticker": "MSFT",
-      "max_relative_difference": 0.00012905742510028976,
-      "mean_relative_difference": 6.333995697910863e-05,
+      "max_relative_difference": 0.0001288256739500191,
+      "mean_relative_difference": 6.322528053219255e-05,
       "tolerance": 0.001,
       "dividend_events": 24,
       "split_events": [],
@@ -226,10 +226,10 @@
     {
       "check": "adjusted_close_selfcheck",
       "status": "ok",
-      "detail": "GOOGL: adjusted close recomputed from close + dividends; max relative difference 0.006165% (tolerance 0.100%); split continuity=True",
+      "detail": "GOOGL: adjusted close recomputed from close + dividends; max relative difference 0.006173% (tolerance 0.100%); split continuity=True",
       "ticker": "GOOGL",
-      "max_relative_difference": 6.164786989407831e-05,
-      "mean_relative_difference": 1.6281853559719957e-05,
+      "max_relative_difference": 6.172927937317698e-05,
+      "mean_relative_difference": 1.6312180473760792e-05,
       "tolerance": 0.001,
       "dividend_events": 11,
       "split_events": [

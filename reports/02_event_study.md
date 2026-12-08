@@ -1,6 +1,6 @@
 # Báo cáo 2 — Event study quanh công bố AI
 
-Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-07` · artifact `v20261207.1` sinh lúc `2026-12-08T03:02:40Z`.
+Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-07` · artifact `v20261207.2` sinh lúc `2026-12-08T07:47:57Z`.
 
 Nguồn: `web/public/data/ml_models.json` → `event_study`.
 Benchmark chính `SPY`, market model `market_model_ols`, cửa sổ ước lượng [-120; -21].
