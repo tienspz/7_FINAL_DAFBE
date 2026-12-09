@@ -1,22 +1,14 @@
 {
   "ticker": "GOOGL",
-  "source_url": "https://api.nasdaq.com/api/quote/GOOGL/historical?assetclass=stocks&fromdate=2026-09-08&todate=2026-12-07&limit=120",
+  "source_url": "https://api.nasdaq.com/api/quote/GOOGL/historical?assetclass=stocks&fromdate=2026-09-09&todate=2026-12-08&limit=120",
   "http_status": 200,
-  "fetched_at": "2026-12-08T07:46:46Z",
-  "response_sha256": "be06a53d08d043590d4d7e9aaf635198127b1404a2f7caf320c1d79bc7c909f3",
+  "fetched_at": "2026-12-09T00:08:46Z",
+  "response_sha256": "d1eb442e0d36238b14a11b217ba74f3a6c6a96ee4bed23acd2b080774e59663a",
   "window": {
-    "start": "2026-09-08",
-    "end": "2026-12-07"
+    "start": "2026-09-09",
+    "end": "2026-12-08"
   },
   "rows": [
-    {
-      "trade_date": "2026-09-08",
-      "close": 338.36,
-      "open": 335.42,
-      "high": 339.68,
-      "low": 333.22,
-      "volume": 22915840.0
-    },
     {
       "trade_date": "2026-09-09",
       "close": 330.65,
