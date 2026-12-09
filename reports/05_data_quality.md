@@ -1,9 +1,9 @@
 # Báo cáo 5 — Chất lượng dữ liệu và provenance
 
-Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-08` · artifact `v20261208.1` sinh lúc `2026-12-09T00:20:32Z`.
+Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-08` · artifact `v20261208.2` sinh lúc `2026-12-09T06:50:59Z`.
 
 Nguồn: `data/verified/manifest.json` (trùng `web/public/data/manifest.json`).
-Run sinh artifact: `run_20261209T000713Z_9ecdc3f7`; quý mới nhất `2026-Q3`.
+Run sinh artifact: `run_20261209T064839Z_de8c1a2b`; quý mới nhất `2026-Q3`.
 
 _Tệp này được sinh tự động bằng `python -m scripts.build_reports`; không sửa tay._
 
@@ -60,18 +60,18 @@ Hash dạng LF (bản đã commit); trên Windows working tree dùng CRLF nên `
 
 | Tệp | sha256 |
 | --- | --- |
-| `ai_analysis.json` | `c4216816db3419d90cb20d62cd5bcb39de55b3549cb5e481cb4bb53b8f8c936b` |
-| `decision.json` | `31cdfaa9087f5c0323171d499dccc3b4a65cd580e8380616856b5b9a16cb2432` |
-| `financials.json` | `f8d927402986f0bf49455cc35b9f127e69fb83932cc319050c0c0be28057b005` |
-| `investor.json` | `daa5f30044ecb5f4297c59810286d132caf3422d167fc8121790e180fe1da7cd` |
-| `methodology.json` | `c1174d1eafc1e9ccebf601419f6431f5a870c79df1d5592af4fd272b2b4e733f` |
-| `ml_models.json` | `a50a7a5271eca8f52be852478d56ae222e36679cf36f5bf83cfa2215fe3cdd0d` |
-| `overview.json` | `819464b4c8fc8d87ed8427d650da4322129333e24ac2756a20626cd897184b58` |
-| `prices/GOOGL.json` | `882efb6cfd19b7e78c373e4e7764d06956d3a4275aa5805a8a09139a1b1e99e6` |
-| `prices/MSFT.json` | `0dda9d95c7762b70703b3961c3a8a57e14b7f28cdf4c1d9763bca5b8acd11516` |
-| `prices/QQQ.json` | `334cf95468190002a12315f413fb00caa169054d9a2672562d78126032630b38` |
-| `prices/SPY.json` | `ba37c14933d65ac77e05d5b5b408f2b6385c9bc3cd6784dc067bc56c680dc176` |
-| `tests.json` | `6ec919417d98b850586ab2cbc5c5088033c093291928beb407b2a263707d01ab` |
+| `ai_analysis.json` | `4dde04586c1682f8e6f742cfb8f7c831d4bad82c99c90c9abce54d0710e87304` |
+| `decision.json` | `3c6b12fcdd6de179f5390d7e73f3ba572054dffac610f4c76cbfbb1b0602d9e4` |
+| `financials.json` | `01add9bcf337fbe24273093c2b6494515d23f57c8e02ac5adf5d53d70ed9320a` |
+| `investor.json` | `7e807796092f507c812a4f07d27c6b9205c2c87f312ea1452e9d96129bbaf7fa` |
+| `methodology.json` | `149c90d028cb05fd69e985a05638462be2964bb08ef3f5c95f1a0be5d6356749` |
+| `ml_models.json` | `92c4e9cd114812ea542da5041d95e3160f0bf6cc497da673a56526ad22e77832` |
+| `overview.json` | `00a268f7af8ace9a22be13d776d3d07f7621edc5a02c852beef588341e78a5af` |
+| `prices/GOOGL.json` | `fd031acfb996cced5807929ba67d7f01a495b1407c31e9337f252b1e08b05c36` |
+| `prices/MSFT.json` | `a221547dfa295e1ab650029a8e67ca34d896a65ccd77c5e8f4bf2737e44a34a2` |
+| `prices/QQQ.json` | `c41afd3e3a08a3eb7396891cb1036d49555b6f68d56edc85a237257d4cdea27e` |
+| `prices/SPY.json` | `e0532f37053e53029a3db5a17b2bbd9258948a1fe6b0838b8ee40c72f1f7b543` |
+| `tests.json` | `af13c25861f7755adcfdb2e431a9b6fe31aed299b3831e666a1206aa322ff845` |
 
 ## 6. Trạng thái mô hình
 
