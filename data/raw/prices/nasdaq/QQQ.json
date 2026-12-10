@@ -2,7 +2,7 @@
   "ticker": "QQQ",
   "source_url": "https://api.nasdaq.com/api/quote/QQQ/historical?assetclass=etf&fromdate=2026-09-10&todate=2026-12-09&limit=120",
   "http_status": 200,
-  "fetched_at": "2026-12-10T04:11:44Z",
+  "fetched_at": "2026-12-10T10:29:47Z",
   "response_sha256": "b403c0e659af70bada7e5a992cc3fc4a7166ea606d15ce95b0c21973f38bac55",
   "window": {
     "start": "2026-09-10",

@@ -1,6 +1,6 @@
 # Báo cáo 1 — Dự báo doanh thu: baseline vs challenger
 
-Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-09` · artifact `v20261209.1` sinh lúc `2026-12-10T04:12:44Z`.
+Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-09` · artifact `v20261209.2` sinh lúc `2026-12-10T10:30:46Z`.
 
 Nguồn: `web/public/data/ml_models.json` → `forecast`, `forecast.model`, `model_cards[id=revenue_forecast]`.
 
@@ -82,7 +82,7 @@ Hệ số chỉ dùng để đọc hướng liên hệ trong mẫu, không phả
 | GOOGL | 2025-Q3 | 113.828,0 | 112.582,4 | 111.855,0 | +727,4 |
 | MSFT | 2025-Q3 | 81.273,0 | 82.329,8 | 82.465,9 | -136,1 |
 | GOOGL | 2025-Q4 | 109.896,0 | 104.167,2 | 106.471,1 | -2.303,9 |
-| MSFT | 2025-Q4 | 82.886,0 | 83.758,8 | 81.779,6 | +1.979,2 |
+| MSFT | 2025-Q4 | 82.886,0 | 83.758,7 | 81.779,6 | +1.979,2 |
 | GOOGL | 2026-Q1 | 119.796,0 | 113.466,2 | 117.439,7 | -3.973,5 |
 | MSFT | 2026-Q1 | 90.007,0 | 90.970,6 | 90.427,4 | +543,2 |
 | GOOGL | 2026-Q2 | 127.577,0 | 124.542,6 | 127.148,1 | -2.605,5 |

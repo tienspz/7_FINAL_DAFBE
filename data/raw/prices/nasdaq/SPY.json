@@ -2,7 +2,7 @@
   "ticker": "SPY",
   "source_url": "https://api.nasdaq.com/api/quote/SPY/historical?assetclass=etf&fromdate=2026-09-10&todate=2026-12-09&limit=120",
   "http_status": 200,
-  "fetched_at": "2026-12-10T04:11:42Z",
+  "fetched_at": "2026-12-10T10:29:42Z",
   "response_sha256": "24be05bfe579b5ae8f5cd11951b0c8ac9111e55882e007d64274fdd88b3db39a",
   "window": {
     "start": "2026-09-10",
