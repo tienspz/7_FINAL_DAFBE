@@ -1,14 +1,14 @@
 {
   "schema_version": "1.0",
-  "snapshot_version": "v20261208.2",
-  "generated_at": "2026-12-09T06:50:59Z",
+  "snapshot_version": "v20261209.1",
+  "generated_at": "2026-12-10T04:12:44Z",
   "thresholds_version": "1.1",
   "comparison": [
     {
       "ticker": "MSFT",
       "calendar_key": "2026-Q3",
       "period_end": "2026-09-30",
-      "stock_return_quarter": 0.3775818104023856,
+      "stock_return_quarter": 0.3775819235356517,
       "revenue_growth_yoy": 0.18804475171552526,
       "operating_margin": 0.4975671604590427,
       "fcf_growth_yoy": -0.2739352375014612,
@@ -16,8 +16,8 @@
       "capex_intensity": 0.4266084374559759,
       "eps_trailing_4q": 19.15,
       "pe_trailing": 26.73165184399478,
-      "annualized_volatility": 0.27344227512797037,
-      "max_drawdown": -0.37148483303440616,
+      "annualized_volatility": 0.2738518855931373,
+      "max_drawdown": -0.3714849958861415,
       "status": "Tích cực",
       "reasons": [
         "Revenue growth above threshold",
@@ -37,8 +37,8 @@
       "capex_intensity": 0.40254121040626445,
       "eps_trailing_4q": 19.16,
       "pe_trailing": 17.94440283407,
-      "annualized_volatility": 0.31651250169376316,
-      "max_drawdown": -0.44320047161682574,
+      "annualized_volatility": 0.31642470458863325,
+      "max_drawdown": -0.4432005289021659,
       "status": "Tích cực",
       "reasons": [
         "Revenue growth above threshold",

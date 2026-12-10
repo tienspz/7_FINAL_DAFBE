@@ -1,22 +1,14 @@
 {
   "ticker": "MSFT",
-  "source_url": "https://api.nasdaq.com/api/quote/MSFT/historical?assetclass=stocks&fromdate=2026-09-09&todate=2026-12-08&limit=120",
+  "source_url": "https://api.nasdaq.com/api/quote/MSFT/historical?assetclass=stocks&fromdate=2026-09-10&todate=2026-12-09&limit=120",
   "http_status": 200,
-  "fetched_at": "2026-12-09T06:49:41Z",
-  "response_sha256": "079cdf66e6c8c2ca363fbf5bba19c0f3f14892be9f7ac9662c61a78ea968a472",
+  "fetched_at": "2026-12-10T04:11:37Z",
+  "response_sha256": "565921491515a24effdafe15ccceb5cb4abe38abbe580d2e627c8a53e3c741e4",
   "window": {
-    "start": "2026-09-09",
-    "end": "2026-12-08"
+    "start": "2026-09-10",
+    "end": "2026-12-09"
   },
   "rows": [
-    {
-      "trade_date": "2026-09-09",
-      "close": 491.65,
-      "open": 493.07,
-      "high": 494.39,
-      "low": 489.8,
-      "volume": 12889570.0
-    },
     {
       "trade_date": "2026-09-10",
       "close": 492.44,
@@ -520,6 +512,14 @@
       "high": 477.83,
       "low": 460.69,
       "volume": 27315900.0
+    },
+    {
+      "trade_date": "2026-12-09",
+      "close": 457.89,
+      "open": 465.75,
+      "high": 470.88,
+      "low": 453.55,
+      "volume": 26893540.0
     }
   ]
 }
