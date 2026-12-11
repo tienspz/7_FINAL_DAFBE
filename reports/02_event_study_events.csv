@@ -5,7 +5,7 @@ published_date,event_date,ticker,category,car_minus1_plus1,status
 2023-12-06,2023-12-06,GOOGL,model_launch,0.052087,ok
 2024-02-15,2024-02-15,GOOGL,model_launch,-0.046103,ok
 2024-05-20,2024-05-20,MSFT,product_launch,0.014518,ok
-2024-12-11,2024-12-11,GOOGL,model_launch,0.09665,ok
+2024-12-11,2024-12-11,GOOGL,model_launch,0.096649,ok
 2025-05-06,2025-05-06,GOOGL,model_launch,-0.066092,ok
 2025-05-19,2025-05-19,MSFT,platform_launch,0.008086,ok
 2025-10-28,2025-10-28,MSFT,partnership,0.021016,ok

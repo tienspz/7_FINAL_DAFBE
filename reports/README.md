@@ -1,6 +1,6 @@
 # Bộ báo cáo tái lập — AICOR
 
-Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-09` · artifact `v20261209.2` sinh lúc `2026-12-10T10:30:46Z`.
+Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-10` · artifact `v20261210.1` sinh lúc `2026-12-11T06:39:19Z`.
 
 Mọi con số dưới đây được đọc trực tiếp từ artifact đã publish; không có số nào được chép tay.
 
@@ -32,14 +32,14 @@ Dữ liệu máy đọc kèm theo: `01_forecast_holdout.csv`, `01_forecast_metri
 | Hạng mục | Kết quả từ artifact |
 | --- | --- |
 | Dự báo doanh thu | Mô hình chưa vượt baseline carry-forward YoY; điểm dự báo dùng baseline, ML chỉ là challenger. |
-| Bất thường ngày | 5/18 sự kiện AI rơi vào cửa sổ bất thường (gấp 2.5 lần ngẫu nhiên, p=0.043); baseline \|return\| đơn giản cũng đạt 6/18. |
+| Bất thường ngày | 6/18 sự kiện AI rơi vào cửa sổ bất thường (gấp 3.0 lần ngẫu nhiên, p=0.009); baseline \|return\| đơn giản cũng đạt 6/18. |
 | Phân cụm mảng | K-means chọn 3 cụm trên 81 quan sát mảng-quý (silhouette 0.56, ARI bootstrap 0.84). |
 | Số công ty dự báo | 2 |
 | Quý đích dự báo | 2026-Q4 |
 | Ngày bị gắn cờ bất thường | 152 |
 | Quan sát mảng-quý | 81 |
 | Sự kiện event study dùng được | 18/18 |
-| Số dòng dữ liệu | facts 4.677 · prices 6.052 · segments 461 |
+| Số dòng dữ liệu | facts 4.677 · prices 6.056 · segments 461 |
 | Chất lượng | missing 0 · verified_ratio 1,00 |
 
 ## Cách đọc các báo cáo này
