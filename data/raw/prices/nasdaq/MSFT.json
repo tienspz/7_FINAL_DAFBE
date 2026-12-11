@@ -2,7 +2,7 @@
   "ticker": "MSFT",
   "source_url": "https://api.nasdaq.com/api/quote/MSFT/historical?assetclass=stocks&fromdate=2026-09-11&todate=2026-12-10&limit=120",
   "http_status": 200,
-  "fetched_at": "2026-12-11T06:38:11Z",
+  "fetched_at": "2026-12-11T11:37:57Z",
   "response_sha256": "de2cbc421c8f310f9370a1e2f43a12d42d5eaa0ee9a9937b7838488ae45fc17d",
   "window": {
     "start": "2026-09-11",
