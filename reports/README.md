@@ -1,6 +1,6 @@
 # Bộ báo cáo tái lập — AICOR
 
-Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-11` · artifact `v20261211.2` sinh lúc `2026-12-12T05:55:39Z`.
+Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-11` · artifact `v20261211.3` sinh lúc `2026-12-12T06:37:02Z`.
 
 Mọi con số dưới đây được đọc trực tiếp từ artifact đã publish; không có số nào được chép tay.
 
