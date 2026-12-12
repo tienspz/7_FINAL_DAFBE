@@ -187,7 +187,7 @@ class AicorRequestHandler(BaseHTTPRequestHandler):
             "snapshot": freshness,
             "refresh": self.server.runner.status(),
             "events": {
-                "subscribers": self.server.broker.subscribers(),
+                **self.server.broker.stats(),
                 "capacity": self.server.config.max_sse_subscribers,
             },
             "config": {
@@ -298,6 +298,7 @@ class AicorRequestHandler(BaseHTTPRequestHandler):
                     "error": "sse_capacity",
                     "limit": self.server.config.max_sse_subscribers,
                 },
+                extra={"Retry-After": "5"},
             )
             return
         self.close_connection = True

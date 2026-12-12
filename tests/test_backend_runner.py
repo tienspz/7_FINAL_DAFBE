@@ -193,6 +193,37 @@ def test_runner_single_flight_and_event_order():
     assert events[1][1]["status"] == "succeeded"
 
 
+def test_runner_allows_only_one_refresh_under_concurrent_triggers():
+    """Eight simultaneous requests must start exactly one refresh."""
+    dispatcher = BlockingDispatcher()
+    runner = RefreshRunner(dispatcher=dispatcher)
+    barrier = threading.Barrier(8)
+    results: list[int] = []
+    results_lock = threading.Lock()
+
+    def request_refresh(index: int) -> None:
+        barrier.wait(timeout=5)
+        status, _ = runner.trigger(f"manual-{index}")
+        with results_lock:
+            results.append(status)
+
+    threads = [
+        threading.Thread(target=request_refresh, args=(index,), daemon=True)
+        for index in range(8)
+    ]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=5)
+
+    assert dispatcher.started.wait(5)
+    assert results.count(202) == 1
+    assert results.count(409) == 7
+
+    dispatcher.release.set()
+    assert runner.wait(5) is True
+
+
 def test_runner_marks_dispatch_failure():
     class FailingDispatcher:
         def dispatch(self, job):

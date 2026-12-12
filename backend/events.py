@@ -45,6 +45,10 @@ class EventBroker:
         self._max_queue = max(1, int(max_queue))
         self._lock = threading.Lock()
         self._subscribers: set[Subscription] = set()
+        # Monotonic counter exposed through /api/health. A rising value means a
+        # browser is not draining its SSE queue fast enough, which is the first
+        # signal of backpressure before the subscriber cap is reached.
+        self._dropped = 0
 
     def subscribe(self, *, limit: int | None = None) -> Subscription | None:
         """Register a subscriber, or return ``None`` when ``limit`` is reached.
@@ -75,23 +79,45 @@ class EventBroker:
         with self._lock:
             subscribers = list(self._subscribers)
         delivered = 0
+        dropped = 0
         for subscription in subscribers:
             if subscription.closed:
                 continue
             try:
                 subscription.queue.put_nowait(message)
             except queue.Full:
+                # Keep the newest event for a slow client: drop the oldest
+                # queued message, then retry once. Every discarded event is
+                # counted so /api/health exposes backpressure rather than
+                # hiding it behind a bounded queue.
+                discarded = False
                 try:
                     subscription.queue.get_nowait()
+                    discarded = True
                 except queue.Empty:
                     pass
                 try:
                     subscription.queue.put_nowait(message)
                 except queue.Full:
+                    dropped += 1
                     continue
+                if discarded:
+                    dropped += 1
             delivered += 1
+        if dropped:
+            with self._lock:
+                self._dropped += dropped
         return delivered
 
     def subscribers(self) -> int:
         with self._lock:
             return len(self._subscribers)
+
+    def stats(self) -> dict[str, int]:
+        """Snapshot of subscriber pressure for ``/api/health``."""
+        with self._lock:
+            return {
+                "subscribers": len(self._subscribers),
+                "queue_capacity": self._max_queue,
+                "dropped_total": self._dropped,
+            }
