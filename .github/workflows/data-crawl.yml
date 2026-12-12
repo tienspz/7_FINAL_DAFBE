@@ -33,10 +33,12 @@ on:
     branches: [main]
     paths-ignore:
       - "data/**"
-      - "web/public/data/**"
+      - "web/**"
       - "docs/evidence/**"
+      - "docs/ops/**"
       - "reports/**"
       - "docs/course/REPORT.md"
+      - ".github/workflows/**"
       - ".github/aicor_fingerprint"
       - ".github/aicor_last_commit"
 

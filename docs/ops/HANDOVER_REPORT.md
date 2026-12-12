@@ -1,7 +1,7 @@
 # AICOR — Báo cáo bàn giao
 
-**Ngày:** 12/12/2026 · **Tag bàn giao:** `handover-2026-12-16` · **Snapshot:** `v20261211.1`
-(`data_as_of=2026-12-11`, generated `2026-12-12T05:49:20Z`)
+**Ngày:** 12/12/2026 · **Tag bàn giao:** `handover-2026-12-16` · **Snapshot:** `v20261211.2`
+(`data_as_of=2026-12-11`, generated `2026-12-12T05:55:39Z`)
 
 ---
 
@@ -18,7 +18,7 @@
 |---|---|
 | `/` | 200, render dashboard |
 | `/ml` | 200, render trang ML |
-| `/data/manifest.json` | 200, `snapshot_version=v20261211.1` |
+| `/data/manifest.json` | 200, `snapshot_version=v20261211.2` |
 | `/data/ml_models.json` | 200, checksum khớp manifest |
 | 12 tệp `/data/**` | checksum SHA-256 khớp manifest |
 | `/api/health` | 503 vì chưa đặt `CRON_SECRET` (xem mục 4) |
@@ -86,6 +86,7 @@ Bằng chứng: `docs/evidence/frontend/` (7 ảnh, `metrics.json`, README). Đo
 | `python -m pytest -q` | **305 passed, 2 skipped** |
 | `npm run typecheck` | pass |
 | `npm test -- --run` | **36 passed** (8 file) |
+| `npm run test:e2e` | **67 passed, 1 skipped** (68 test, Chromium desktop + mobile) |
 | `npm run build` | pass (Vite 6.4.5) |
 | Playwright screenshots | 7 cấu hình, 0 console error, 0 overflow ngang |
 | Backend SSE/scheduler/runner tests | 51 passed (nhóm liên quan) |
@@ -109,7 +110,7 @@ Bằng chứng: `docs/evidence/frontend/` (7 ảnh, `metrics.json`, README). Đo
    (fine-grained PAT, Actions: Read and write) để cron tự dispatch khi snapshot cũ.
 4. **Không có Deep Learning.** Model đang dùng là scikit-learn: Ridge, Lasso,
    IsolationForest, KMeans. Báo cáo phải gọi đúng là ML cổ điển, không gọi DL.
-5. **Snapshot sẽ cũ dần.** Bản bàn giao dùng `v20261211.1` (`data_as_of=2026-12-11`), còn mới
+5. **Snapshot sẽ cũ dần.** Bản bàn giao dùng `v20261211.2` (`data_as_of=2026-12-11`), còn mới
    tại thời điểm 12/12. Trước giờ thuyết trình 16/12 cần chạy `python -m scripts.trigger_refresh`
    hoặc chạy crawl để có dữ liệu mới; nếu không, dashboard sẽ hiện cảnh báo “Dữ liệu cũ”.
 6. **Local acceptance 40/43** không phải lỗi code; ba contract còn lại cần credential/archive

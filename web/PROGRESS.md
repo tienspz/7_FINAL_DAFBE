@@ -46,7 +46,7 @@ baseline; `/data/overview.json` và mọi con số hiển thị vẫn lấy từ
   `ml_models.json` + 18 CSV ML và checksum trong manifest.
 - Lần push đầu fail vì `requirements.txt` thiếu `scikit-learn`; đã sửa và thêm test guard.
 - Vercel: domain cũ `7-final-dafbe.vercel.app` vẫn 404; production hiện tại là
-  `https://aicor-financial-research.vercel.app/` (xác minh 2026-12-12, snapshot `v20261211.1`).
+  `https://aicor-financial-research.vercel.app/` (xác minh 2026-12-12, snapshot `v20261211.2`).
 
 ## Pha 10 — Checksum trên Windows + deploy Vercel tự động (2026-11-30)
 
@@ -54,7 +54,7 @@ baseline; `/data/overview.json` và mọi con số hiển thị vẫn lấy từ
 |---|---|---|
 | `python -m scripts.rebuild_ml --check` chuẩn hoá newline trước khi băm | Xong | `scripts/rebuild_ml.py` (`_normalized_newlines`); test `test_rebuild_check_hashes_content_not_line_endings`, `test_rebuild_check_still_rejects_a_wrong_checksum` |
 | Workflow deploy `web/` lên Vercel production | Xong, fallback chạy tay | `.github/workflows/deploy-web.yml` |
-| Production live đúng snapshot | **Xong** | `https://aicor-financial-research.vercel.app/`; snapshot `v20261211.1` khớp repo ngày 2026-12-12 |
+| Production live đúng snapshot | **Xong** | `https://aicor-financial-research.vercel.app/`; snapshot `v20261211.2` khớp repo ngày 2026-12-12 |
 | Kiểm tra deploy tự động sau push | **Xong** | `.github/workflows/verify-web.yml` (bundle mới + snapshot + checksum 12 tệp + 4 route, không cần secret) |
 
 Bối cảnh: checkout Windows với `core.autocrlf=true` ghi `web/public/data/ml_models.json` thành CRLF
