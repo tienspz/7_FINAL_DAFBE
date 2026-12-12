@@ -13,6 +13,17 @@ export function apiBaseUrl(): string {
   return typeof raw === 'string' ? raw.trim().replace(/\/+$/, '') : '';
 }
 
+/**
+ * True for a purely static deployment (Vercel without a backend host).
+ *
+ * Such a build has no SSE endpoint and /api/health intentionally returns 503
+ * until CRON_SECRET is configured. Skipping both probes avoids console noise
+ * and lets the dashboard use the committed JSON plus manifest freshness.
+ */
+export function isStaticDeployment(): boolean {
+  return import.meta.env.VITE_AICOR_STATIC_ONLY === '1';
+}
+
 export function apiUrl(path: string): string {
   const base = apiBaseUrl();
   const normalized = path.startsWith('/') ? path : `/${path}`;

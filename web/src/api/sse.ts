@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { apiUrl } from './base';
+import { apiUrl, isStaticDeployment } from './base';
 import { Freshness } from './types';
 
 export interface SnapshotStreamState {
@@ -18,8 +18,8 @@ export function useSnapshotStream(): SnapshotStreamState {
   const resetNewDataNotice = useCallback(() => setHasNewData(false), []);
 
   useEffect(() => {
-    // Only connect if EventSource is supported
-    if (typeof EventSource === 'undefined') return;
+    // Only connect if EventSource is supported and an API origin exists.
+    if (typeof EventSource === 'undefined' || isStaticDeployment()) return;
 
     let eventSource: EventSource | null = null;
     let retryTimer: NodeJS.Timeout | null = null;

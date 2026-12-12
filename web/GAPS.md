@@ -49,11 +49,14 @@ Tài liệu này ghi nhận các trường dữ liệu được đặc tả tron
   `.github/workflows/verify-web.yml` chờ bundle mới xuất hiện trên site, so snapshot live với repo,
   rồi smoke-test 4 route — không cần secret. `.github/workflows/deploy-web.yml` chỉ còn là
   fallback chạy tay và vẫn fail rõ ràng nếu thiếu `VERCEL_TOKEN` / `VERCEL_PROJECT_ID`.
-- **Còn thiếu để realtime trên Internet**: Vercel chỉ phục vụ file tĩnh. Frontend tự fallback sang
-  `/data/*.json` và hiển thị freshness từ manifest, nhưng SSE `/api/events` và `/api/refresh` cần
-  backend chạy thường trực. Muốn có realtime công khai phải deploy backend (Docker/VPS/Fly/Render)
-  rồi build frontend với `VITE_AICOR_API_BASE=https://backend.example.com` và thêm origin đó vào
-  `AICOR_ALLOWED_ORIGINS`. Nếu chưa có backend công khai, trình duyệt sẽ dùng static fallback.
+- **Chế độ tĩnh trên Vercel**: build production đặt `VITE_AICOR_STATIC_ONLY=1`, nên frontend đọc
+  thẳng `/data/*.json`, suy ra freshness từ `manifest.json` và **không gọi** `/api/health` hay mở
+  SSE — tránh 404/503 trong console. Đã đo: 0 request `/api/*`, 0 console error.
+- **Còn thiếu để realtime trên Internet**: Vercel chỉ phục vụ file tĩnh. SSE `/api/events` và
+  `/api/refresh` cần backend chạy thường trực. Muốn có realtime công khai phải deploy backend
+  (Docker/VPS/Fly/Render), bỏ `VITE_AICOR_STATIC_ONLY`, build với
+  `VITE_AICOR_API_BASE=https://backend.example.com` và thêm origin đó vào
+  `AICOR_ALLOWED_ORIGINS`.
 - **Còn thiếu để cron health trên Vercel**: `/api/health` hiện trả 503 vì chưa đặt `CRON_SECRET`.
   Đặt thêm `AICOR_GITHUB_REPOSITORY=tienspz/7_FINAL_DAFBE` và `GITHUB_TOKEN_DISPATCH` (fine-grained
   PAT, Actions: Read and write) trong Vercel → Project → Settings → Environment Variables để cron

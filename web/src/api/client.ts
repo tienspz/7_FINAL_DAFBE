@@ -2,7 +2,7 @@
  * API client with ETag revalidation and automatic static fallback.
  */
 
-import { apiUrl } from './base';
+import { apiUrl, isStaticDeployment } from './base';
 import { HealthResponse, Manifest } from './types';
 
 interface CacheEntry<T> {
@@ -111,43 +111,48 @@ async function fetchDatasetUncached<T>(key: string): Promise<FetchResult<T>> {
   }
   let validationError: DatasetValidationError | null = null;
 
-  // 1. Try Backend API
-  try {
-    const response = await fetch(apiUrl(`/api/data/${key}`), { headers, cache: 'no-cache' });
-    
-    // 304 Not Modified -> return cached data
-    if (response.status === 304 && cached) {
-      return {
-        data: cached.data,
-        source: 'cache',
-        etag: cached.etag,
-        snapshotVersion: cached.snapshotVersion,
-      };
-    }
-
-    if (response.ok) {
-      const data: unknown = await response.json();
-      const etag = response.headers.get('ETag');
-      const snapshotVersion = response.headers.get('X-AICOR-Snapshot');
-      validateDatasetEnvelope(data, key, snapshotVersion);
-
-      memoryCache.set(cacheKey, {
-        data: data as T,
-        etag,
-        snapshotVersion,
-        timestamp: Date.now(),
+  // 1. Try the backend API unless this build is explicitly static-only.
+  if (!isStaticDeployment()) {
+    try {
+      const response = await fetch(apiUrl(`/api/data/${key}`), {
+        headers,
+        cache: 'no-cache',
       });
 
-      return {
-        data: data as T,
-        source: 'api',
-        etag,
-        snapshotVersion,
-      };
+      // 304 Not Modified -> return cached data
+      if (response.status === 304 && cached) {
+        return {
+          data: cached.data,
+          source: 'cache',
+          etag: cached.etag,
+          snapshotVersion: cached.snapshotVersion,
+        };
+      }
+
+      if (response.ok) {
+        const data: unknown = await response.json();
+        const etag = response.headers.get('ETag');
+        const snapshotVersion = response.headers.get('X-AICOR-Snapshot');
+        validateDatasetEnvelope(data, key, snapshotVersion);
+
+        memoryCache.set(cacheKey, {
+          data: data as T,
+          etag,
+          snapshotVersion,
+          timestamp: Date.now(),
+        });
+
+        return {
+          data: data as T,
+          source: 'api',
+          etag,
+          snapshotVersion,
+        };
+      }
+    } catch (error) {
+      if (error instanceof DatasetValidationError) validationError = error;
+      // API network failure -> fall through to static fallback
     }
-  } catch (error) {
-    if (error instanceof DatasetValidationError) validationError = error;
-    // API network failure -> fall through to static fallback
   }
 
   // 2. Fallback to static public JSON
@@ -204,13 +209,15 @@ async function fetchDatasetUncached<T>(key: string): Promise<FetchResult<T>> {
  * Fetches health status with fallback.
  */
 export async function fetchHealth(): Promise<HealthResponse | null> {
-  try {
-    const res = await fetch(apiUrl('/api/health'), { cache: 'no-store' });
-    if (res.ok) {
-      return (await res.json()) as HealthResponse;
+  if (!isStaticDeployment()) {
+    try {
+      const res = await fetch(apiUrl('/api/health'), { cache: 'no-store' });
+      if (res.ok) {
+        return (await res.json()) as HealthResponse;
+      }
+    } catch {
+      // API not reachable
     }
-  } catch {
-    // API not reachable
   }
 
   // Simulated fallback health from manifest

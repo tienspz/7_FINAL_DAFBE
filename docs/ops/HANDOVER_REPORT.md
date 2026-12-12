@@ -1,0 +1,174 @@
+# AICOR — Báo cáo bàn giao
+
+**Ngày:** 12/12/2026 · **Commit bàn giao:** `c684804` · **Snapshot:** `v20261210.2`
+(`data_as_of=2026-12-10`, generated `2026-12-11T11:39:08Z`)
+
+---
+
+## 1. Link công khai để kiểm tra
+
+**https://aicor-financial-research.vercel.app/**
+
+Đây là production của project `aicor-financial-research` (team `masala2`), đã nối Git với
+`tienspz/7_FINAL_DAFBE`, Root Directory `web`, Production Branch `main`.
+
+Đã kiểm tra ngày 12/12/2026:
+
+| Đường dẫn | Kết quả |
+|---|---|
+| `/` | 200, render dashboard |
+| `/ml` | 200, render trang ML |
+| `/data/manifest.json` | 200, `snapshot_version=v20261210.2` |
+| `/data/ml_models.json` | 200, checksum khớp manifest |
+| `/api/health` | 503 vì chưa đặt `CRON_SECRET` (xem mục 4) |
+
+Domain cũ `7-final-dafbe.vercel.app` vẫn trả 404; **không dùng URL đó**.
+
+---
+
+## 2. Đã làm trong đợt bàn giao này
+
+### 2.1. Frontend dễ đọc cho người lớn tuổi
+
+- Nền chữ **18px**, line-height **1.65**; bảng, nhãn, metadata và navigation đều tăng 1–2px.
+- Nút **Aa** trên topbar đổi ba mức: **Chuẩn → Lớn (×1.12) → Rất lớn (×1.24)**.
+  Lựa chọn lưu trong `localStorage.aicor-text-size`, áp dụng trước lần paint đầu tiên.
+- Nút và vùng bấm tối thiểu **44×44px**; focus ring dày 3px, offset 3px.
+- Trên điện thoại, topbar tự thành **hai hàng** ở cỡ Lớn/Rất lớn để không cắt chữ hay mất bộ lọc.
+- Sửa lỗi `overflow-x: hidden` làm hỏng `position: sticky`: đổi sang `overflow-x: clip`.
+  Topbar và thước quý bám đúng khi cuộn.
+- Tôn trọng `prefers-reduced-motion` và bổ sung `prefers-contrast: more`.
+
+Bằng chứng: `docs/evidence/frontend/` (7 ảnh, `metrics.json`, README). Đo được:
+`horizontalOverflow=0`, `consoleErrors=0` ở cả 7 cấu hình; nút Aa 44×44px trở lên.
+
+### 2.2. Backend realtime & automation
+
+- SSE broker có **queue 64**, tối đa **128 subscriber**, heartbeat 15s.
+- Bổ sung quan sát backpressure: `/api/health.events` trả `subscribers`, `queue_capacity`,
+  `dropped_total`. Khi hàng đợi đầy, giữ sự kiện mới nhất và đếm số sự kiện bị bỏ.
+- Khi hết capacity, `/api/events` trả 503 kèm `Retry-After: 5`.
+- `RefreshRunner.trigger` kiểm tra single-flight trong cùng một lock. Test 8 thread đồng thời:
+  đúng **1 × 202** và **7 × 409**, không có hai crawl chạy chồng.
+- Scheduler vẫn kiểm tra freshness mỗi 900s, ngưỡng stale 57.600s (16h).
+- Workflow crawl đã có 2 lần thử crawl, 3 lần acceptance, concurrency group và retry.
+- Thêm `data-watchdog.yml`: mỗi 2 giờ đọc manifest công khai; nếu snapshot cũ hơn 14h và
+  không có crawl nào đang chạy/queued thì dispatch `data-crawl.yml`.
+
+### 2.3. Deploy & kiểm chứng tự động
+
+- Vercel Git integration tự deploy mỗi push `main` có thay đổi `web/**`.
+- Build production đặt `VITE_AICOR_STATIC_ONLY=1`: dashboard đọc `/data/*.json`, suy freshness từ
+  manifest và không gọi `/api/health` hay mở SSE. Đo trên bản build tĩnh: **0 request `/api/*`,
+  0 console error**.
+- `verify-web.yml` chạy sau push, không cần secret:
+  1. chờ CSS bundle mới có selector `.topbar-text-size` trên site thật;
+  2. so `snapshot_version` live với `web/public/data/manifest.json`;
+  3. smoke-test `/`, `/ml`, `/data/manifest.json`, `/data/ml_models.json`.
+- `deploy-web.yml` chỉ còn là fallback chạy tay; thiếu `VERCEL_TOKEN` / `VERCEL_PROJECT_ID`
+  thì preflight fail rõ ràng, không báo xanh giả.
+- `web/api/health.ts` + Vercel Cron hằng ngày đã có sẵn; cần secret để bật (mục 4).
+
+### 2.4. CI sync dữ liệu
+
+- Khi push bị từ chối và commit được rebase lên snapshot mới hơn, `scripts/ci_sync_data.py`
+  regenerate report và amend vào chính commit chưa push, tránh ship báo cáo của snapshot cũ.
+- Có test riêng cho nhánh rebase này.
+
+---
+
+## 3. Kiểm thử đã chạy
+
+| Hạng mục | Kết quả |
+|---|---|
+| `python -m pytest -q` | **305 passed, 2 skipped** |
+| `npm run typecheck` | pass |
+| `npm test -- --run` | **36 passed** (8 file) |
+| `npm run build` | pass (Vite 6.4.5) |
+| Playwright screenshots | 7 cấu hình, 0 console error, 0 overflow ngang |
+| Backend SSE/scheduler/runner tests | 51 passed (nhóm liên quan) |
+| Remote acceptance (lần trước) | 10/10 source, 43/43 contract |
+| Local acceptance | 40/43, 3 lỗi chỉ do môi trường (`TIINGO_API_KEY`, raw archive, SQLite cũ); `failed_regression=0` |
+
+---
+
+## 4. Giới hạn — nói thẳng
+
+1. **Realtime là batch + SSE**, không phải tick-level streaming. Crawl chạy 2 slot/ngày
+   (13:17 và 22:17 UTC), có watchdog 2 giờ và trigger dự phòng. SSE chỉ thông báo khi
+   snapshot đổi; dữ liệu giá không chảy từng giây.
+2. **Vercel chỉ phục vụ file tĩnh.** Site công khai dùng `/data/*.json` và freshness từ
+   manifest (`VITE_AICOR_STATIC_ONLY=1`); SSE `/api/events` và `/api/refresh` cần backend
+   chạy thường trực. Muốn realtime công khai: deploy backend (Docker/VPS/Fly/Render), bỏ
+   `VITE_AICOR_STATIC_ONLY`, đặt `VITE_AICOR_API_BASE=https://backend.example.com`, thêm origin
+   vào `AICOR_ALLOWED_ORIGINS`, rồi build lại frontend.
+3. **`/api/health` trên Vercel đang 503** vì chưa đặt `CRON_SECRET`. Đặt thêm
+   `AICOR_GITHUB_REPOSITORY=tienspz/7_FINAL_DAFBE` và `GITHUB_TOKEN_DISPATCH`
+   (fine-grained PAT, Actions: Read and write) để cron tự dispatch khi snapshot cũ.
+4. **Không có Deep Learning.** Model đang dùng là scikit-learn: Ridge, Lasso,
+   IsolationForest, KMeans. Báo cáo phải gọi đúng là ML cổ điển, không gọi DL.
+5. **Snapshot hiện đã 2 ngày tuổi** (`data_as_of=2026-12-10`). Trước khi thuyết trình
+   ngày 16/12 cần chạy `python -m scripts.trigger_refresh` hoặc chạy crawl để có dữ liệu mới;
+   nếu không, dashboard sẽ hiện cảnh báo “Dữ liệu cũ”.
+6. **Local acceptance 40/43** không phải lỗi code; ba contract còn lại cần credential/archive
+   chỉ có trên CI. Remote đã 43/43.
+
+---
+
+## 5. Vận hành
+
+### Chạy local
+
+```powershell
+# Backend + SSE + scheduler
+python -m backend --port 8000
+
+# Frontend (terminal khác)
+cd web
+npm ci
+npm run dev
+```
+
+Mở `http://localhost:5173`. Vite proxy `/api` sang `127.0.0.1:8000`.
+
+### Deploy frontend
+
+Push thay đổi trong `web/**` lên `main`. Vercel Git integration tự build và deploy.
+Theo dõi bằng workflow **Verify web deployment** trên GitHub Actions.
+
+Fallback thủ công: chạy workflow **Deploy web to Vercel (manual fallback)** sau khi thêm
+`VERCEL_TOKEN`, `VERCEL_PROJECT_ID`, `VERCEL_ORG_ID`.
+
+### Crawl dữ liệu
+
+- Tự động: 13:17 và 22:17 UTC mỗi ngày.
+- Watchdog: mỗi 2 giờ, dispatch khi snapshot > 14h và không có run nào đang chạy.
+- Thủ công: `python -m scripts.trigger_refresh --reason "demo 16/12"`.
+- Kiểm tra: `python -m scripts.check_snapshot_age --max-age-hours 16`.
+
+---
+
+## 6. Gợi ý demo 5 phút (16/12)
+
+1. Mở link công khai, chỉ vào **snapshot + data_as_of** ở góc phải.
+2. Bấm **Aa** hai lần để chuyển sang **Rất lớn**; cuộn `/financials` để thấy topbar và
+   thước quý bám đúng, chữ và bảng lớn hơn rõ rệt. Bấm về **Chuẩn**.
+3. Mở `/ml`: nói rõ đây là scikit-learn, baseline carry-forward, không phải Deep Learning;
+   chỉ vào phần “không vượt baseline” và ý nghĩa trung thực.
+4. Mở `/methodology`: nguồn SEC, checksum, freshness, các test thống kê.
+5. Nếu demo realtime: chạy backend local + SSE, mở hai tab, bấm “Tải lại dữ liệu” và chỉ
+   trạng thái “Có dữ liệu mới”. Nếu chỉ dùng Vercel tĩnh, nói rõ đây là static fallback.
+
+**Trước giờ demo:** chạy trigger refresh, kiểm tra link, mở sẵn 2 tab (dashboard + GitHub
+Actions), và chuẩn bị ảnh chụp trong `docs/evidence/frontend/` phòng khi mạng yếu.
+
+---
+
+## 7. Việc còn lại trước 16/12
+
+- [ ] Chạy crawl mới nhất và xác nhận `data_as_of=2026-12-15` hoặc `2026-12-16`.
+- [ ] Đặt `CRON_SECRET`, `AICOR_GITHUB_REPOSITORY`, `GITHUB_TOKEN_DISPATCH` trên Vercel
+      để bật health cron.
+- [ ] Nếu cần realtime công khai: deploy backend và build lại với `VITE_AICOR_API_BASE`.
+- [ ] Chốt slide + ảnh chụp; tập demo 5 phút.
+- [ ] Tag bàn giao (`git tag handover-2026-12-16`) sau khi chốt commit cuối.
