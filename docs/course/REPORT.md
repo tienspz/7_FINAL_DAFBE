@@ -1,6 +1,6 @@
 # Báo cáo đồ án — AICOR
 
-Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-11` · artifact `v20261211.3` sinh lúc `2026-12-12T06:37:02Z` (run `run_20261212T063457Z_f669194d`).
+Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-11` · artifact `v20261211.4` sinh lúc `2026-12-12T11:55:04Z` (run `run_20261212T115309Z_8a6a67c8`).
 
 _Tệp này được sinh tự động bằng `python -m scripts.build_reports`; không sửa tay._ Mọi con số trong báo cáo này được đọc từ `data/verified/manifest.json`, `web/public/data/manifest.json` và `web/public/data/ml_models.json`; chi tiết theo từng mô hình nằm trong `reports/`.
 
@@ -95,7 +95,7 @@ Mọi con số trong báo cáo đi qua một đường ống duy nhất: crawler
 | Tập chính (18 sự kiện) | 18 | +1,53% | [-0,45%; +3,47%] | 0,0030 | 0,009 |
 | Không chồng lấn | 13 | +1,66% | [-0,77%; +4,08%] | 0,0060 | 0,018 |
 
-**5.4 Bất thường.** Isolation Forest bắt 5/18 sự kiện trong cửa sổ ±1 phiên (kỳ vọng ngẫu nhiên 2,06, lift 2,4308, p 0,0459). Baseline |return| cũng bắt 6/18 (p 0,0296); so trực tiếp, hai bên cùng bắt 5, chỉ Isolation Forest 0, chỉ baseline 1, McNemar p 1,0000 — `not_better_than_naive`.
+**5.4 Bất thường.** Isolation Forest bắt 5/18 sự kiện trong cửa sổ ±1 phiên (kỳ vọng ngẫu nhiên 2,06, lift 2,4308, p 0,0455). Baseline |return| cũng bắt 6/18 (p 0,0296); so trực tiếp, hai bên cùng bắt 5, chỉ Isolation Forest 0, chỉ baseline 1, McNemar p 1,0000 — `not_better_than_naive`.
 
 **5.5 Phân cụm.** K-means chọn k = 3 với silhouette 0,5639 trên 81 quan sát; ARI bootstrap trung bình 0,8450, phân vị 5% 0,4277. Mức phân vị 5% cho thấy cách chia không ổn định như con số trung bình gợi ý.
 
@@ -105,7 +105,7 @@ Mọi con số trong báo cáo đi qua một đường ống duy nhất: crawler
 | --- | --- | --- | --- | --- | --- |
 | `revenue_forecast` | Ridge | MAE (log) | 0,0209 | 0,0161 | `did_not_beat_baselines` |
 | `investment_growth` | Lasso | MAE (growth, pp) | 2,3611 | 1,7100 | `did_not_beat_persistence` |
-| `anomaly_detection` | IsolationForest | p (hoán vị) | 0,0459 | 0,0500 | `enriched` |
+| `anomaly_detection` | IsolationForest | p (hoán vị) | 0,0455 | 0,0500 | `enriched` |
 | `segment_clustering` | KMeans | silhouette | 0,5639 | không có | `descriptive` |
 
 ## 6. Thảo luận và threats to validity

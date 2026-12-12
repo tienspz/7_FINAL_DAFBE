@@ -1,6 +1,6 @@
 # Báo cáo 3 — Bất thường ngày giao dịch vs baseline đơn giản
 
-Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-11` · artifact `v20261211.3` sinh lúc `2026-12-12T06:37:02Z`.
+Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-11` · artifact `v20261211.4` sinh lúc `2026-12-12T11:55:04Z`.
 
 Nguồn: `web/public/data/ml_models.json` → `anomalies`.
 Mô hình `IsolationForest` (contamination 0.05, 200 cây, seed 20261108); baseline `top_abs_daily_return`.
@@ -15,7 +15,7 @@ _Tệp này được sinh tự động bằng `python -m scripts.build_reports`;
 | Tỷ lệ trúng | 27,78% | 33,33% |
 | Kỳ vọng ngẫu nhiên | 2,0570 | 2,4834 |
 | Lift so với ngẫu nhiên | 2,4308 | 2,4160 |
-| p hoán vị | 0,0459 | 0,0296 |
+| p hoán vị | 0,0455 | 0,0296 |
 
 Hoán vị 10000 lần. Kết luận artifact: `enriched` — Ngày công bố AI rơi vào cửa sổ bất thường nhiều hơn ngẫu nhiên có ý nghĩa thống kê (mẫu nhỏ, tham khảo).
 

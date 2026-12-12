@@ -1,5 +1,5 @@
 published_date,event_date,ticker,category,car_minus1_plus1,status
-2023-01-23,2023-01-23,MSFT,partnership,0.005052,ok
+2023-01-23,2023-01-23,MSFT,partnership,0.005051,ok
 2023-02-06,2023-02-06,GOOGL,model_launch,0.011042,ok
 2023-03-16,2023-03-16,MSFT,product_launch,0.070251,ok
 2023-12-06,2023-12-06,GOOGL,model_launch,0.052087,ok
