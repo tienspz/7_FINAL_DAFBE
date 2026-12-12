@@ -1,0 +1,79 @@
+name: Verify web deployment
+
+# Vercel's Git integration deploys every push under web/** to the production
+# project. This workflow proves that the public site actually serves the new
+# build instead of trusting a green deploy webhook. It needs no repository
+# secrets, so it also works on a fresh clone or a fork.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - ".github/workflows/verify-web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aicor-verify-web
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SITE_URL: https://aicor-financial-research.vercel.app
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Wait for the new reading-size styles to reach production
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 30); do
+            html="$(curl -fsSL --retry 2 --retry-delay 3 "$SITE_URL/" || true)"
+            css_path="$(printf '%s' "$html" \
+              | grep -oE '/assets/index-[A-Za-z0-9_-]+\.css' \
+              | head -n 1 || true)"
+            if [ -n "$css_path" ] \
+              && curl -fsSL --retry 2 --retry-delay 3 "$SITE_URL$css_path" \
+                | grep -q 'topbar-text-size'; then
+              echo "New frontend bundle is live: $css_path"
+              echo "New frontend bundle is live: \`$css_path\`" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "Attempt $attempt: new bundle not live yet"
+            sleep 20
+          done
+          echo "::error::The new frontend bundle did not reach production within 10 minutes."
+          exit 1
+
+      - name: Confirm the live snapshot matches the repository
+        run: |
+          set -euo pipefail
+          committed="$(python3 -c \
+            'import json; print(json.load(open("web/public/data/manifest.json", encoding="utf-8"))["snapshot_version"])')"
+          live="$(curl -fsSL --retry 3 "$SITE_URL/data/manifest.json" \
+            | python3 -c 'import json, sys; print(json.load(sys.stdin)["snapshot_version"])')"
+          echo "Repository snapshot: $committed"
+          echo "Live snapshot: $live"
+          if [ "$committed" != "$live" ]; then
+            echo "::error::Live snapshot $live does not match repository snapshot $committed."
+            exit 1
+          fi
+          echo "Live snapshot matches the repository." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Smoke-test public routes
+        run: |
+          set -euo pipefail
+          for path in / /ml /data/manifest.json /data/ml_models.json; do
+            code="$(curl -sS -o /dev/null -w '%{http_code}' \
+              --retry 5 --retry-delay 3 --retry-all-errors "$SITE_URL$path")"
+            echo "$path -> $code"
+            [ "$code" = "200" ]
+          done
+          echo "All public routes returned 200." >> "$GITHUB_STEP_SUMMARY"

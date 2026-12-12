@@ -1,10 +1,11 @@
-name: Deploy web to Vercel
+name: Deploy web to Vercel (manual fallback)
+
+# Production pushes are deployed by the Vercel Git integration on
+# aicor-financial-research. This workflow is the manual fallback for when that
+# integration is unavailable, so it runs only on demand. It still fails loudly
+# when the token is missing instead of reporting a deploy that never happened.
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "web/**"
   workflow_dispatch:
 
 permissions:

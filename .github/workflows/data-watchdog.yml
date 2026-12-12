@@ -1,0 +1,68 @@
+name: Data freshness watchdog
+
+# GitHub's scheduled workflows are best-effort and can be delayed by tens of
+# minutes. The crawl itself already has two daily slots and retries; this
+# watchdog adds a second, independent trigger when the published snapshot is
+# older than the normal 15-hour worst case.
+on:
+  schedule:
+    - cron: "17 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: aicor-data-watchdog
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Dispatch a crawl only when the snapshot is stale
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          manifest_url="https://raw.githubusercontent.com/${REPO}/main/web/public/data/manifest.json"
+          generated="$(curl -fsSL --retry 3 --retry-delay 2 "$manifest_url" \
+            | python3 -c 'import json, sys; print(json.load(sys.stdin)["generated_at"])')"
+
+          age_hours="$(python3 - "$generated" <<'PY'
+          import sys
+          from datetime import datetime, timezone
+
+          stamp = sys.argv[1].replace("Z", "+00:00")
+          generated = datetime.fromisoformat(stamp)
+          age = (datetime.now(timezone.utc) - generated).total_seconds() / 3600
+          print(f"{age:.1f}")
+          PY
+          )"
+
+          echo "Published snapshot generated_at=${generated} age_hours=${age_hours}"
+          echo "Snapshot age: ${age_hours}h" >> "$GITHUB_STEP_SUMMARY"
+
+          if python3 -c 'import sys; sys.exit(0 if float(sys.argv[1]) < 14.0 else 1)' "$age_hours"; then
+            echo "Snapshot is fresh; no dispatch needed."
+            echo "No dispatch: snapshot is younger than 14h." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          in_flight="$(gh run list --workflow=data-crawl.yml --status=in_progress --limit=1 --json databaseId --jq 'length')"
+          queued="$(gh run list --workflow=data-crawl.yml --status=queued --limit=1 --json databaseId --jq 'length')"
+          if [ "$in_flight" != "0" ] || [ "$queued" != "0" ]; then
+            echo "A crawl is already in progress or queued; not dispatching another."
+            echo "Skipped: a crawl is already in progress." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          gh workflow run data-crawl.yml \
+            -f "refresh_reason=watchdog: snapshot ${age_hours}h old"
+          echo "Dispatched data-crawl.yml because the snapshot is ${age_hours}h old."
+          echo "Dispatched: snapshot was ${age_hours}h old." >> "$GITHUB_STEP_SUMMARY"

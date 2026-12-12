@@ -101,6 +101,28 @@ def test_deploy_workflow_fails_instead_of_skipping_when_vercel_is_unconfigured()
     assert "Deploy to Vercel production" in deploy_steps
     assert "Smoke test the deployment" in deploy_steps
 
+    # The Vercel Git integration owns push deployments; this workflow is the
+    # explicit fallback and must not run on every push.
+    triggers = document[True] if True in document else document["on"]
+    assert "push" not in triggers
+
+
+def test_verify_workflow_checks_the_live_bundle_without_secrets():
+    """A deployment is not done until the public site serves the new build."""
+    text = (ROOT / ".github" / "workflows" / "verify-web.yml").read_text(
+        encoding="utf-8"
+    )
+    document = yaml.safe_load(text)
+    triggers = document[True] if True in document else document["on"]
+
+    assert document["name"] == "Verify web deployment"
+    assert "push" in triggers
+    assert "workflow_dispatch" in triggers
+    assert "SITE_URL: https://aicor-financial-research.vercel.app" in text
+    assert "topbar-text-size" in text
+    assert "snapshot_version" in text
+    assert "secrets." not in text
+
 
 def test_crawl_step_publishes_its_own_failure_for_diagnosis():
     """A red crawl (before acceptance) is also invisible without admin rights."""
