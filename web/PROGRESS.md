@@ -34,7 +34,7 @@ npm run test:e2e
 | 2 | Regenerate ML trên snapshot mới, đánh giá ngoài mẫu + baseline | Xong | `python -m scripts.rebuild_ml`; forecast skill −0.3021 ⇒ `did_not_beat_baselines`; anomaly p=0.0442; k=3, ARI 0.845 |
 | 3 | Artifact/schema/checksum/tests | Xong | `--check` pass, rebuild byte-identical, `pytest` 213 passed / 2 skipped |
 | 4 | Insight trong trang AI, `/ml` là trang kỹ thuật không vào nav | Xong | `typecheck` PASS, `build` PASS, Playwright 53 passed / 1 skipped |
-| 5 | Automation + deploy | Một phần | GitHub run 3,5 phút; cron thực tế 5,5–10 giờ; CI thêm job web; **Vercel chưa deploy** (thiếu CLI/token) |
+| 5 | Automation + deploy | Xong (static) | GitHub run 3,5 phút; cron 2 slot/ngày; Vercel live tại `https://aicor-financial-research.vercel.app/`; realtime SSE cần backend công khai riêng |
 
 Ghi chú: khối insight dùng baseline `growth_persistence` cho điểm publish vì Ridge/Lasso không vượt
 baseline; `/data/overview.json` và mọi con số hiển thị vẫn lấy từ snapshot, không suy diễn.
@@ -45,35 +45,33 @@ baseline; `/data/overview.json` và mọi con số hiển thị vẫn lấy từ
 - Bot crawl `46237312895`: **success** ≈12,4 phút, commit `ef37b64` snapshot **v20261127.6** có
   `ml_models.json` + 18 CSV ML và checksum trong manifest.
 - Lần push đầu fail vì `requirements.txt` thiếu `scikit-learn`; đã sửa và thêm test guard.
-- Vercel: `7-final-dafbe.vercel.app` trả `404 DEPLOYMENT_NOT_FOUND`; chưa có CLI/token ⇒ production
-  **chưa xác minh**.
+- Vercel: domain cũ `7-final-dafbe.vercel.app` vẫn 404; production hiện tại là
+  `https://aicor-financial-research.vercel.app/` (xác minh 2026-12-12, snapshot `v20261210.2`).
 
 ## Pha 10 — Checksum trên Windows + deploy Vercel tự động (2026-11-30)
 
 | Việc | Trạng thái | Bằng chứng |
 |---|---|---|
 | `python -m scripts.rebuild_ml --check` chuẩn hoá newline trước khi băm | Xong | `scripts/rebuild_ml.py` (`_normalized_newlines`); test `test_rebuild_check_hashes_content_not_line_endings`, `test_rebuild_check_still_rejects_a_wrong_checksum` |
-| Workflow deploy `web/` lên Vercel production | Xong, **chờ secret** | `.github/workflows/deploy-web.yml` |
-| Production live đúng snapshot | Chưa có | thiếu `VERCEL_TOKEN` / `VERCEL_PROJECT_ID` (và thường cần `VERCEL_ORG_ID`) |
+| Workflow deploy `web/` lên Vercel production | Xong, fallback chạy tay | `.github/workflows/deploy-web.yml` |
+| Production live đúng snapshot | **Xong** | `https://aicor-financial-research.vercel.app/`; snapshot `v20261210.2` khớp repo ngày 2026-12-12 |
+| Kiểm tra deploy tự động sau push | **Xong** | `.github/workflows/verify-web.yml` (bundle mới + snapshot + 4 route, không cần secret) |
 
 Bối cảnh: checkout Windows với `core.autocrlf=true` ghi `web/public/data/ml_models.json` thành CRLF
 (96 274 byte, 3 273 CRLF) trong khi blob trong git là LF (93 001 byte, sha256 `967fa285…41a7ab4`).
 `--check` cũ băm bytes của working tree nên báo stale sai dù dữ liệu đúng; giờ cả hai phía băm nội dung sau
 khi quy CRLF/CR về LF, nên blob trong git, bản checkout Linux của CI và bản checkout Windows cho cùng digest.
 
-Workflow `deploy-web` chạy khi push `main` có thay đổi trong `web/**` (bao gồm commit dữ liệu của bot) hoặc
-dispatch tay: kiểm tra secret → `npm ci` → `typecheck` → `build` → `vercel deploy --prod` → smoke test
-`/`, `/ml`, `/data/manifest.json`, `/data/ml_models.json` trả 200 và so `snapshot_version` cùng checksum
-`ml_models.json` của bản live với bản trong repo. Thiếu secret thì job ghi cảnh báo + Step Summary thay vì
-fail khó hiểu.
+Deploy hiện do **Vercel Git integration** của project `aicor-financial-research` thực hiện: mỗi push
+`main` có thay đổi `web/**` được build với Root Directory `web`, Framework Vite, Output `dist`.
+Workflow `verify-web` chạy sau push, chờ CSS bundle mới xuất hiện trên site, so `snapshot_version` live
+với repo và smoke-test `/`, `/ml`, `/data/manifest.json`, `/data/ml_models.json`.
 
-Cách bật (Settings → Secrets and variables → Actions, 3 secret):
+Workflow `deploy-web` chỉ còn là fallback chạy tay (`workflow_dispatch`) khi Git integration không dùng
+được. Muốn dùng fallback, thêm 3 secret: `VERCEL_TOKEN`, `VERCEL_PROJECT_ID`, `VERCEL_ORG_ID`.
+Thiếu secret thì preflight fail rõ ràng, không báo xanh giả.
 
-1. `VERCEL_TOKEN` — Vercel → Account Settings → Tokens → Create Token (chọn scope là team/project chứa site).
-2. `VERCEL_PROJECT_ID` — Vercel → Project → Settings → General → Project ID.
-3. `VERCEL_ORG_ID` — Vercel → Team Settings → Team ID (CLI chạy không tương tác cần giá trị này).
-
-Chi tiết và cách xử lý khi domain cũ trả `DEPLOYMENT_NOT_FOUND`: xem `web/GAPS.md` mục 5.
+Chi tiết trạng thái live và phần realtime còn thiếu: xem `web/GAPS.md` mục 5.
 
 ## Pha 11 — Đo cron thật và thêm đường trigger dự phòng (2026-11-30)
 

@@ -5,6 +5,13 @@ import { IconButton } from '../ui/IconButton';
 import { Tooltip } from '../ui/Tooltip';
 import { Freshness } from '../../api/types';
 import { getBenchmarkFilter, getCompanyFilter } from '../../lib/filters';
+import {
+  applyTextSize,
+  nextTextSize,
+  readSavedTextSize,
+  textSizeLabel,
+  type TextSize,
+} from '../../lib/text-size';
 
 export interface TopbarProps {
   pageTitle: string;
@@ -38,10 +45,12 @@ export const Topbar: React.FC<TopbarProps> = ({
   const currentBenchmark = getBenchmarkFilter(searchParams.get('bench'));
 
   const [theme, setTheme] = React.useState<'dark' | 'light'>('dark');
+  const [textSize, setTextSize] = React.useState<TextSize>('normal');
 
   React.useEffect(() => {
     const current = document.documentElement.getAttribute('data-theme') as 'dark' | 'light';
     if (current) setTheme(current);
+    setTextSize(readSavedTextSize());
   }, []);
 
   const toggleTheme = () => {
@@ -53,6 +62,12 @@ export const Topbar: React.FC<TopbarProps> = ({
     } catch {
       // localStorage error handled
     }
+  };
+
+  const cycleTextSize = () => {
+    const next = nextTextSize(textSize);
+    setTextSize(next);
+    applyTextSize(next);
   };
 
   const handleCompanyChange = (c: string) => {
@@ -236,6 +251,22 @@ export const Topbar: React.FC<TopbarProps> = ({
           </div>
         </Tooltip>
 
+        <button
+          type="button"
+          className="topbar-text-size"
+          data-size={textSize}
+          aria-label={`Cỡ chữ: ${textSizeLabel(textSize)}. Bấm để đổi cỡ chữ.`}
+          title={`Cỡ chữ: ${textSizeLabel(textSize)} — bấm để đổi`}
+          onClick={cycleTextSize}
+        >
+          <span aria-hidden="true">Aa</span>
+          {textSize !== 'normal' && (
+            <span className="topbar-text-size__mark" aria-hidden="true">
+              {textSize === 'large' ? '+' : '++'}
+            </span>
+          )}
+        </button>
+
         <IconButton
           aria-label={theme === 'dark' ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
           variant="ghost"
@@ -244,6 +275,10 @@ export const Topbar: React.FC<TopbarProps> = ({
         >
           {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
         </IconButton>
+
+        <span className="visually-hidden" role="status" aria-live="polite">
+          Cỡ chữ {textSizeLabel(textSize)}
+        </span>
       </div>
     </header>
   );

@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { App } from './App';
+import { readSavedTextSize } from './lib/text-size';
 import './styles/globals.css';
 import './styles/shell.css';
 import './styles/ui.css';
@@ -20,6 +21,9 @@ try {
 } catch {
   // localStorage blocked or unavailable
 }
+
+// Apply the saved reading-size preference before the first paint.
+document.documentElement.setAttribute('data-text-size', readSavedTextSize());
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

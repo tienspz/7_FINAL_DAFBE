@@ -47,7 +47,7 @@
   --space-12: 48px;
 
   /* Layout */
-  --header-h: 56px;
+  --header-h: 64px;
   --container-max: 1240px;
   --gutter: 20px;
 
@@ -101,5 +101,23 @@
     --duration-normal: 0ms;
     --duration-drawer: 0ms;
     --duration-chart: 0ms;
+  }
+}
+
+/* Readers who ask for more contrast get stronger text and rules without
+   changing the data colours that identify MSFT, GOOGL and benchmarks. */
+@media (prefers-contrast: more) {
+  :root {
+    --text-muted: #C7CDD6;
+    --text-dim: #AEB8C4;
+    --line: #3A414C;
+    --line-strong: #596373;
+  }
+
+  [data-theme="light"] {
+    --text-muted: #3E4652;
+    --text-dim: #4A525E;
+    --line: #B8B2A4;
+    --line-strong: #8F8878;
   }
 }

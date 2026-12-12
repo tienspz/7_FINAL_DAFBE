@@ -36,33 +36,30 @@ Tài liệu này ghi nhận các trường dữ liệu được đặc tả tron
   Cron GitHub chỉ chạy **3,09 lần/ngày** khi lịch là mỗi giờ (median 7,9 giờ, p90 11,5 giờ, max 21 giờ)
   nên workflow nay cam kết 2 slot/ngày (`17 22`, `17 13` UTC); dữ liệu không phải realtime.
 
-## 5. Vercel production — điều gì đang chặn và cách mở khoá (2026-11-30)
+## 5. Vercel production — trạng thái live (cập nhật 2026-12-12)
 
-- **Hiện trạng**: `https://7-final-dafbe.vercel.app/` trả `404 DEPLOYMENT_NOT_FOUND`
-  ("The deployment could not be found on Vercel").
-- **Nguyên nhân đã kiểm tra**: máy này không có `vercel` CLI, không có biến `VERCEL_*`, không có `.vercel/`
-  (chưa link project) và repo chỉ có hai workflow `ci.yml` + `data-crawl.yml` — không có bước deploy nào.
-  Domain đang trỏ tới một deployment/project không còn tồn tại, nên kể cả build đúng cũng không có gì để phục vụ.
-- **Đã bổ sung**: `.github/workflows/deploy-web.yml` (deploy `web/` lên production, chỉ cần secret là chạy).
-- **Cần người dùng làm** (một lần):
-  1. Vercel → Account Settings → **Tokens** → Create Token (scope đúng team chứa site) ⇒ lưu vào secret
-     `VERCEL_TOKEN`.
-  2. Vercel → Project → Settings → General → copy **Project ID** ⇒ secret `VERCEL_PROJECT_ID`.
-  3. Vercel → Team Settings → copy **Team ID** ⇒ secret `VERCEL_ORG_ID` (CLI không tương tác cần giá trị này;
-     workflow vẫn chạy nếu thiếu nhưng có thể lỗi thiếu scope).
-  4. Chạy `Deploy web to Vercel` bằng `workflow_dispatch` (hoặc push bất kỳ thay đổi nào trong `web/**`).
-- **Cách khác không cần token trong repo**: Vercel Dashboard → Add New Project → import
-  `tienspz/7_FINAL_DAFBE`, đặt **Root Directory = `web`**, Framework = Vite, Build = `npm run build`,
-  Output = `dist`. Git integration sẽ tự deploy mỗi push, kể cả commit dữ liệu của bot.
-- **2026-12-01 (DP-05/DP-07)**: đã bổ sung function `web/api/health.ts` (bảo vệ bằng `CRON_SECRET`,
-  đọc `/data/manifest.json` của chính domain, gọi `repository_dispatch` khi snapshot cũ) và `crons`
-  hằng ngày trong `web/vercel.json`; quy trình rollback + quy định giữ ≥ 10 snapshot ở
-  `docs/ops/vercel.md` kèm `python -m scripts.snapshot_history`. Phần còn thiếu để chạy thật vẫn là
-  secret Vercel và việc gán domain.
-- **Sau khi deploy, phải xác minh**: `/`, `/ml`, `/data/manifest.json`, `/data/ml_models.json` trả 200;
-  `snapshot_version` trên live khớp `web/public/data/manifest.json`; checksum `ml_models.json` khớp; và
-  domain cũ phải được gán lại cho project (hoặc cập nhật lại URL trong `README`/repo homepage).
-  Workflow đã tự làm bước so khớp này và fail nếu live lệch snapshot trong repo.
+- **URL công khai**: `https://aicor-financial-research.vercel.app/`.
+  Project `aicor-financial-research` (team `masala2`) đã nối Git với
+  `tienspz/7_FINAL_DAFBE`, **Root Directory = `web`**, Production Branch = `main`,
+  Framework = Vite, Build = `npm run build`, Output = `dist`.
+- **Đã xác minh live**: `/`, `/ml`, `/data/manifest.json`, `/data/ml_models.json` trả 200;
+  manifest live khớp `web/public/data/manifest.json` (snapshot `v20261210.2`,
+  `generated_at=2026-12-11T11:39:08Z`).
+- **Tự động deploy**: Vercel Git integration deploy mỗi push `main` có thay đổi `web/**`.
+  `.github/workflows/verify-web.yml` chờ bundle mới xuất hiện trên site, so snapshot live với repo,
+  rồi smoke-test 4 route — không cần secret. `.github/workflows/deploy-web.yml` chỉ còn là
+  fallback chạy tay và vẫn fail rõ ràng nếu thiếu `VERCEL_TOKEN` / `VERCEL_PROJECT_ID`.
+- **Còn thiếu để realtime trên Internet**: Vercel chỉ phục vụ file tĩnh. Frontend tự fallback sang
+  `/data/*.json` và hiển thị freshness từ manifest, nhưng SSE `/api/events` và `/api/refresh` cần
+  backend chạy thường trực. Muốn có realtime công khai phải deploy backend (Docker/VPS/Fly/Render)
+  rồi build frontend với `VITE_AICOR_API_BASE=https://backend.example.com` và thêm origin đó vào
+  `AICOR_ALLOWED_ORIGINS`. Nếu chưa có backend công khai, trình duyệt sẽ dùng static fallback.
+- **Còn thiếu để cron health trên Vercel**: `/api/health` hiện trả 503 vì chưa đặt `CRON_SECRET`.
+  Đặt thêm `AICOR_GITHUB_REPOSITORY=tienspz/7_FINAL_DAFBE` và `GITHUB_TOKEN_DISPATCH` (fine-grained
+  PAT, Actions: Read and write) trong Vercel → Project → Settings → Environment Variables để cron
+  hằng ngày tự dispatch crawl khi snapshot cũ.
+- **Lịch sử**: domain cũ `7-final-dafbe.vercel.app` vẫn trả 404; đừng dùng lại URL đó. Domain đúng là
+  `aicor-financial-research.vercel.app`.
 
 ## 6. Cron dữ liệu không đều — số đo và cách bật trigger dự phòng (2026-11-30)
 

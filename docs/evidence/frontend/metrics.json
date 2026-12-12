@@ -1,0 +1,139 @@
+[
+  {
+    "name": "overview-normal",
+    "route": "/",
+    "textSize": "normal",
+    "theme": "light",
+    "bodyFont": "18px",
+    "bodyLineHeight": "29.7px",
+    "headerHeight": 64,
+    "textSizeButton": {
+      "width": 44,
+      "height": 44
+    },
+    "horizontalOverflow": 0,
+    "stale": true,
+    "consoleErrors": 0
+  },
+  {
+    "name": "overview-xlarge",
+    "route": "/",
+    "textSize": "xlarge",
+    "theme": "light",
+    "bodyFont": "18px",
+    "bodyLineHeight": "29.7px",
+    "headerHeight": 79,
+    "textSizeButton": {
+      "width": 64,
+      "height": 55
+    },
+    "horizontalOverflow": 0,
+    "stale": true,
+    "consoleErrors": 0
+  },
+  {
+    "name": "overview-xlarge-dark",
+    "route": "/",
+    "textSize": "xlarge",
+    "theme": "dark",
+    "bodyFont": "18px",
+    "bodyLineHeight": "29.7px",
+    "headerHeight": 79,
+    "textSizeButton": {
+      "width": 64,
+      "height": 55
+    },
+    "horizontalOverflow": 0,
+    "stale": true,
+    "consoleErrors": 0
+  },
+  {
+    "name": "financials-xlarge",
+    "route": "/financials",
+    "textSize": "xlarge",
+    "theme": "light",
+    "bodyFont": "18px",
+    "bodyLineHeight": "29.7px",
+    "headerHeight": 79,
+    "textSizeButton": {
+      "width": 64,
+      "height": 55
+    },
+    "horizontalOverflow": 0,
+    "stale": true,
+    "consoleErrors": 0
+  },
+  {
+    "name": "overview-mobile",
+    "route": "/",
+    "textSize": "normal",
+    "theme": "dark",
+    "bodyFont": "18px",
+    "bodyLineHeight": "29.7px",
+    "headerHeight": 64,
+    "textSizeButton": {
+      "width": 44,
+      "height": 44
+    },
+    "horizontalOverflow": 0,
+    "stale": false,
+    "consoleErrors": 0
+  },
+  {
+    "name": "overview-mobile-large-dark",
+    "route": "/",
+    "textSize": "large",
+    "theme": "dark",
+    "bodyFont": "18px",
+    "bodyLineHeight": "29.7px",
+    "headerHeight": 112,
+    "textSizeButton": {
+      "width": 50,
+      "height": 49
+    },
+    "horizontalOverflow": 0,
+    "stale": false,
+    "consoleErrors": 0
+  },
+  {
+    "name": "overview-mobile-xlarge-dark",
+    "route": "/",
+    "textSize": "xlarge",
+    "theme": "dark",
+    "bodyFont": "18px",
+    "bodyLineHeight": "29.7px",
+    "headerHeight": 124,
+    "textSizeButton": {
+      "width": 64,
+      "height": 55
+    },
+    "horizontalOverflow": 0,
+    "stale": false,
+    "consoleErrors": 0
+  },
+  {
+    "name": "text-size-cycle",
+    "cycle": [
+      {
+        "attr": "normal",
+        "saved": null
+      },
+      {
+        "attr": "large",
+        "saved": "large"
+      },
+      {
+        "attr": "xlarge",
+        "saved": "xlarge"
+      },
+      {
+        "attr": "normal",
+        "saved": "normal"
+      }
+    ],
+    "persisted": {
+      "attr": "normal",
+      "saved": null
+    }
+  }
+]

@@ -27,21 +27,21 @@
 }
 
 .ui-button--sm {
-  padding: 4px 10px;
-  font-size: 13px;
-  min-height: 28px;
+  padding: 5px 10px;
+  font-size: 14px;
+  min-height: 32px;
 }
 
 .ui-button--md {
-  padding: 6px 14px;
-  font-size: 14px;
-  min-height: 34px;
+  padding: 7px 14px;
+  font-size: 15px;
+  min-height: 38px;
 }
 
 .ui-button--lg {
-  padding: 8px 18px;
-  font-size: 15px;
-  min-height: 40px;
+  padding: 9px 18px;
+  font-size: 16px;
+  min-height: 44px;
 }
 
 .ui-button--primary {
@@ -97,21 +97,21 @@
 }
 
 .ui-icon-button--sm {
-  width: 28px;
-  height: 28px;
-  font-size: 15px;
-}
-
-.ui-icon-button--md {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   font-size: 16px;
 }
 
+.ui-icon-button--md {
+  width: 40px;
+  height: 40px;
+  font-size: 17px;
+}
+
 .ui-icon-button--lg {
-  width: 44px;
-  height: 44px;
-  font-size: 18px;
+  width: 48px;
+  height: 48px;
+  font-size: 19px;
 }
 
 .ui-icon-button--ghost {
@@ -136,9 +136,9 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 8px;
+  padding: 3px 8px;
   border-radius: var(--radius-sm);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   font-family: var(--font-sans);
   line-height: 1.4;
@@ -188,9 +188,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 10px;
+  min-height: 34px;
+  padding: 5px 12px;
   border-radius: 12px;
-  font-size: 13px;
+  font-size: 14px;
   font-family: var(--font-sans);
   font-weight: 400;
   background-color: var(--surface-1);
