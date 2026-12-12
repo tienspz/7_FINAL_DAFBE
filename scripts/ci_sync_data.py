@@ -261,6 +261,16 @@ def commit(*, force: bool) -> int:
             _run(["git", "rebase", "--abort"], check=False)
             print(f"rebase failed:\n{rebased.stderr.strip()}", file=sys.stderr)
             break
+        # The rebase landed this commit on a different base. When the base moved
+        # the artifacts, the reports generated before the commit describe the
+        # snapshot that was just replaced, so regenerate them and fold the result
+        # into the unpushed commit instead of shipping documents for stale data.
+        if not regenerate_reports():
+            return 1
+        _run(["git", "add", "--", "reports", "docs/course/REPORT.md"])
+        reports_staged = _run(["git", "diff", "--cached", "--quiet"], check=False)
+        if reports_staged.returncode != 0:
+            _run(["git", "commit", "--amend", "--no-edit"])
     print("could not push data commit", file=sys.stderr)
     return 1
 

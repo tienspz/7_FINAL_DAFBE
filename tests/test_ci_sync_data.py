@@ -106,6 +106,43 @@ def test_rejected_push_rebases_with_autostash_when_remote_is_older(monkeypatch, 
     assert pushes["count"] == 2
 
 
+def test_rebase_onto_a_newer_snapshot_regenerates_reports_in_the_same_commit(monkeypatch, tmp_path):
+    """After a rejected push the commit is rebased; its reports must follow the new base."""
+    data_file = _configure_fixture(monkeypatch, tmp_path)
+    ci_sync_data._write_text(ci_sync_data.FINGERPRINT_PATH, "stale-fingerprint")
+    data_file.write_text("symbol,value\nAICOR,5\n", encoding="utf-8")
+
+    commands: list[list[str]] = []
+    pushes = {"count": 0}
+
+    def fake_run(args: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
+        commands.append(args)
+        if args[:2] == ["git", "push"]:
+            pushes["count"] += 1
+            if pushes["count"] == 1:
+                return subprocess.CompletedProcess(args, 1, "", "! [rejected]")
+        if args[:3] == ["git", "diff", "--cached"]:
+            return subprocess.CompletedProcess(args, 1, "", "")
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr(ci_sync_data, "_run", fake_run)
+    monkeypatch.setattr(ci_sync_data, "_snapshot_generated_at", lambda: "2026-12-06T07:30:00Z")
+    monkeypatch.setattr(
+        ci_sync_data, "_remote_snapshot_generated_at", lambda: "2026-12-06T07:00:00Z"
+    )
+
+    assert ci_sync_data.commit(force=False) == 0
+    regenerate = [sys.executable, "-m", "scripts.build_reports"]
+    rebase = ["git", "pull", "--rebase", "--autostash", "origin", "main"]
+    amend = ["git", "commit", "--amend", "--no-edit"]
+    assert commands.count(regenerate) == 2
+    assert commands.index(rebase) < commands.index(amend)
+    # The amend happens on the rebased, still-unpushed commit.
+    second_push = max(index for index, args in enumerate(commands) if args[:2] == ["git", "push"])
+    assert commands.index(amend) < second_push
+    assert pushes["count"] == 2
+
+
 def test_unchanged_semantic_data_does_not_create_a_commit(monkeypatch, tmp_path):
     _configure_fixture(monkeypatch, tmp_path)
     fingerprint = ci_sync_data.compute_fingerprint()
