@@ -4,6 +4,7 @@ import { Menu, Sun, Moon, RefreshCw } from 'lucide-react';
 import { IconButton } from '../ui/IconButton';
 import { Tooltip } from '../ui/Tooltip';
 import { Freshness } from '../../api/types';
+import { isStaticDeployment } from '../../api/base';
 import { getBenchmarkFilter, getCompanyFilter } from '../../lib/filters';
 import {
   applyTextSize,
@@ -93,17 +94,29 @@ export const Topbar: React.FC<TopbarProps> = ({
         : ageSeconds < 86400
           ? `cập nhật ${Math.max(1, Math.floor(ageSeconds / 3600))} giờ trước`
           : `cập nhật ${Math.floor(ageSeconds / 86400)} ngày trước`;
+  const isStatic = isStaticDeployment();
   const ageLabel = freshness?.stale
     ? `Dữ liệu cũ · ${ageDescription}`
-    : freshness?.checksum_ok === false
-      ? `Chưa xác minh · ${ageDescription}`
-      : ageDescription;
+    : isStatic
+      ? `Bản công khai · ${ageDescription}`
+      : freshness?.checksum_ok === false
+        ? `Chưa xác minh · ${ageDescription}`
+        : ageDescription;
   const isHealthy = freshness?.checksum_ok === true && !freshness.stale;
   const statusColor = !freshness || !freshness.available || freshness.stale
     ? 'var(--neg)'
     : isHealthy
       ? 'var(--pos)'
-      : 'var(--neu)';
+      : isStatic
+        ? 'var(--msft)'
+        : 'var(--neu)';
+  const checksumText = freshness?.checksum_ok === true
+    ? 'OK'
+    : isStatic
+      ? 'kiểm tra khi triển khai'
+      : freshness?.checksum_ok === false
+        ? 'chưa xác nhận'
+        : '—';
 
   return (
     <header className="topbar-header">
@@ -235,7 +248,7 @@ export const Topbar: React.FC<TopbarProps> = ({
         </div>
 
         <Tooltip
-          content={`Snapshot: ${freshness?.snapshot_version || '—'} · As of: ${freshness?.data_as_of || '—'} · Checksum: ${freshness?.checksum_ok === true ? 'OK' : freshness?.checksum_ok === false ? 'chưa xác nhận' : '—'}`}
+          content={`Snapshot: ${freshness?.snapshot_version || '—'} · As of: ${freshness?.data_as_of || '—'} · Checksum: ${checksumText}`}
         >
           <div
             className="topbar-freshness"

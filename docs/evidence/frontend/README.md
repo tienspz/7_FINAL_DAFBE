@@ -1,7 +1,7 @@
 # Bằng chứng frontend — chế độ chữ lớn cho người lớn tuổi
 
 Chụp ngày **2026-12-12** trên bản build production (`npm run build` + `vite preview`),
-backend local tại `127.0.0.1:8000`, snapshot `v20261210.2`.
+snapshot `v20261211.1`. Ảnh cuối là bản công khai thật trên Vercel.
 
 | Tệp | Route | Viewport | Cỡ chữ | Theme |
 |---|---|---|---|---|
@@ -13,6 +13,7 @@ backend local tại `127.0.0.1:8000`, snapshot `v20261210.2`.
 | `overview-mobile-large-dark.png` | `/` | 390×844 | Lớn (zoom 1.12 ≈ 20.2px) | Tối |
 | `overview-mobile-xlarge-dark.png` | `/` | 390×844 | Rất lớn (zoom 1.24 ≈ 22.3px) | Tối |
 | `financials-mobile-xlarge-scrolled.png` | `/financials`, cuộn 800px | 390×844 | Rất lớn | Tối |
+| `production-live-large.png` | `/` trên Vercel | 1440×1000 | Lớn | Sáng |
 
 `metrics.json` ghi lại số đo từ Playwright cho từng ảnh:
 

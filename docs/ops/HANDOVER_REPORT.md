@@ -20,6 +20,7 @@
 | `/ml` | 200, render trang ML |
 | `/data/manifest.json` | 200, `snapshot_version=v20261211.1` |
 | `/data/ml_models.json` | 200, checksum khớp manifest |
+| 12 tệp `/data/**` | checksum SHA-256 khớp manifest |
 | `/api/health` | 503 vì chưa đặt `CRON_SECRET` (xem mục 4) |
 
 Domain cũ `7-final-dafbe.vercel.app` vẫn trả 404; **không dùng URL đó**.
@@ -64,7 +65,8 @@ Bằng chứng: `docs/evidence/frontend/` (7 ảnh, `metrics.json`, README). Đo
 - `verify-web.yml` chạy sau push, không cần secret:
   1. chờ CSS bundle mới có selector `.topbar-text-size` trên site thật;
   2. so `snapshot_version` live với `web/public/data/manifest.json`;
-  3. smoke-test `/`, `/ml`, `/data/manifest.json`, `/data/ml_models.json`.
+  3. tải đủ 12 tệp `/data/**` và đối chiếu SHA-256 với manifest;
+  4. smoke-test `/`, `/ml`, `/data/manifest.json`, `/data/ml_models.json`.
 - `deploy-web.yml` chỉ còn là fallback chạy tay; thiếu `VERCEL_TOKEN` / `VERCEL_PROJECT_ID`
   thì preflight fail rõ ràng, không báo xanh giả.
 - `web/api/health.ts` + Vercel Cron hằng ngày đã có sẵn; cần secret để bật (mục 4).

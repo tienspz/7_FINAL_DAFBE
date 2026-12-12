@@ -67,6 +67,34 @@ jobs:
           fi
           echo "Live snapshot matches the repository." >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Verify the checksum of every public data file
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import urllib.request
+
+          base = os.environ["SITE_URL"].rstrip("/")
+          with urllib.request.urlopen(base + "/data/manifest.json", timeout=60) as response:
+              manifest = json.load(response)
+
+          bad = []
+          for name, expected in manifest["checksums"].items():
+              with urllib.request.urlopen(base + "/data/" + name, timeout=60) as response:
+                  actual = "sha256:" + hashlib.sha256(response.read()).hexdigest()
+              print(f"{name}: {'ok' if actual == expected else 'MISMATCH'}")
+              if actual != expected:
+                  bad.append(name)
+
+          if bad:
+              raise SystemExit(f"Checksum mismatch: {', '.join(bad)}")
+          print(f"All {len(manifest['checksums'])} public data files match the manifest.")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("All public data files match the manifest checksums.\n")
+          PY
+
       - name: Smoke-test public routes
         run: |
           set -euo pipefail
