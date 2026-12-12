@@ -24,7 +24,7 @@ test.describe('ML Delivery Gate', () => {
     const bodyFontSize = await page.evaluate(
       () => getComputedStyle(document.body).fontSize
     );
-    expect(bodyFontSize).toBe('17px');
+    expect(bodyFontSize).toBe('18px');
 
     await page.getByRole('button', { name: 'Alphabet', exact: true }).click();
     await expect(page.getByText('141.890 M$', { exact: true }).first()).toBeVisible();

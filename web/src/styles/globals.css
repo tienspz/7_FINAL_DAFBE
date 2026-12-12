@@ -1253,7 +1253,25 @@ button, a, input {
     gap: 2px !important;
   }
 
-  .topbar-feedback,
+  /* Reload feedback stays available on phones, but as an overlay below the
+     sticky header so it never squeezes the brand, filters or Aa control. */
+  .topbar-feedback {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 8px;
+    left: auto;
+    max-width: min(320px, calc(100vw - 16px));
+    padding: 6px 10px;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    z-index: 1002;
+  }
+
   .topbar-new-data {
     display: none !important;
   }
