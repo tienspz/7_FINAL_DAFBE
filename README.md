@@ -23,15 +23,44 @@ config/
   concept_map.yaml      Tag XBRL, split adjustment
   source_registry.yaml  S15/S18-S21 và negative controls
 pipeline/
-  crawlers/nasdaq.py    Secondary close + artifact có hash
-  crawlers/tiingo.py   Adjusted close có điều kiện token
-  crawlers/ai_events.py Kiểm tra quote/ngày/hash trước khi hiển thị
-  http.py               CachedHttpClient + enforce allowlist CR-13
-  sync.py               Sync log theo nguồn + raw archive bất biến theo run
+  run.py                 CLI end-to-end: crawl → preprocess → ML → JSON/SQLite
+  config.py              Nạp YAML cấu hình và đường dẫn dự án
+  http.py                HTTP cache + allowlist CR-13 + retry lịch sự
+  sync.py                Sync log theo nguồn + raw archive bất biến theo run
+  util.py                Helper dùng chung (thời gian, hash, JSON, IO)
+  crawlers/
+    sec.py               EDGAR submissions/companyfacts + XBRL 10-Q/10-K
+    prices.py            Giá, cổ tức, split qua yfinance
+    nasdaq.py            Close chưa điều chỉnh để đối chiếu 30 phiên
+    tiingo.py            Adjusted close có điều kiện token
+    ai_events.py         Sự kiện AI chính thức; verify quote/ngày/hash
+  preprocess/
+    facts.py             Chọn fact quý, YTD→quý, suy Q4, bảng wide
+    prices.py            Lợi suất, ROI cửa sổ, volatility, drawdown
+    segments.py          Bảng mảng kinh doanh + suy Q4
+    calendar.py          Helper quý lịch/tài chính
+    build_outputs.py     Hợp đồng JSON dashboard + manifest
+    export_csv.py        Trải JSON thành CSV cho Excel
+  metrics/
+    formulas.py          Công thức tài chính theo SPEC B.3
+  stats/
+    tests.py             BT1–BT5, Holm, ADF, bootstrap, chẩn đoán
+  ml/
+    features.py          Feature engineering an toàn thời gian
+    models.py            Ridge/Lasso, baseline, IsolationForest, KMeans
+    event_study.py       CAR market-model, placebo, bootstrap
+    runner.py            Ghép ml_models.json + hash/seed/version
+  verify/
+    links.py             Kiểm chứng link/fact ngữ nghĩa
+    quality.py           quality_report.json
+    reconcile.py         Đối chiếu facts, giá, segments
 scripts/
-  acceptance_check.py   10 nguồn trực tiếp + 41 contract dashboard
+  acceptance_check.py   10 mẫu nguồn + 43 contract dashboard
   ci_sync_data.py       Fingerprint ngữ nghĩa và commit dữ liệu có kiểm soát
+  rebuild_ml.py         Tái lập ml_models.json từ snapshot, cập nhật checksum
+  build_reports.py      Sinh reports/ + docs/course/REPORT.md từ artifact
 tests/                  Unit/regression tests
+backend/                API HTTP/SSE + scheduler (chỉ thư viện chuẩn)
 data/
   raw/sec/              Filings, facts, segments (có thể tái tạo)
   raw/prices/           Corporate actions, artifact Nasdaq/Tiingo
@@ -43,6 +72,8 @@ docs/                   Đặc tả frontend, kế hoạch và bằng chứng ng
 .github/workflows/      Crawl tự động 2 lần/ngày
 ```
 
+Mỗi gói con trong `pipeline/` có thêm `__init__.py`; danh sách trên chỉ gồm các module có logic.
+
 Các thư mục sinh tự động như `data/raw/_cache`, `data/raw/runs`, `data/db`, `data/snapshots`, CSV giá theo ngày và `data/verified/prices_processed.csv` không được commit. Với GitHub Actions, mỗi crawl thành công upload `data/raw/runs/<run_id>/` thành artifact `aicor-raw-<run_id>` giữ trong 7 ngày; crawl local giữ archive tại môi trường chạy. `sync_log.jsonl` được giữ trong các commit dữ liệu định kỳ.
 
 Khi bước `Acceptance check` của workflow `Data crawl (twice daily)` thất bại, chi tiết được ghi vào **run summary** của run (mở được trên trang Actions mà không cần quyền admin): danh sách contract fail kèm `detail`, danh sách mẫu nguồn fail (`V01`..`V10`, ticker, metric, lý do), số mẫu khớp và tail log của lần thử cuối. Artifact `aicor-acceptance-log-attempt-<n>` giữ log từng lần thử (`acceptance-attempt-<i>.log`), báo cáo từng lần thử (`acceptance-report-attempt-<i>.md`) và `docs/evidence/acceptance_*.json`. Mỗi contract/mẫu fail còn được phát thành một annotation `::error::` (tối đa 10 dòng, escape `%`), đọc được qua REST `GET /repos/{owner}/{repo}/check-runs/{job_id}/annotations` công khai mà không cần quyền admin hay tải artifact. Có thể tự tạo báo cáo này khi chạy local bằng `python -m scripts.acceptance_check --report acceptance-report.md`.
@@ -50,6 +81,24 @@ Khi bước `Acceptance check` của workflow `Data crawl (twice daily)` thất 
 ## Chạy local
 
 Yêu cầu Python 3.14 (hoặc phiên bản tương thích) và Git.
+
+### Phụ thuộc Python
+
+`requirements.txt` pin đúng 9 gói dưới đây; đây là toàn bộ nội dung file, không dùng dải phiên bản. `backend/` chỉ dùng thư viện chuẩn nên không cần các gói này để chạy API.
+
+| Gói | Phiên bản | Vai trò chính |
+|---|---|---|
+| `numpy` | `2.4.6` | Mảng số và đại số tuyến tính cho ML/thống kê |
+| `pandas` | `3.0.3` | Bảng facts/giá, panel quý và xuất CSV |
+| `pytest` | `9.1.1` | Chạy bộ kiểm thử Python |
+| `PyYAML` | `6.0.3` | Đọc `config/*.yaml` |
+| `requests` | `2.34.2` | HTTP tới SEC, Nasdaq, Tiingo và trang sự kiện AI |
+| `scipy` | `1.17.1` | Kiểm định thống kê (Shapiro, Pearson/Spearman, Wilcoxon, ...) |
+| `statsmodels` | `0.14.6` | OLS/HAC, ADF và chẩn đoán chuỗi thời gian |
+| `yfinance` | `1.7.0` | Giá, cổ tức, split cho MSFT, GOOGL, SPY, QQQ |
+| `scikit-learn` | `1.8.0` | Ridge/Lasso, IsolationForest, KMeans, scaler và metrics |
+
+Không có Deep Learning: `scikit-learn` là thư viện ML duy nhất; các mô hình là hồi quy tuyến tính có kiểm soát, Isolation Forest và K-means.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -63,7 +112,7 @@ python -m scripts.acceptance_check --contracts-only
 
 Sau khi tạo JSON dashboard, pipeline tự xuất mỗi mảng bản ghi thành một CSV trong `DataProcessedView/` (ví dụ `financials__quarters.csv` và `prices/GOOGL__rows.csv`). Các object lồng nhau được trải thành cột có tên phân cấp như `metrics.revenue`; mỗi lần chạy cập nhật CSV và dọn các CSV sinh ra trước đó mà không còn nguồn tương ứng. CSV dùng UTF-8 có BOM để Excel hiển thị tiếng Việt đúng hơn; JSON dashboard vẫn được giữ nguyên.
 
-`python -m scripts.acceptance_check --contracts-only` chỉ chạy 41 contract dashboard đã commit (bỏ 10 mẫu nguồn trực tiếp), không cần `SEC_USER_AGENT` và không ghi đè `docs/evidence/acceptance_*.json`, dùng để tái hiện cổng acceptance ngay trên máy local. Lệnh trả mã thoát `0` khi mọi contract đạt, `1` khi có contract lỗi (in danh sách lỗi) và `2` khi thiếu thư mục dữ liệu hoặc không đọc được JSON dashboard. Contract lỗi chỉ vì máy này thiếu đầu vào không commit — `TIINGO_API_KEY` chưa đặt, không có `data/raw/runs/<run_id>`, `data/db/aicor.sqlite` không tồn tại hoặc thuộc run local cũ — được đánh dấu `environment_dependency` và in ở nhóm riêng (kèm khối `environment_dependencies` trong JSON), tách khỏi nhóm `regression` cần điều tra; điều kiện của contract vẫn giữ nguyên.
+`python -m scripts.acceptance_check --contracts-only` chỉ chạy 43 contract dashboard đã commit (bỏ 10 mẫu nguồn trực tiếp), không cần `SEC_USER_AGENT` và không ghi đè `docs/evidence/acceptance_*.json`, dùng để tái hiện cổng acceptance ngay trên máy local. Lệnh trả mã thoát `0` khi mọi contract đạt, `1` khi có contract lỗi (in danh sách lỗi) và `2` khi thiếu thư mục dữ liệu hoặc không đọc được JSON dashboard. Contract lỗi chỉ vì máy này thiếu đầu vào không commit — `TIINGO_API_KEY` chưa đặt, không có `data/raw/runs/<run_id>`, `data/db/aicor.sqlite` không tồn tại hoặc thuộc run local cũ — được đánh dấu `environment_dependency` và in ở nhóm riêng (kèm khối `environment_dependencies` trong JSON), tách khỏi nhóm `regression` cần điều tra; điều kiện của contract vẫn giữ nguyên.
 
 Nếu cần cập nhật riêng kết quả thống kê từ snapshot đã xác minh mà không crawl lại nguồn, chạy `python -m scripts.rebuild_stats`; lệnh giữ nguyên snapshot/run/date, quality mode và provenance tài chính, rồi cập nhật checksum trong cả hai manifest. Dùng `python -m scripts.rebuild_stats --check` để kiểm tra tính tái lập mà không ghi file. Đây không thay thế live crawl hoặc acceptance nguồn trực tiếp.
 

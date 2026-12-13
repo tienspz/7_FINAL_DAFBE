@@ -16,6 +16,21 @@ Lớp học máy của AICOR chạy **trên kho dữ liệu chuẩn hóa đã pu
 
 `ml_models.json` ghi `inputs.sha256` cho 6 tệp đầu vào; acceptance check đối chiếu các hash này với checksum trong manifest. Vì vậy không thể sửa tay một con số ML mà không lộ ra. Schema hiện tại là **2.3**: thêm event study, khoảng tin cậy bootstrap, kiểm tra độ nhạy theo quy ước ngày và benchmark QQQ; các trường cũ của schema 2.1–2.2 vẫn giữ nguyên.
 
+### 1.1. Cấu trúc mã nguồn
+
+| Tệp | Vai trò |
+|---|---|
+| `pipeline/ml/features.py` | Tạo panel quý, lag và feature; tra cứu theo quý lịch để không rò rỉ thông tin tương lai. |
+| `pipeline/ml/models.py` | Ước lượng Ridge/Lasso trên rolling origin, 4 baseline, khoảng dự báo; Isolation Forest + baseline; K-means, silhouette và ARI bootstrap. |
+| `pipeline/ml/event_study.py` | Market model OLS, CAR `[-1,+1]`, `[-5,+5]`, `[0,+20]`, placebo, CI bootstrap, sensitivity next-session và benchmark QQQ. |
+| `pipeline/ml/runner.py` | Ráp `ml_models.json` schema 2.3: gọi features/models/event-study, ghi `inputs.sha256`, seed và phiên bản thư viện. |
+| `pipeline/ml/__init__.py` | Export `build_ml_payload_from_snapshot` cho pipeline và script rebuild. |
+| `pipeline/run.py` | Chạy bước ML sau khi ghi dashboard/prices; thêm `ml_models.json` vào manifest. |
+| `scripts/rebuild_ml.py` | Tái lập artifact offline; `--check` so artifact hiện tại với bản rebuild mà không ghi file. |
+| `tests/test_ml.py` | Kiểm tra contract, tính tái lập, edge case thời gian và các verdict. |
+
+Đầu ra: `web/public/data/ml_models.json` (frontend đọc trực tiếp, backend phục vụ `/api/data/ml_models`), `DataProcessedView/ml_models__*.csv` (bản trải phẳng) và key `ml_models` trong `manifest.json`.
+
 ## 2. Bốn mô hình + một event study
 
 Bốn model card vẫn là `revenue_forecast`, `investment_growth`, `anomaly_detection`, `segment_clustering`. Event study là **phân tích bổ sung**, không phải model card thứ năm và không thay đổi điểm dự báo được xuất bản.
