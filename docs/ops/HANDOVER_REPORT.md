@@ -1,7 +1,7 @@
 # AICOR — Báo cáo bàn giao
 
-**Ngày:** 13/12/2026 · **Tag bàn giao:** `handover-2026-12-16` · **Snapshot:** `v20261211.4`
-(`data_as_of=2026-12-11`, generated `2026-12-12T11:55:04Z`)
+**Ngày:** 13/12/2026 · **Tag bàn giao:** `handover-2026-12-16` · **Snapshot:** `v20261211.6`
+(`data_as_of=2026-12-11`, generated `2026-12-13T05:26:33Z`)
 
 ---
 
@@ -18,7 +18,7 @@
 |---|---|
 | `/` | 200, render dashboard |
 | `/ml` | 200, render trang ML |
-| `/data/manifest.json` | 200, `snapshot_version=v20261211.4` |
+| `/data/manifest.json` | 200, `snapshot_version=v20261211.6` |
 | `/data/ml_models.json` | 200, checksum khớp manifest |
 | 12 tệp `/data/**` | checksum SHA-256 khớp manifest |
 | `/api/health` | 503 vì chưa đặt `CRON_SECRET` (xem mục 4) |
@@ -50,12 +50,22 @@ Bằng chứng: `docs/evidence/frontend/` (ảnh local cho 3 cỡ chữ, ảnh m
 - Bổ sung quan sát backpressure: `/api/health.events` trả `subscribers`, `queue_capacity`,
   `dropped_total`. Khi hàng đợi đầy, giữ sự kiện mới nhất và đếm số sự kiện bị bỏ.
 - Khi hết capacity, `/api/events` trả 503 kèm `Retry-After: 5`.
+- **Stress test 13/12:** tab đóng giữ slot tới heartbeat tiếp theo, nên 128 kết nối mở lại
+  đồng thời bị 503. Đã thêm dò peer mỗi 0,5s bằng `select`/`MSG_PEEK`: slot được trả sau
+  **~510ms**, 128/128 kết nối mới nhận 200. Nâng backlog TCP từ 5 lên 256.
+- **Fan-out:** một event tới **128/128** subscriber, publish → subscriber cuối **~41ms**.
 - `RefreshRunner.trigger` kiểm tra single-flight trong cùng một lock. Test 8 thread đồng thời:
-  đúng **1 × 202** và **7 × 409**, không có hai crawl chạy chồng.
+  đúng **1 × 202** và **7 × 409**. Stress 64 thread: **1 × 202**, **63 × 409**, job cuối `succeeded`.
+- Nếu thread refresh không start được, job được đánh dấu `failed` và trả 503 thay vì kẹt
+  `running` vĩnh viễn. Nếu không đọc được danh sách GitHub run trước dispatch, refresh dừng với
+  `GitHub baseline lookup failed` thay vì có thể nhận nhầm một run cũ đã thành công.
 - Scheduler vẫn kiểm tra freshness mỗi 900s, ngưỡng stale 57.600s (16h).
 - Workflow crawl đã có 2 lần thử crawl, 3 lần acceptance, concurrency group và retry.
 - Thêm `data-watchdog.yml`: mỗi 2 giờ đọc manifest công khai; nếu snapshot cũ hơn 14h và
   không có crawl nào đang chạy/queued thì dispatch `data-crawl.yml`.
+
+Bằng chứng stress: `docs/evidence/backend/` (README + JSON, đo trên Windows với 128 SSE slot,
+64 trigger refresh và 400 request health).
 
 ### 2.3. Deploy & kiểm chứng tự động
 
@@ -87,13 +97,14 @@ Bằng chứng: `docs/evidence/frontend/` (ảnh local cho 3 cỡ chữ, ảnh m
 
 | Hạng mục | Kết quả |
 |---|---|
-| `python -m pytest -q` | **305 passed, 2 skipped** |
+| `python -m pytest -q` | **310 passed, 2 skipped** |
 | `npm run typecheck` | pass |
 | `npm test -- --run` | **37 passed** (8 file) |
 | `npm run test:e2e` | **67 passed, 1 skipped** (68 test, Chromium desktop + mobile) |
 | `npm run build` | pass (Vite 6.4.5) |
 | Playwright screenshots | 7 cấu hình local + 4 cấu hình production, 0 console error, 0 overflow ngang |
-| Backend SSE/scheduler/runner tests | 51 passed (nhóm liên quan) |
+| Backend SSE/scheduler/runner tests | **69 passed, 1 skipped** (server + runner + broker) |
+| Stress backend | 128 SSE slot reconnect ~510ms; fan-out 128/128 ~41ms; 64 trigger → 1 accepted / 63 conflict |
 | Remote acceptance (lần trước) | 10/10 source, 43/43 contract |
 | Local acceptance | 40/43, 3 lỗi chỉ do môi trường (`TIINGO_API_KEY`, raw archive, SQLite cũ); `failed_regression=0` |
 
@@ -115,7 +126,7 @@ Bằng chứng: `docs/evidence/frontend/` (ảnh local cho 3 cỡ chữ, ảnh m
    (fine-grained PAT, Actions: Read and write) để cron tự dispatch khi snapshot cũ.
 4. **Không có Deep Learning.** Model đang dùng là scikit-learn: Ridge, Lasso,
    IsolationForest, KMeans. Báo cáo phải gọi đúng là ML cổ điển, không gọi DL.
-5. **Snapshot sẽ cũ dần.** Bản bàn giao dùng `v20261211.4` (`data_as_of=2026-12-11`), còn mới
+5. **Snapshot sẽ cũ dần.** Bản bàn giao dùng `v20261211.6` (`data_as_of=2026-12-11`), còn mới
    tại thời điểm 13/12. Trước giờ thuyết trình 16/12 cần chạy `python -m scripts.trigger_refresh`
    hoặc chạy crawl để có dữ liệu mới. Nếu chỉ muốn làm mới manifest mà dữ liệu không đổi, dùng
    `workflow_dispatch` của `data-crawl.yml` với `force_commit=true`.
