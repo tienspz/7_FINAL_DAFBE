@@ -1,6 +1,6 @@
 # Báo cáo 4 — Phân cụm mảng kinh doanh và độ ổn định
 
-Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-11` · artifact `v20261211.5` sinh lúc `2026-12-13T05:16:21Z`.
+Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-11` · artifact `v20261211.6` sinh lúc `2026-12-13T05:26:33Z`.
 
 Nguồn: `web/public/data/ml_models.json` → `segment_clusters`.
 81 quan sát mảng-quý, scaler `StandardScaler`, 3 đặc trưng.
