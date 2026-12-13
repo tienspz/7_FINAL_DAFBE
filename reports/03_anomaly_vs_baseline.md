@@ -1,6 +1,6 @@
 # Báo cáo 3 — Bất thường ngày giao dịch vs baseline đơn giản
 
-Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-11` · artifact `v20261211.7` sinh lúc `2026-12-13T09:44:32Z`.
+Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-11` · artifact `v20261211.8` sinh lúc `2026-12-13T17:46:24Z`.
 
 Nguồn: `web/public/data/ml_models.json` → `anomalies`.
 Mô hình `IsolationForest` (contamination 0.05, 200 cây, seed 20261108); baseline `top_abs_daily_return`.
