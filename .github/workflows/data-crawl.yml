@@ -32,6 +32,9 @@ on:
   push:
     branches: [main]
     paths-ignore:
+      # Documentation-only pushes cannot change the snapshot. Without this,
+      # two doc pushes can start overlapping crawls and race on the data push.
+      - "**/*.md"
       - "data/**"
       - "web/**"
       - "docs/evidence/**"
