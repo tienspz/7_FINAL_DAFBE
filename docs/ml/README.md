@@ -31,6 +31,8 @@ Lớp học máy của AICOR chạy **trên kho dữ liệu chuẩn hóa đã pu
 
 Đầu ra: `web/public/data/ml_models.json` (frontend đọc trực tiếp, backend phục vụ `/api/data/ml_models`), `DataProcessedView/ml_models__*.csv` (bản trải phẳng) và key `ml_models` trong `manifest.json`.
 
+Lớp ML chỉ dùng `numpy 2.4.6`, `pandas 3.0.3` và `scikit-learn 1.8.0` (pin trong `requirements.txt`); không có Deep Learning.
+
 ## 2. Bốn mô hình + một event study
 
 Bốn model card vẫn là `revenue_forecast`, `investment_growth`, `anomaly_detection`, `segment_clustering`. Event study là **phân tích bổ sung**, không phải model card thứ năm và không thay đổi điểm dự báo được xuất bản.
