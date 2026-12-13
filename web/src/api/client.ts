@@ -16,6 +16,21 @@ const memoryCache = new Map<string, CacheEntry<unknown>>();
 const inFlightRequests = new Map<string, Promise<FetchResult<unknown>>>();
 let activeSnapshotVersion: string | null = null;
 
+/**
+ * A static host has no scheduler to repair a stale badge. The crawl only
+ * commits when the underlying data changes, so a quiet weekend leaves
+ * ``generated_at`` old even though Friday's close is still the latest data.
+ * Judge static freshness from ``data_as_of`` with a four-day grace instead.
+ */
+const STATIC_DATA_STALE_AFTER_SECONDS = 4 * 24 * 60 * 60;
+
+function dataAsOfAgeSeconds(dataAsOf: string | undefined, now: number): number | null {
+  if (!dataAsOf) return null;
+  const endOfDay = Date.parse(`${dataAsOf}T23:59:59Z`);
+  if (!Number.isFinite(endOfDay)) return null;
+  return Math.max(0, Math.floor((now - endOfDay) / 1000));
+}
+
 class DatasetValidationError extends Error {
   constructor(message: string) {
     super(message);
@@ -225,10 +240,16 @@ export async function fetchHealth(): Promise<HealthResponse | null> {
     const manifestRes = await fetch('/data/manifest.json', { cache: 'no-cache' });
     if (manifestRes.ok) {
       const m = (await manifestRes.json()) as Manifest;
+      const now = Date.now();
       const generatedAt = Date.parse(m.generated_at);
       const ageSeconds = Number.isFinite(generatedAt)
-        ? Math.max(0, Math.floor((Date.now() - generatedAt) / 1000))
+        ? Math.max(0, Math.floor((now - generatedAt) / 1000))
         : null;
+      const staticMode = isStaticDeployment();
+      const dataAgeSeconds = staticMode ? dataAsOfAgeSeconds(m.data_as_of, now) : null;
+      const snapshotStale = dataAgeSeconds !== null
+        ? dataAgeSeconds > STATIC_DATA_STALE_AFTER_SECONDS
+        : ageSeconds === null || ageSeconds > 57600;
       return {
         status: 'degraded',
         service: 'aicor-backend',
@@ -241,8 +262,8 @@ export async function fetchHealth(): Promise<HealthResponse | null> {
           generated_at: m.generated_at,
           run_id: m.run_id || null,
           age_seconds: ageSeconds,
-          stale: ageSeconds === null || ageSeconds > 57600,
-          stale_after_seconds: 57600,
+          stale: snapshotStale,
+          stale_after_seconds: staticMode ? STATIC_DATA_STALE_AFTER_SECONDS : 57600,
           checksum_ok: false,
           file_count: Object.keys(m.files || {}).length,
           problems: [],

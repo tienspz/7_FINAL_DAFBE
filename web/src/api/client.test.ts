@@ -32,6 +32,37 @@ describe('fetchDataset', () => {
   describe('fetchHealth', () => {
     afterEach(() => {
       vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+      vi.useRealTimers();
+    });
+
+    it('uses data_as_of, not a quiet weekend build, for static staleness', async () => {
+      vi.stubEnv('VITE_AICOR_STATIC_ONLY', '1');
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-12-13T04:00:00Z'));
+      const fetchMock = vi.fn()
+        .mockResolvedValueOnce(new Response(JSON.stringify({
+          snapshot_version: 'snapshot-friday',
+          generated_at: '2026-12-12T11:55:04Z',
+          data_as_of: '2026-12-11',
+          files: {},
+        })))
+        .mockResolvedValueOnce(new Response(JSON.stringify({
+          snapshot_version: 'snapshot-old',
+          generated_at: '2026-12-02T11:55:04Z',
+          data_as_of: '2026-12-01',
+          files: {},
+        })));
+      vi.stubGlobal('fetch', fetchMock);
+
+      const fresh = await fetchHealth();
+      const old = await fetchHealth();
+
+      expect(fresh?.snapshot.stale).toBe(false);
+      expect(fresh?.snapshot.stale_after_seconds).toBe(4 * 24 * 60 * 60);
+      expect(old?.snapshot.stale).toBe(true);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(fetchMock).toHaveBeenNthCalledWith(1, '/data/manifest.json', { cache: 'no-cache' });
     });
 
     it('revalidates health and static manifest freshness', async () => {
