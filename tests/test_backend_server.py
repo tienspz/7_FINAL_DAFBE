@@ -6,6 +6,7 @@ import gzip
 import http.client
 import json
 import threading
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -653,6 +654,50 @@ def test_events_refuses_new_subscribers_at_capacity(tmp_path):
         assert json.loads(body)["limit"] == 1
     finally:
         connection.close()
+        stop_service(service)
+
+
+def test_events_release_the_slot_when_a_client_disconnects(tmp_path):
+    """A closed tab must not hold a slot until the next heartbeat write."""
+    root = write_dashboard_snapshot(tmp_path / "data", generated_at=_timestamp())
+    service = start_service(
+        root, max_sse_subscribers=1, sse_heartbeat_seconds=30
+    )
+    first = http.client.HTTPConnection("127.0.0.1", service.port, timeout=10)
+    second = None
+    try:
+        first.request("GET", "/api/events")
+        response = first.getresponse()
+        assert response.status == 200
+        assert read_sse_event(response)[0] == "ready"
+
+        # ``http.client`` keeps the socket alive through the response object;
+        # close both to simulate a real tab going away.
+        response.close()
+        first.close()
+        deadline = time.monotonic() + 3
+        while service.broker.subscribers() and time.monotonic() < deadline:
+            time.sleep(0.05)
+        assert service.broker.subscribers() == 0
+
+        second = http.client.HTTPConnection("127.0.0.1", service.port, timeout=10)
+        second.request("GET", "/api/events")
+        replacement = second.getresponse()
+        assert replacement.status == 200
+        assert read_sse_event(replacement)[0] == "ready"
+    finally:
+        first.close()
+        if second is not None:
+            second.close()
+        stop_service(service)
+
+
+def test_accept_backlog_is_large_enough_for_a_reconnect_burst(tmp_path):
+    root = write_dashboard_snapshot(tmp_path / "data", generated_at=_timestamp())
+    service = start_service(root)
+    try:
+        assert service.server.request_queue_size >= 128
+    finally:
         stop_service(service)
 
 

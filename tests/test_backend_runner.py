@@ -284,6 +284,8 @@ def test_github_dispatcher_posts_workflow_dispatch_and_follows_the_run():
 
 def test_github_dispatcher_reports_http_error_without_token():
     def opener(request, timeout=None):
+        if "/actions/runs?" in request.full_url:
+            return JsonResponse(200, {"workflow_runs": []})
         raise urllib.error.HTTPError(request.full_url, 403, "Forbidden", {}, None)
 
     dispatcher = GitHubWorkflowDispatcher(
@@ -307,6 +309,8 @@ def test_github_dispatcher_reports_network_error():
 
     def opener(request, timeout=None):
         calls["count"] += 1
+        if "/actions/runs?" in request.full_url:
+            return JsonResponse(200, {"workflow_runs": []})
         if request.full_url.endswith("/dispatches"):
             calls["dispatch"] += 1
         raise urllib.error.URLError("name resolution failed")
@@ -323,7 +327,57 @@ def test_github_dispatcher_reports_network_error():
 
     assert result.ok is False
     assert result.detail == "GitHub dispatch network error"
-    assert calls["dispatch"] == 3  # baseline lookup + three dispatch attempts
+    assert calls["dispatch"] == 3
+
+
+def test_github_dispatcher_aborts_when_baseline_lookup_fails():
+    """A failed run-list lookup must never select an older completed run."""
+    calls = {"count": 0, "dispatch": 0}
+
+    def opener(request, timeout=None):
+        calls["count"] += 1
+        if request.full_url.endswith("/dispatches"):
+            calls["dispatch"] += 1
+        raise urllib.error.URLError("name resolution failed")
+
+    dispatcher = GitHubWorkflowDispatcher(
+        repository="owner/aicor",
+        token="ghs_secret",
+        opener=opener,
+        poll_interval_seconds=0,
+        sleep=lambda _seconds: None,
+    )
+
+    result = dispatcher.dispatch({"job_id": "job_6b"})
+
+    assert result.ok is False
+    assert result.detail == "GitHub baseline lookup failed"
+    assert calls["count"] == 1
+    assert calls["dispatch"] == 0
+
+
+def test_github_dispatcher_aborts_when_run_list_is_rejected():
+    calls = {"dispatch": 0}
+
+    def opener(request, timeout=None):
+        if "/actions/runs?" in request.full_url:
+            return JsonResponse(500)
+        calls["dispatch"] += 1
+        return JsonResponse(204)
+
+    dispatcher = GitHubWorkflowDispatcher(
+        repository="owner/aicor",
+        token="ghs_secret",
+        opener=opener,
+        poll_interval_seconds=0,
+        sleep=lambda _seconds: None,
+    )
+
+    result = dispatcher.dispatch({"job_id": "job_6c"})
+
+    assert result.ok is False
+    assert result.detail == "GitHub baseline lookup failed"
+    assert calls["dispatch"] == 0
 
 
 def test_github_dispatcher_retries_transient_dispatch_failures():
@@ -718,3 +772,35 @@ def test_runner_stop_cancels_an_in_flight_refresh():
     assert runner.wait(5) is True
     assert runner.status()["status"] == "failed"
     assert runner.trigger("after-stop")[0] == 503
+
+
+def test_runner_recovers_when_worker_thread_cannot_start(monkeypatch):
+    """A failed thread start must not leave the controller stuck in running."""
+    events: list[tuple[str, dict]] = []
+
+    class BrokenThread:
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
+        def start(self) -> None:
+            raise RuntimeError("cannot start new thread")
+
+    monkeypatch.setattr("backend.runner.threading.Thread", BrokenThread)
+    runner = RefreshRunner(
+        dispatcher=ImmediateDispatcher(),
+        on_event=lambda event, payload: events.append((event, payload)),
+    )
+
+    status, payload = runner.trigger("manual")
+
+    assert status == 503
+    assert payload["status"] == "error"
+    assert runner.running is False
+    assert runner.status()["status"] == "failed"
+    assert "RuntimeError" in runner.status()["detail"]
+    assert [event for event, _ in events] == ["refresh", "refresh_finished"]
+
+    monkeypatch.undo()
+    retry, _ = runner.trigger("retry")
+    assert retry == 202
+    assert runner.wait(5) is True

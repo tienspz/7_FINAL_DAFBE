@@ -1,0 +1,32 @@
+{
+  "environment": {
+    "platform": "win32",
+    "data_dir": "web\\public\\data"
+  },
+  "sse": {
+    "reconnect": {
+      "slots": 128,
+      "release_ms": 509.6,
+      "reconnected": 128
+    },
+    "fanout": {
+      "subscribers": 128,
+      "delivered": 128,
+      "received": 128,
+      "publish_to_last_ms": 40.9
+    }
+  },
+  "refresh": {
+    "triggers": 64,
+    "accepted": 1,
+    "conflicts": 63,
+    "final_status": "succeeded"
+  },
+  "health": {
+    "requests": 400,
+    "workers": 32,
+    "p50_ms": 172.7,
+    "p95_ms": 403.5,
+    "max_ms": 505.8
+  }
+}

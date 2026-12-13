@@ -272,7 +272,13 @@ class GitHubWorkflowDispatcher:
         )
 
     def dispatch(self, job: dict[str, Any]) -> DispatchResult:
-        baseline = self._baseline_run_id() if self._track_run else None
+        baseline: int | None = None
+        if self._track_run:
+            known, baseline = self._baseline_run_id()
+            if not known:
+                return DispatchResult(
+                    ok=False, detail="GitHub baseline lookup failed"
+                )
         accepted = self._request_dispatch()
         if not accepted.ok or not self._track_run:
             return accepted
@@ -313,10 +319,29 @@ class GitHubWorkflowDispatcher:
             )
         return DispatchResult(ok=False, detail="GitHub dispatch failed")
 
-    def _baseline_run_id(self) -> int | None:
-        runs = self._runs()
-        ids = [run["id"] for run in runs if isinstance(run.get("id"), int)]
-        return max(ids) if ids else None
+    def _baseline_run_id(self) -> tuple[bool, int | None]:
+        """Return ``(known, max_run_id)`` for runs before dispatch.
+
+        A failed lookup must not be treated as an empty repository: the next
+        poll would then select the newest pre-existing run and report its result
+        as if this dispatch had produced it. Abort instead and let the scheduler
+        retry on a later tick.
+        """
+        try:
+            status, body = self._api(self._runs_path())
+        except _GitHubNetworkError:
+            return False, None
+        if status != 200 or not isinstance(body, dict):
+            return False, None
+        runs = body.get("workflow_runs")
+        if not isinstance(runs, list):
+            return False, None
+        ids = [
+            run["id"]
+            for run in runs
+            if isinstance(run, dict) and isinstance(run.get("id"), int)
+        ]
+        return True, max(ids) if ids else None
 
     def _await_run(self, baseline: int | None) -> DispatchResult:
         deadline = time.monotonic() + self._run_timeout
@@ -357,13 +382,15 @@ class GitHubWorkflowDispatcher:
 
     # -- API -----------------------------------------------------------
 
-    def _runs(self) -> list[dict[str, Any]]:
-        path = (
+    def _runs_path(self) -> str:
+        return (
             f"/repos/{self._repository}/actions/runs"
             f"?event=workflow_dispatch&branch={quote(self._ref, safe='')}&per_page=10"
         )
+
+    def _runs(self) -> list[dict[str, Any]]:
         try:
-            status, body = self._api(path)
+            status, body = self._api(self._runs_path())
         except _GitHubNetworkError:
             return []
         if status != 200 or not isinstance(body, dict):
@@ -474,7 +501,30 @@ class RefreshRunner:
             daemon=True,
         )
         self._thread = thread
-        thread.start()
+        try:
+            thread.start()
+        except Exception as error:
+            # Thread creation can fail when the process is out of memory or
+            # handles. Leaving status="running" would block every later refresh
+            # and make the scheduler wait forever, so fail the job explicitly.
+            with self._lock:
+                if self._state.job_id == job.job_id:
+                    self._state = replace(
+                        self._state,
+                        status="failed",
+                        finished_at=utc_now_iso(),
+                        detail=(
+                            "refresh worker could not start: "
+                            f"{type(error).__name__}"
+                        ),
+                    )
+                    failed = self._state.as_dict()
+                else:
+                    failed = self._state.as_dict()
+            if self._thread is thread:
+                self._thread = None
+            self._emit("refresh_finished", failed)
+            return 503, {"status": "error", "refresh": failed}
         return 202, {"status": "accepted", "refresh": self.status()}
 
     def wait(self, timeout: float | None = None) -> bool:
@@ -482,7 +532,11 @@ class RefreshRunner:
         thread = self._thread
         if thread is None:
             return True
-        thread.join(timeout)
+        try:
+            thread.join(timeout)
+        except RuntimeError:
+            # A thread that failed to start has no identifier and cannot join.
+            return True
         return not thread.is_alive()
 
     def stop(self, timeout: float | None = 10.0) -> None:
@@ -496,7 +550,10 @@ class RefreshRunner:
                 pass
         thread = self._thread
         if thread is not None:
-            thread.join(timeout)
+            try:
+                thread.join(timeout)
+            except RuntimeError:
+                pass
 
     def _execute(self, job_id: str, reason: str) -> None:
         baseline = self._read_snapshot()

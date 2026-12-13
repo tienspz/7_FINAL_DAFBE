@@ -10,6 +10,8 @@ from __future__ import annotations
 import gzip
 import hmac
 import json
+import select
+import socket
 import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -33,6 +35,9 @@ from pipeline.util import utc_now_iso
 
 DATA_PREFIX = "/api/data/"
 COMPRESS_MIN_BYTES = 1024
+# How often an idle SSE handler wakes to notice a closed peer. Events still
+# arrive immediately through the subscription queue.
+SSE_POLL_SECONDS = 0.5
 UTC = utc_now_iso
 
 
@@ -41,6 +46,10 @@ class AicorHttpServer(ThreadingHTTPServer):
 
     daemon_threads = True
     allow_reuse_address = True
+    # The stock socketserver backlog is five. A browser reconnect storm can
+    # open more than five SSE sockets at once, so leave room for the subscriber
+    # cap plus normal API traffic.
+    request_queue_size = 256
 
     def __init__(
         self,
@@ -319,6 +328,7 @@ class AicorRequestHandler(BaseHTTPRequestHandler):
             return
 
         heartbeat = self.server.config.sse_heartbeat_seconds
+        last_write = time.monotonic()
         try:
             self.wfile.write(b"retry: 3000\n\n")
             self.wfile.flush()
@@ -333,9 +343,18 @@ class AicorRequestHandler(BaseHTTPRequestHandler):
                     "heartbeat_seconds": heartbeat,
                 },
             )
+            last_write = time.monotonic()
             while True:
-                message = subscription.get(timeout=heartbeat)
+                # A closed browser tab sends no more bytes, so waiting the full
+                # heartbeat before touching the socket leaves its subscription
+                # slot reserved for up to 15s. Poll briefly and probe the peer so
+                # a reconnect storm can reuse the slot immediately.
+                if self._peer_closed():
+                    break
+                message = subscription.get(timeout=SSE_POLL_SECONDS)
                 if message is None:
+                    if time.monotonic() - last_write < heartbeat:
+                        continue
                     # A slow client may have missed a snapshot event. Send the
                     # current state instead of a bodyless comment so it can
                     # recover without reconnecting.
@@ -349,6 +368,7 @@ class AicorRequestHandler(BaseHTTPRequestHandler):
                             changed=False,
                         ),
                     )
+                    last_write = time.monotonic()
                     continue
                 if message["event"] == "snapshot":
                     payload = message["data"]
@@ -357,12 +377,38 @@ class AicorRequestHandler(BaseHTTPRequestHandler):
                             payload, changed=bool(payload.get("changed"))
                         )
                     self._write_sse("snapshot", payload)
-                    continue
-                self._write_sse(message["event"], message["data"])
+                else:
+                    self._write_sse(message["event"], message["data"])
+                last_write = time.monotonic()
         except (BrokenPipeError, ConnectionResetError, TimeoutError, OSError):
             pass
         finally:
             broker.unsubscribe(subscription)
+
+    def _peer_closed(self) -> bool:
+        """Return ``True`` when the SSE peer has closed or gone away.
+
+        ``http.server`` only notices a missing client when it next writes, and
+        the SSE loop intentionally writes nothing between events. A zero-time
+        ``select`` plus a peek costs almost nothing and lets the slot be reused
+        as soon as the TCP FIN arrives.
+        """
+        try:
+            readable, _, _ = select.select([self.connection], [], [], 0)
+        except (OSError, ValueError):
+            return True
+        if not readable:
+            return False
+        try:
+            self.connection.recv(1, socket.MSG_PEEK)
+        except (BlockingIOError, InterruptedError):
+            return False
+        except OSError:
+            return True
+        # Readable means EOF (FIN) or unexpected client bytes. SSE is
+        # server-to-client only, so close in both cases instead of spinning on
+        # a permanently readable socket.
+        return True
 
     def _handle_refresh(self, route: Any) -> None:
         refusal = self._refresh_refusal()
