@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "checked_at": "2026-12-12T11:55:22Z",
-  "snapshot_version": "v20261211.4",
+  "checked_at": "2026-12-13T05:16:30Z",
+  "snapshot_version": "v20261211.5",
   "data_as_of": "2026-12-11",
   "environment": {
     "python": "3.14.10",
@@ -37,7 +37,7 @@
       "difference": 0.0,
       "http_status": 200,
       "response_sha256": "e3b7b0612986c02c0d846615a6675766013426a859e2d1fddb0d038042bf94c9",
-      "fetched_at": "2026-12-12T11:55:19Z",
+      "fetched_at": "2026-12-13T05:16:27Z",
       "id": "V01"
     },
     {
@@ -60,7 +60,7 @@
       "difference": 0.0,
       "http_status": 200,
       "response_sha256": "3375e0a9a05ffe410d9d290b4b120e43ff93a87e013f6f27ec5052aa92779067",
-      "fetched_at": "2026-12-12T11:55:19Z",
+      "fetched_at": "2026-12-13T05:16:28Z",
       "id": "V02"
     },
     {
@@ -85,7 +85,7 @@
       "difference": 0.0,
       "http_status": 200,
       "response_sha256": "a795727f74e61e9190e09e5a4333cee37d5b2db6c4933d8ce883b0f852e7009f",
-      "fetched_at": "2026-12-12T11:55:19Z",
+      "fetched_at": "2026-12-13T05:16:28Z",
       "id": "V03"
     },
     {
@@ -108,7 +108,7 @@
       "difference": 0.0,
       "http_status": 200,
       "response_sha256": "baa3f1b8c8cb4c85e54a7990a70c0feeb834017658ca18525bca9768bffc7b8c",
-      "fetched_at": "2026-12-12T11:55:20Z",
+      "fetched_at": "2026-12-13T05:16:28Z",
       "id": "V04"
     },
     {
@@ -131,7 +131,7 @@
       "difference": 0.0,
       "http_status": 200,
       "response_sha256": "796226022b0fc9c021465047021622fa00d33f3de1793484aa12474a0eef2cfb",
-      "fetched_at": "2026-12-12T11:55:20Z",
+      "fetched_at": "2026-12-13T05:16:29Z",
       "id": "V05"
     },
     {
@@ -156,7 +156,7 @@
       "difference": 0.0,
       "http_status": 200,
       "response_sha256": "b22fef8d429677fc2c586ad00fc6cdca4b825dea1e1ab13991adbe881e31b7a3",
-      "fetched_at": "2026-12-12T11:55:20Z",
+      "fetched_at": "2026-12-13T05:16:29Z",
       "id": "V06"
     },
     {
@@ -179,7 +179,7 @@
       "source_value_display_unit": 15484.0,
       "http_status": 200,
       "response_sha256": "12c4dc9e8b1f6859dba65b3d0c4610dfdad224f249f2fd152505380b87bac761",
-      "fetched_at": "2026-12-12T11:55:20Z",
+      "fetched_at": "2026-12-13T05:16:29Z",
       "id": "V07"
     },
     {
@@ -202,7 +202,7 @@
       "source_value_display_unit": 285.0,
       "http_status": 200,
       "response_sha256": "bd401db600d8724a9eeb65bc85d4ad01d00129cf8a5783d05d845c22804b4171",
-      "fetched_at": "2026-12-12T11:55:21Z",
+      "fetched_at": "2026-12-13T05:16:30Z",
       "id": "V08"
     },
     {
@@ -212,16 +212,16 @@
       "trade_date": "2026-12-11",
       "displayed_value": 439.9100036621094,
       "displayed_unit": "USD/share",
-      "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?period1=1606780800&period2=1797120000&interval=1d&events=div%2Csplits",
-      "evidence_url": "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?period1=1606780800&period2=1797120000&interval=1d&events=div%2Csplits",
+      "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?period1=1606780800&period2=1797206400&interval=1d&events=div%2Csplits",
+      "evidence_url": "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?period1=1606780800&period2=1797206400&interval=1d&events=div%2Csplits",
       "result": "ok",
       "reason": "",
       "source_value_native": 439.9100036621094,
       "difference": 0.0,
       "relative_difference": 0.0,
       "http_status": 200,
-      "response_sha256": "eba96f64d46e1861876608dee3006986d49b035f9671d6cd1747ac01119c2cf8",
-      "fetched_at": "2026-12-12T11:55:21Z",
+      "response_sha256": "3429c41585e930e6a955a89e8917a109c909d1f0423497b8bdcea4fcd5e401aa",
+      "fetched_at": "2026-12-13T05:16:30Z",
       "id": "V09"
     },
     {
@@ -231,16 +231,16 @@
       "trade_date": "2026-12-11",
       "displayed_value": 268.8500061035156,
       "displayed_unit": "USD/share",
-      "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/GOOGL?period1=1606780800&period2=1797120000&interval=1d&events=div%2Csplits",
-      "evidence_url": "https://query1.finance.yahoo.com/v8/finance/chart/GOOGL?period1=1606780800&period2=1797120000&interval=1d&events=div%2Csplits",
+      "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/GOOGL?period1=1606780800&period2=1797206400&interval=1d&events=div%2Csplits",
+      "evidence_url": "https://query1.finance.yahoo.com/v8/finance/chart/GOOGL?period1=1606780800&period2=1797206400&interval=1d&events=div%2Csplits",
       "result": "ok",
       "reason": "",
       "source_value_native": 268.8500061035156,
       "difference": 0.0,
       "relative_difference": 0.0,
       "http_status": 200,
-      "response_sha256": "f0e2bee39048dd83b77d57a9c87323b226d9179361ce8d6b4869d9ab880adb75",
-      "fetched_at": "2026-12-12T11:55:21Z",
+      "response_sha256": "766fd076982afefe297d35c968ec8969b4836e0c1fd587e52873456ecf42cbed",
+      "fetched_at": "2026-12-13T05:16:30Z",
       "id": "V10"
     }
   ],
@@ -259,7 +259,7 @@
     {
       "name": "json_metadata",
       "result": "ok",
-      "detail": "snapshot=v20261211.4"
+      "detail": "snapshot=v20261211.5"
     },
     {
       "name": "manifest_checksums",
@@ -284,7 +284,7 @@
     {
       "name": "googl_2022q4_trailing_eps",
       "result": "ok",
-      "detail": "eps_trailing_4q=4.56, pe_trailing=19.151530349463748"
+      "detail": "eps_trailing_4q=4.56, pe_trailing=19.151528676350914"
     },
     {
       "name": "segment_contract",
@@ -424,7 +424,7 @@
     {
       "name": "adjusted_close_selfcheck_contract",
       "result": "ok",
-      "detail": "MSFT=max 0.012899%; GOOGL=max 0.006182%"
+      "detail": "MSFT=max 0.012889%; GOOGL=max 0.006155%"
     },
     {
       "name": "approved_allowlist_domains",
@@ -439,7 +439,7 @@
     {
       "name": "run_audit_trail",
       "result": "ok",
-      "detail": "run_id=run_20261212T115309Z_8a6a67c8"
+      "detail": "run_id=run_20261213T051429Z_eb0fe9d3"
     },
     {
       "name": "response_cache_present",
@@ -454,12 +454,12 @@
     {
       "name": "sqlite_handoff",
       "result": "ok",
-      "detail": "run_id=run_20261212T115309Z_8a6a67c8, counts={'facts': 4677, 'filings': 48, 'segments': 461, 'company_financials': 38, 'prices': 6060}"
+      "detail": "run_id=run_20261213T051429Z_eb0fe9d3, counts={'facts': 4677, 'filings': 48, 'segments': 461, 'company_financials': 38, 'prices': 6060}"
     },
     {
       "name": "web_data_size_under_5mb",
       "result": "ok",
-      "detail": "3930084 bytes"
+      "detail": "3930222 bytes"
     },
     {
       "name": "no_future_market_data",
