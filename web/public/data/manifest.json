@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "snapshot_version": "v20261211.9",
-  "generated_at": "2026-12-14T04:27:02Z",
+  "snapshot_version": "v20261211.10",
+  "generated_at": "2026-12-14T10:03:28Z",
   "data_as_of": "2026-12-11",
   "latest_quarter": "2026-Q3",
   "companies": [
@@ -61,18 +61,18 @@
     "verified_ratio": 1.0
   },
   "checksums": {
-    "financials.json": "sha256:387b565ae79854b7cb4e1dfaa08ad4358cc0f52e1d419b748fd8f569047c50a1",
-    "overview.json": "sha256:97f80336513d11d7377d79f96c4e3144988e95eded2e350e73e5e2b79e75c953",
-    "investor.json": "sha256:5a68a1458ceaca99468474839573be26ecf850a692212d1fee51e04e8ca281e7",
-    "ai_analysis.json": "sha256:910ee8d337d1641dc889d9c8ce955f126ac9887870f73af38016289ffe6c78c2",
-    "decision.json": "sha256:1395e3e76eb724e52f7e843799128a820db1df3e4a6d4c3f6fffc59ec1c7c9da",
-    "methodology.json": "sha256:2afddc72d0d89ed1480b2b9574b786b0ec542d042061624590e2b2643ce17dfa",
-    "tests.json": "sha256:603de77927f4550f03b037626153a7c89a10774624d1e2ddd873548458da2e58",
-    "prices/GOOGL.json": "sha256:5769117648b604574bd8cd9cb18eb9ff3c9f4fa07ed7508b7f04bcbce3ed21af",
-    "prices/MSFT.json": "sha256:b1a7e443f5b391fb726af40b4fe6880ee4748e679667559d688dbe98f789c1ae",
-    "prices/QQQ.json": "sha256:dc465339dc83eeb108cecc3acea6fae05c55477f10f1d394778c473a5c3346d7",
-    "prices/SPY.json": "sha256:4b1bd8b84760563314588efd45562168999c1d9e8cc7bd4dd4a4edd948d40cdf",
-    "ml_models.json": "sha256:39d2b529402cbedadb4e64629d88fa284284253a48ba8ebc6c24db90670f20fe"
+    "financials.json": "sha256:71889e099cfb6ac3b2de04bd293e399880fc589601e6b5e0b8191cfb1782f3e7",
+    "overview.json": "sha256:10d4c67b65384a4b4783cab60724ee36b2f2fe777a6ad0485fd13010b903cce2",
+    "investor.json": "sha256:426a37ae556afa5a00220371166518e699db2bf62b623284a391b1d6bedaabf7",
+    "ai_analysis.json": "sha256:4b1c486059fd39c839d5f0330dc48285dfbd711c5f6ddd7d5d328a57d6012eca",
+    "decision.json": "sha256:01d180c17821df8e733ac3fa108aebadfa2bc85edd4c9f42ad54fb92995cccac",
+    "methodology.json": "sha256:51560631d9bd7ca0f8e3c47dad9771da8b138d83e6dcf59c459eeb065f0dbfe3",
+    "tests.json": "sha256:141477ccbc5f88d2a17ebe5fe0ce91ef18640361d26ce249215fed0edc6dc41c",
+    "prices/GOOGL.json": "sha256:f2bbbcf078df58f1c5f5f4fd68a2e0fd52c03674b7ae0b5be6ad20bd87af258b",
+    "prices/MSFT.json": "sha256:528f160a6fd5da40ada8e1e5a35cb0e2940edd06a1d451a0ef54265915bdaaff",
+    "prices/QQQ.json": "sha256:8724155f1f6b93ac57f7d6bd955769781386b5b12ba75680bb58f52a36d5a6dc",
+    "prices/SPY.json": "sha256:a643fd5286687602e3bb511df493684bddc65813267aa9304e064652fa790463",
+    "ml_models.json": "sha256:df88404add59fa2b1d61e94b5602af8345a433ce082346d6f0e446a030b648f8"
   },
-  "run_id": "run_20261214T042450Z_0461b98b"
+  "run_id": "run_20261214T100122Z_e67f825e"
 }
