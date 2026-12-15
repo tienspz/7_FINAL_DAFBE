@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "snapshot_version": "v20261214.2",
-  "generated_at": "2026-12-15T06:00:24Z",
+  "snapshot_version": "v20261214.3",
+  "generated_at": "2026-12-15T10:52:05Z",
   "formulas": {
     "revenue_growth_yoy": "(Revenue_t - Revenue_t-4) / Revenue_t-4",
     "operating_margin": "Operating Income / Revenue",
