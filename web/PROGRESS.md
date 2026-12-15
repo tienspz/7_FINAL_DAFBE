@@ -137,6 +137,9 @@ python -m scripts.setup_cron_job --verify
 - Watchdog nay nhận `repository_dispatch` event `check-freshness`; cron ngoài chỉ cần gọi watchdog mỗi giờ.
   Khi snapshot >14h watchdog tạo issue `snapshot-stale`, dispatch crawl với `force_commit=true`, và tự đóng
   issue khi snapshot trẻ lại. Nhờ vậy cron ngoài không tạo một crawl đầy đủ mỗi giờ.
+- Đã kiểm chứng watchdog bằng dispatch thật (`check-freshness`): run
+  [`49474974848`](https://github.com/tienspz/7_FINAL_DAFBE/actions/runs/49474974848) success; snapshot lúc đó
+  trẻ nên bước dispatch bị skip, bước đóng issue chạy và xác nhận không có issue `snapshot-stale` nào mở.
 - GitHub **Settings → Actions** đã kiểm tra: Actions enabled, `allowed_actions=all`, cả 5 workflow `active`.
 - Việc còn lại: đặt `CRONJOB_API_KEY` + `GITHUB_TOKEN_DISPATCH` trong `.env.cron` và chạy
   `python -m scripts.setup_cron_job --verify` để bật cron-job.org thật.
