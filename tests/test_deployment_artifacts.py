@@ -168,6 +168,36 @@ def test_crawl_schedule_names_the_two_slots_it_can_keep():
     assert "--max-age-hours 16" in age["run"]
 
 
+def test_crawl_accepts_force_commit_from_workflow_and_repository_dispatch():
+    """An external cron must be able to refresh generated_at, not just data."""
+    text = (ROOT / ".github" / "workflows" / "data-crawl.yml").read_text(
+        encoding="utf-8"
+    )
+
+    assert "github.event.client_payload.force_commit" in text
+    assert 'if [ "$EVENT_NAME" = "repository_dispatch" ]' in text
+    assert '&& [ "$PAYLOAD_FORCE" = "true" ]' in text
+    assert "steps.force.outputs.value == 'true'" in text
+    assert "--force" in text
+
+
+def test_watchdog_is_callable_externally_and_alerts_when_stale():
+    """A stale snapshot needs an outside trigger and a visible alert."""
+    text = (ROOT / ".github" / "workflows" / "data-watchdog.yml").read_text(
+        encoding="utf-8"
+    )
+    document = yaml.safe_load(text)
+    triggers = document[True] if True in document else document["on"]
+
+    assert triggers["repository_dispatch"]["types"] == ["check-freshness"]
+    assert document["permissions"]["issues"] == "write"
+    assert "gh workflow run data-crawl.yml" in text
+    assert "force_commit=true" in text
+    assert "snapshot-stale" in text
+    assert "gh issue create" in text
+    assert "gh issue close" in text
+
+
 def test_crawl_workflow_keeps_acceptance_evidence_for_diagnosis():
     text = (ROOT / ".github" / "workflows" / "data-crawl.yml").read_text(
         encoding="utf-8"

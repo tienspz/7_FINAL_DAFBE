@@ -104,6 +104,27 @@ jobs:
           fi
           echo "run_crawl=true" >> "$GITHUB_OUTPUT"
 
+      # `workflow_dispatch` carries a boolean input; `repository_dispatch`
+      # carries the same flag in `client_payload`. Resolve both here so an
+      # external cron can force a fresh snapshot when the data did not change.
+      - name: Resolve force-commit request
+        id: force
+        if: steps.validate.outputs.run_crawl == 'true'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_FORCE: ${{ inputs.force_commit }}
+          PAYLOAD_FORCE: ${{ github.event.client_payload.force_commit }}
+        run: |
+          force=false
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$INPUT_FORCE" = "true" ]; then
+            force=true
+          fi
+          if [ "$EVENT_NAME" = "repository_dispatch" ] && [ "$PAYLOAD_FORCE" = "true" ]; then
+            force=true
+          fi
+          echo "value=${force}" >> "$GITHUB_OUTPUT"
+          echo "Force commit: ${force}" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Set up Python
         if: steps.validate.outputs.run_crawl == 'true'
         uses: actions/setup-python@v5
@@ -261,6 +282,6 @@ jobs:
         run: python scripts/ci_sync_data.py --check
 
       - name: Commit and push data
-        if: ${{ steps.validate.outputs.run_crawl == 'true' && (steps.fingerprint.outputs.changed == 'true' || (github.event_name == 'workflow_dispatch' && inputs.force_commit)) }}
+        if: ${{ steps.validate.outputs.run_crawl == 'true' && (steps.fingerprint.outputs.changed == 'true' || steps.force.outputs.value == 'true') }}
         run: |
-          python scripts/ci_sync_data.py --commit ${{ (github.event_name == 'workflow_dispatch' && inputs.force_commit) && '--force' || '' }}
+          python scripts/ci_sync_data.py --commit ${{ steps.force.outputs.value == 'true' && '--force' || '' }}

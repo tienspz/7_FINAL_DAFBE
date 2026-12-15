@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Create and verify the cron-job.org job that refreshes the snapshot hourly.
+"""Create and verify the cron-job.org job that checks snapshot freshness hourly.
 
-GitHub's own ``schedule`` fires the crawl ~3 times a day, so an external cron
-calls ``POST /repos/tienspz/7_FINAL_DAFBE/dispatches`` with event type
-``refresh-snapshot`` instead; GitHub then starts the run within seconds.
+GitHub's own ``schedule`` fires the crawl ~3 times a day and can skip slots
+entirely, so an external cron calls
+``POST /repos/tienspz/7_FINAL_DAFBE/dispatches`` with event type
+``check-freshness`` instead. The watchdog only dispatches a crawl when the
+published snapshot is older than 14 hours, so an hourly job does not start an
+hourly full crawl.
 
 This helper drives the cron-job.org REST API (free tier, 100 API calls/day):
 
@@ -13,8 +16,8 @@ This helper drives the cron-job.org REST API (free tier, 100 API calls/day):
   schedule
 
 The verification deliberately never widens the schedule to "every minute":
-every cron-job.org execution starts a full crawl run on GitHub, so a one-minute
-schedule plus a polling window used to launch 2-3 overlapping runs. Arming a
+every cron-job.org execution starts a watchdog run, so a one-minute schedule
+plus a polling window used to launch several overlapping runs. Arming a
 single minute-of-hour fires at most once per hour, so the window can be short
 without creating duplicates.
 
@@ -127,8 +130,8 @@ def build_job(github_token: str, *, minute: int | None = None) -> dict[str, Any]
                 },
                 "body": json.dumps(
                     {
-                        "event_type": "refresh-snapshot",
-                        "client_payload": {"reason": "cron-job.org"},
+                        "event_type": "check-freshness",
+                        "client_payload": {"reason": "cron-job.org watchdog"},
                     }
                 ),
             },

@@ -1,17 +1,23 @@
 name: Data freshness watchdog
 
-# GitHub's scheduled workflows are best-effort and can be delayed by tens of
-# minutes. The crawl itself already has two daily slots and retries; this
-# watchdog adds a second, independent trigger when the published snapshot is
-# older than the normal 15-hour worst case.
+# GitHub's scheduled workflows are best-effort and can be delayed or skipped
+# entirely. The crawl itself already has two daily slots and retries; this
+# watchdog is a second, independent trigger that can also be called by an
+# external cron through `repository_dispatch` (event `check-freshness`).
+# It checks the published snapshot, opens an alert issue when the snapshot is
+# older than 14 hours, and dispatches a forced crawl only when no crawl is
+# already running.
 on:
   schedule:
     - cron: "17 */2 * * *"
   workflow_dispatch:
+  repository_dispatch:
+    types: [check-freshness]
 
 permissions:
   actions: write
   contents: read
+  issues: write
 
 concurrency:
   group: aicor-data-watchdog
@@ -23,9 +29,9 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - name: Dispatch a crawl only when the snapshot is stale
+      - name: Read the published snapshot and classify its age
+        id: freshness
         env:
-          GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
@@ -45,24 +51,108 @@ jobs:
           PY
           )"
 
-          echo "Published snapshot generated_at=${generated} age_hours=${age_hours}"
-          echo "Snapshot age: ${age_hours}h" >> "$GITHUB_STEP_SUMMARY"
-
           if python3 -c 'import sys; sys.exit(0 if float(sys.argv[1]) < 14.0 else 1)' "$age_hours"; then
-            echo "Snapshot is fresh; no dispatch needed."
-            echo "No dispatch: snapshot is younger than 14h." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+            stale=false
+          else
+            stale=true
           fi
 
-          in_flight="$(gh run list --workflow=data-crawl.yml --status=in_progress --limit=1 --json databaseId --jq 'length')"
-          queued="$(gh run list --workflow=data-crawl.yml --status=queued --limit=1 --json databaseId --jq 'length')"
+          {
+            echo "generated=${generated}"
+            echo "age_hours=${age_hours}"
+            echo "stale=${stale}"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "Published snapshot generated_at=${generated} age_hours=${age_hours} stale=${stale}"
+          {
+            echo "### Snapshot freshness"
+            echo "- generated_at: \`${generated}\`"
+            echo "- age: ${age_hours}h (threshold: 14h)"
+            echo "- stale: ${stale}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Dispatch a crawl only when the snapshot is stale
+        id: dispatch
+        if: steps.freshness.outputs.stale == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          AGE_HOURS: ${{ steps.freshness.outputs.age_hours }}
+        run: |
+          set -euo pipefail
+
+          in_flight="$(gh run list --repo "$REPO" --workflow=data-crawl.yml --status=in_progress --limit=1 --json databaseId --jq 'length')"
+          queued="$(gh run list --repo "$REPO" --workflow=data-crawl.yml --status=queued --limit=1 --json databaseId --jq 'length')"
           if [ "$in_flight" != "0" ] || [ "$queued" != "0" ]; then
             echo "A crawl is already in progress or queued; not dispatching another."
+            echo "dispatched=false" >> "$GITHUB_OUTPUT"
+            echo "dispatch_note=a crawl is already in progress or queued" >> "$GITHUB_OUTPUT"
             echo "Skipped: a crawl is already in progress." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
+          # `force_commit=true` refreshes the published `generated_at` even when
+          # the crawl finds no semantic data change. Without it, a stale
+          # snapshot could stay stale while every crawl succeeds.
           gh workflow run data-crawl.yml \
-            -f "refresh_reason=watchdog: snapshot ${age_hours}h old"
-          echo "Dispatched data-crawl.yml because the snapshot is ${age_hours}h old."
-          echo "Dispatched: snapshot was ${age_hours}h old." >> "$GITHUB_STEP_SUMMARY"
+            --repo "$REPO" \
+            --ref main \
+            -f force_commit=true \
+            -f "refresh_reason=watchdog: snapshot ${AGE_HOURS}h old"
+          echo "dispatched=true" >> "$GITHUB_OUTPUT"
+          echo "dispatch_note=dispatched data-crawl.yml with force_commit=true" >> "$GITHUB_OUTPUT"
+          echo "Dispatched data-crawl.yml because the snapshot is ${AGE_HOURS}h old."
+          echo "Dispatched: snapshot was ${AGE_HOURS}h old." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or refresh the stale-snapshot issue
+        if: always() && steps.freshness.outputs.stale == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          AGE_HOURS: ${{ steps.freshness.outputs.age_hours }}
+          GENERATED: ${{ steps.freshness.outputs.generated }}
+          DISPATCH_NOTE: ${{ steps.dispatch.outputs.dispatch_note }}
+          DISPATCH_OUTCOME: ${{ steps.dispatch.outcome }}
+        run: |
+          set -euo pipefail
+
+          gh label create snapshot-stale \
+            --color B60205 \
+            --description "Published snapshot is older than 14 hours" \
+            2>/dev/null || true
+
+          note="${DISPATCH_NOTE:-the dispatch step did not run}"
+          if [ "${DISPATCH_OUTCOME}" = "failure" ]; then
+            note="the dispatch step failed; check the watchdog run"
+          fi
+
+          body="$(printf 'The published snapshot is **%s hours** old (threshold: 14h).\n\n- generated_at: `%s`\n- watchdog run: %s/%s/actions/runs/%s\n- dispatch: %s\n' \
+            "$AGE_HOURS" "$GENERATED" "$GITHUB_SERVER_URL" "$REPO" "$GITHUB_RUN_ID" "$note")"
+
+          existing="$(gh issue list --repo "$REPO" --label snapshot-stale --state open --limit 1 --json number --jq '.[0].number // empty')"
+          if [ -n "$existing" ]; then
+            gh issue edit "$existing" --repo "$REPO" --body "$body"
+            echo "Updated issue #${existing}" >> "$GITHUB_STEP_SUMMARY"
+          else
+            url="$(gh issue create --repo "$REPO" --title "Snapshot freshness alert" --label snapshot-stale --body "$body")"
+            echo "Opened ${url}" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Close the stale-snapshot issue when fresh
+        if: steps.freshness.outputs.stale == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          AGE_HOURS: ${{ steps.freshness.outputs.age_hours }}
+        run: |
+          set -euo pipefail
+
+          existing="$(gh issue list --repo "$REPO" --label snapshot-stale --state open --limit 1 --json number --jq '.[0].number // empty')"
+          if [ -n "$existing" ]; then
+            gh issue close "$existing" \
+              --repo "$REPO" \
+              --comment "Snapshot is fresh again (${AGE_HOURS}h old)."
+            echo "Closed issue #${existing}" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Snapshot is fresh; no open stale-snapshot issue." >> "$GITHUB_STEP_SUMMARY"
+          fi

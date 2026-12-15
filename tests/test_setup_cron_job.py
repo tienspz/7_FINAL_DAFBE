@@ -49,8 +49,8 @@ def test_build_job_posts_the_repository_dispatch_event() -> None:
     assert job["schedule"]["timezone"] == "UTC"
     assert job["extendedData"]["headers"]["Authorization"] == f"Bearer {TOKEN}"
     body = json.loads(job["extendedData"]["body"])
-    assert body["event_type"] == "refresh-snapshot"
-    assert body["client_payload"]["reason"] == "cron-job.org"
+    assert body["event_type"] == "check-freshness"
+    assert body["client_payload"]["reason"] == "cron-job.org watchdog"
     assert job["notification"]["onFailure"] is True
 
 
@@ -98,7 +98,7 @@ def test_verify_creates_the_job_proves_one_execution_and_restores_hourly(monkeyp
     created = json.loads(transport.requests[1].data)["job"]
     assert created["extendedData"]["headers"]["Authorization"] == f"Bearer {TOKEN}"
     # Verification must arm exactly one minute of the hour, never every minute:
-    # each cron-job.org execution starts a full crawl run on GitHub.
+    # each cron-job.org execution starts a watchdog run on GitHub.
     armed = json.loads(transport.requests[2].data)["job"]["schedule"]
     assert armed["minutes"] != [-1]
     assert len(armed["minutes"]) == 1

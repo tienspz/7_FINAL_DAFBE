@@ -67,7 +67,7 @@ Tài liệu này ghi nhận các trường dữ liệu được đặc tả tron
 - **Lịch sử**: domain cũ `7-final-dafbe.vercel.app` vẫn trả 404; đừng dùng lại URL đó. Domain đúng là
   `aicor-financial-research.vercel.app`.
 
-## 6. Cron dữ liệu không đều — số đo và cách bật trigger dự phòng (2026-11-30)
+## 6. Cron dữ liệu không đều — số đo và cách bật trigger dự phòng (cập nhật 2026-12-15)
 
 - **Số đo thật** (GitHub Actions API, 54 run `schedule` từ 2026-11-13 đến 2026-11-30): 3,18 run/ngày
   trong khi workflow khai báo `17 * * * *` (24 run/ngày); gap giữa hai run: min 3,95h, median 8,12h,
@@ -75,31 +75,36 @@ Tài liệu này ghi nhận các trường dữ liệu được đặc tả tron
 - **Nguyên nhân**: `schedule` của GitHub Actions là best-effort, không phải cron thật. Với repo công khai,
   GitHub gộp/bỏ phần lớn mốc giờ khi hệ thống tải cao; run vẫn “đúng lịch” ở nghĩa GitHub tự chọn thời điểm,
   nên không có cách nào trong YAML bắt nó chạy đủ 24 lần/ngày. Workflow không lỗi: 55/60 run success.
-- **Đã bổ sung**: `repository_dispatch` (`refresh-snapshot`) trong `data-crawl.yml` và
-  `scripts/trigger_refresh.py` để một cron bên ngoài yêu cầu refresh đúng giờ.
+- **Đã bổ sung**: `repository_dispatch` (`refresh-snapshot`) trong `data-crawl.yml`, và
+  `repository_dispatch` (`check-freshness`) trong `data-watchdog.yml`, cùng `scripts/trigger_refresh.py`
+  để một cron bên ngoài yêu cầu kiểm tra/refresh đúng giờ. Watchdog chỉ dispatch crawl khi snapshot cũ hơn
+  14 giờ và không có crawl đang chạy/queued, với `force_commit=true` để làm mới cả `generated_at`.
 - **Đã kiểm chứng thật**: `python -m scripts.trigger_refresh --reason "..."` → HTTP 204 → run
   `46356970761` success sau 12,5 phút, publish snapshot v20261127.15.
 - **Dịch vụ đã chọn**: **cron-job.org** (miễn phí, không cần thẻ, POST + header/body tùy biến, lịch mỗi phút,
   có REST API để cấu hình và lấy lịch sử thực thi). Cấu hình chi tiết: `docs/ops/external-cron.md`.
-- **Đã có sẵn trong repo**: `scripts/setup_cron_job.py` tạo/cập nhật job qua REST API của cron-job.org và
-  **tự kiểm chứng** bằng cách đặt job vào **một phút duy nhất** của giờ, chờ (tối đa 90 giây) một lần thực thi
-  thật (`httpStatus 204`) rồi trả về lịch mỗi giờ của cron **ngoài** (tuỳ chọn, dày hơn 2 slot/ngày mặc định);
-  8 test trong `tests/test_setup_cron_job.py`.
-  `scripts/trigger_refresh.py` là đường dự phòng thủ công/cho VPS crontab.
-- **Sửa rủi ro chồng run**: lịch “mỗi phút” trong lúc verify kích hoạt 2–3 run crawl, và các run này tranh nhau
-  push dữ liệu. Nay verify chỉ dùng một phút của giờ (lặp lại sau 60 phút) và cửa sổ chờ 90 giây, nên tối đa
-  một run cho mỗi lần verify.
+- **Đã có sẵn trong repo**: `scripts/setup_cron_job.py` tạo/cập nhật job cron-job.org gọi watchdog
+  (`check-freshness`) và **tự kiểm chứng** bằng cách đặt job vào **một phút duy nhất** của giờ, chờ (tối đa
+  90 giây) một lần thực thi thật (`httpStatus 204`) rồi trả về lịch mỗi giờ; 8 test trong
+  `tests/test_setup_cron_job.py`. `scripts/trigger_refresh.py` là đường dự phòng thủ công/cho VPS crontab và
+  hỗ trợ `--force-commit`.
+- **Sửa rủi ro chồng run**: lịch “mỗi phút” trong lúc verify kích hoạt nhiều run watchdog/crawl, và các run
+  này tranh nhau push dữ liệu. Nay verify chỉ dùng một phút của giờ (lặp lại sau 60 phút), cửa sổ chờ 90 giây,
+  và watchdog kiểm tra run đang chạy/queued trước khi dispatch, nên tối đa một crawl cho mỗi lần verify.
 - **Cảnh báo cron chết im lặng**: `scripts/check_snapshot_age.py` (+ bước đầu tiên của `data-crawl`,
-  `--max-age-hours 16`, mặc định không fail run) cảnh báo khi `generated_at` của snapshot đã publish cũ hơn 16 giờ
-  — quá nhịp 15 giờ xấu nhất của hai slot/ngày — vì site vẫn trả 200 dù cron đã ngừng. 8 test trong
-  `tests/test_check_snapshot_age.py`.
+  `--max-age-hours 16`) cảnh báo khi `generated_at` của snapshot đã publish cũ hơn 16 giờ — quá nhịp 15 giờ
+  xấu nhất của hai slot/ngày. Watchdog mạnh hơn: khi snapshot cũ hơn **14 giờ** nó tạo/cập nhật issue label
+  `snapshot-stale` và tự đóng khi snapshot trẻ lại; 8 test trong `tests/test_check_snapshot_age.py`.
 - **Cần bạn cung cấp** (repo không tự tạo được tài khoản dịch vụ hay token):
   1. Tài khoản cron-job.org → Console → **Settings** → **API key**.
   2. GitHub **fine-grained PAT** chỉ cho `tienspz/7_FINAL_DAFBE`, quyền **Actions: Read and write**.
   3. Hai giá trị trên trong file `.env.cron` ở gốc repo (đã gitignore), rồi:
      `set -a; . ./.env.cron; set +a; python -m scripts.setup_cron_job --verify`.
 - **Cách kiểm chứng một run thật**: cron-job.org có lần chạy `httpStatus 204` **và** GitHub có run
-  `event = repository_dispatch` (không phải `schedule`) tạo ngay sau đó, kết thúc success với `Acceptance check`
-  và `Commit and push data` xanh.
-- **Giới hạn còn lại**: cho đến khi job trên cron-job.org được bật, dữ liệu vẫn có thể già 6–12 giờ. Nếu
-  workflow `data-crawl` không chạy 60 ngày, GitHub tự tắt `schedule`, nên cron ngoài còn giữ repo “hoạt động”.
+  `data-watchdog` với `event = repository_dispatch` (không phải `schedule`) tạo ngay sau đó. Nếu snapshot cũ
+  hơn 14 giờ, watchdog dispatch thêm `data-crawl` (`event = workflow_dispatch`) với `force_commit=true`; nếu
+  snapshot còn tươi, watchdog không tạo crawl — đó là hành vi đúng.
+- **Giới hạn còn lại**: cho đến khi job trên cron-job.org được bật (cần 2 giá trị ở trên), dữ liệu vẫn có
+  thể già 12–20 giờ nếu GitHub `schedule` bị bỏ lỡ; watchdog chỉ chạy khi có trigger. Có thể dùng VPS crontab
+  chạy `python -m scripts.trigger_refresh --event check-freshness` mỗi giờ thay cho cron-job.org. Nếu workflow
+  `data-crawl` không chạy 60 ngày, GitHub tự tắt `schedule`, nên cron ngoài còn giữ repo “hoạt động”.

@@ -76,6 +76,22 @@ def test_trigger_refresh_posts_a_repository_dispatch(monkeypatch) -> None:
     payload = json.loads(request.data)
     assert payload["event_type"] == "refresh-snapshot"
     assert payload["client_payload"]["source"] == "scripts.trigger_refresh"
+    assert payload["client_payload"]["force_commit"] is False
+
+
+@pytest.mark.parametrize("event", [None, "refresh-snapshot", "check-freshness"])
+def test_trigger_refresh_force_commit_reaches_both_dispatch_events(monkeypatch, event) -> None:
+    monkeypatch.setenv(trigger_refresh.TOKEN_ENV, TOKEN)
+    recorder = _Recorder()
+    argv = ["--force-commit"] if event is None else ["--event", event, "--force-commit"]
+
+    assert trigger_refresh.main(argv, opener=recorder) == 0
+
+    payload = json.loads(recorder.requests[0].data)
+    if event is None:
+        assert payload["inputs"]["force_commit"] == "true"
+    else:
+        assert payload["client_payload"]["force_commit"] is True
 
 
 def test_trigger_refresh_reports_a_rejected_call(monkeypatch, capsys) -> None:

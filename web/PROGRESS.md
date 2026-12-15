@@ -101,15 +101,17 @@ Lệnh kiểm tra: `python -m pytest -q` → **226 passed, 2 skipped**; `python 
 | Việc | Trạng thái | Bằng chứng |
 |---|---|---|
 | Chọn dịch vụ cron miễn phí phù hợp | Xong | cron-job.org: miễn phí, POST + header/body tùy biến, lịch mỗi phút, REST API + lịch sử thực thi |
-| Cấu hình job (URL dispatch, POST, Bearer token, body `refresh-snapshot`, mỗi giờ phút 0 UTC) | Xong trong code, **chờ credential** | `scripts/setup_cron_job.py`, `docs/ops/external-cron.md` |
+| Cấu hình job (URL dispatch, POST, Bearer token, body `check-freshness`, mỗi giờ phút 0 UTC) | Xong trong code, **chờ credential** | `scripts/setup_cron_job.py`, `docs/ops/external-cron.md` |
+| Watchdog nhận trigger ngoài, cảnh báo issue khi snapshot >14h | Xong | `.github/workflows/data-watchdog.yml`; `repository_dispatch` type `check-freshness`; issue label `snapshot-stale` |
 | Kiểm chứng bằng run thật đến từ cron-job.org | **Chưa** | cần `CRONJOB_API_KEY` + GitHub PAT (tài khoản của bạn) |
 
 `scripts/setup_cron_job.py --verify` tạo/ cập nhật job qua REST API, **chỉ đặt job vào một phút duy nhất trong
 giờ** (phút kế tiếp), chờ tối đa 90 giây cho lần chạy thật (`httpStatus 204`), in `executed_at`/`duration_ms`/
-`executions_observed`, rồi trả job về lịch mỗi giờ. Lịch “mỗi phút” trước đây kích hoạt 2–3 run crawl chồng
-nhau; phút-đơn-chọn lặp lại sau 60 phút nên tối đa một run. 8 test trong `tests/test_setup_cron_job.py` phủ
-payload, phút kế tiếp (kể cả wrap), đường tạo mới, đường cập nhật, cảnh báo khi thấy nhiều hơn một execution,
-dispatch lỗi 401 và việc thiếu credential. Token không bao giờ được in ra.
+`executions_observed`, rồi trả job về lịch mỗi giờ. Job gọi watchdog, không gọi thẳng crawl: watchdog chỉ
+dispatch khi snapshot cũ hơn 14 giờ và chưa có crawl đang chạy/queued, nên lịch “mỗi phút” không tạo nhiều
+crawl chồng nhau. 8 test trong `tests/test_setup_cron_job.py` phủ payload, phút kế tiếp (kể cả wrap), đường
+tạo mới, đường cập nhật, cảnh báo khi thấy nhiều hơn một execution, dispatch lỗi 401 và việc thiếu credential.
+Token không bao giờ được in ra.
 
 | Việc | Trạng thái | Bằng chứng |
 |---|---|---|
@@ -122,3 +124,19 @@ GitHub fine-grained PAT chỉ cho repo này với quyền **Actions: Read and wr
 set -a; . ./.env.cron; set +a
 python -m scripts.setup_cron_job --verify
 ```
+
+## Pha 13 — GitHub schedule im lặng ngày 14–15/12 (2026-12-15)
+
+- Snapshot publish cuối là `v20261211.10`, `generated_at=2026-12-14T10:03:28Z`. Watchdog chạy lần cuối
+  `17:19Z` ngày 14/12; đến `05:42Z` ngày 15/12 không có run `schedule` nào nữa, snapshot đã cũ **19,6 giờ**.
+  Đây là lịch GitHub bị bỏ lỡ, không phải lỗi crawl/acceptance; lỗi push cạnh tranh ngày 13/12 đã được xử lý
+  riêng bằng `paths-ignore` cho commit Markdown.
+- Đã chạy `workflow_dispatch` với `force_commit=true` (run `49473349612`) để publish snapshot mới ngay:
+  success sau 6,4 phút, commit `b5f152d`, snapshot **v20261214.1** (`generated_at=2026-12-15T05:49:52Z`,
+  `data_as_of=2026-12-14`); Vercel live đã cập nhật cùng snapshot.
+- Watchdog nay nhận `repository_dispatch` event `check-freshness`; cron ngoài chỉ cần gọi watchdog mỗi giờ.
+  Khi snapshot >14h watchdog tạo issue `snapshot-stale`, dispatch crawl với `force_commit=true`, và tự đóng
+  issue khi snapshot trẻ lại. Nhờ vậy cron ngoài không tạo một crawl đầy đủ mỗi giờ.
+- GitHub **Settings → Actions** đã kiểm tra: Actions enabled, `allowed_actions=all`, cả 5 workflow `active`.
+- Việc còn lại: đặt `CRONJOB_API_KEY` + `GITHUB_TOKEN_DISPATCH` trong `.env.cron` và chạy
+  `python -m scripts.setup_cron_job --verify` để bật cron-job.org thật.
