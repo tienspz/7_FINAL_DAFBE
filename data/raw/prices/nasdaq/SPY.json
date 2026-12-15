@@ -1,22 +1,14 @@
 {
   "ticker": "SPY",
-  "source_url": "https://api.nasdaq.com/api/quote/SPY/historical?assetclass=etf&fromdate=2026-09-15&todate=2026-12-14&limit=120",
+  "source_url": "https://api.nasdaq.com/api/quote/SPY/historical?assetclass=etf&fromdate=2026-09-16&todate=2026-12-15&limit=120",
   "http_status": 200,
-  "fetched_at": "2026-12-15T10:51:03Z",
-  "response_sha256": "4f51e9418d5a98e3f2f1e14c6e6b421d742e8a0ca37f88c684be2fdbc393ad93",
+  "fetched_at": "2026-12-15T16:05:04Z",
+  "response_sha256": "04a75e3be88b9c6f9302aec8c71c1825704ed61b0e008af90c677fa4c1460730",
   "window": {
-    "start": "2026-09-15",
-    "end": "2026-12-14"
+    "start": "2026-09-16",
+    "end": "2026-12-15"
   },
   "rows": [
-    {
-      "trade_date": "2026-09-15",
-      "close": 757.39,
-      "open": 760.117,
-      "high": 760.35,
-      "low": 756.15,
-      "volume": 46194960.0
-    },
     {
       "trade_date": "2026-09-16",
       "close": 754.05,
