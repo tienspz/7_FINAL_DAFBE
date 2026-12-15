@@ -39,18 +39,20 @@ class _Transport:
         return _FakeResponse(status, body)
 
 
-def test_build_job_posts_the_repository_dispatch_event() -> None:
+def test_build_job_dispatches_the_watchdog_workflow() -> None:
     job = setup_cron_job.build_job(TOKEN)["job"]
 
-    assert job["url"] == "https://api.github.com/repos/tienspz/7_FINAL_DAFBE/dispatches"
+    assert job["url"] == (
+        "https://api.github.com/repos/tienspz/7_FINAL_DAFBE"
+        "/actions/workflows/data-watchdog.yml/dispatches"
+    )
     assert job["requestMethod"] == 1  # POST
     assert job["schedule"]["minutes"] == [0]
     assert job["schedule"]["hours"] == [-1]
     assert job["schedule"]["timezone"] == "UTC"
     assert job["extendedData"]["headers"]["Authorization"] == f"Bearer {TOKEN}"
     body = json.loads(job["extendedData"]["body"])
-    assert body["event_type"] == "check-freshness"
-    assert body["client_payload"]["reason"] == "cron-job.org watchdog"
+    assert body == {"ref": "main"}
     assert job["notification"]["onFailure"] is True
 
 

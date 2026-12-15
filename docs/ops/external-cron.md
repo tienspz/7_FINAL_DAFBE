@@ -5,11 +5,12 @@ workflow `data-crawl.yml`, lịch cũ `17 * * * *` chỉ tạo ra **3,09 run/ng�
 median **7,9 giờ**, p90 **11,5 giờ**, max **21 giờ**, và 9,9% run lỗi. Vì vậy workflow hiện chỉ cam kết
 **2 slot/ngày** (`17 22` và `17 13` UTC); muốn dữ liệu mới hơn thì dùng cron ngoài dưới đây.
 
-Cách xử lý: một cron bên ngoài gọi GitHub mỗi 60 phút và trigger workflow **watchdog** qua
-`repository_dispatch` event `check-freshness`. Watchdog đọc snapshot đã publish; chỉ khi snapshot cũ hơn
-**14 giờ** và không có crawl nào đang chạy/queued nó mới dispatch `data-crawl.yml` với `force_commit=true`.
-Vì vậy job ngoài không tạo một crawl đầy đủ mỗi giờ, nhưng vẫn bảo đảm snapshot không bị bỏ quên khi lịch
-`schedule` của GitHub im lặng.
+Cách xử lý: một cron bên ngoài gọi GitHub mỗi 60 phút và trigger workflow **watchdog** bằng
+`workflow_dispatch` (workflow `data-watchdog.yml`, ref `main`). Watchdog cũng nhận
+`repository_dispatch` event `check-freshness` cho các tích hợp khác. Nó đọc snapshot đã publish; chỉ khi
+snapshot cũ hơn **14 giờ** và không có crawl nào đang chạy/queued nó mới dispatch `data-crawl.yml` với
+`force_commit=true`. Vì vậy job ngoài không tạo một crawl đầy đủ mỗi giờ, nhưng vẫn bảo đảm snapshot không bị
+bỏ quên khi lịch `schedule` của GitHub im lặng.
 
 ## Dịch vụ đã chọn
 
@@ -25,13 +26,13 @@ Yêu cầu của GitHub dispatch chỉ mất ~0,3 giây và trả `204`, nên c�
 | Trường | Giá trị |
 |---|---|
 | Title | `AICOR hourly snapshot refresh` |
-| URL | `https://api.github.com/repos/tienspz/7_FINAL_DAFBE/dispatches` |
+| URL | `https://api.github.com/repos/tienspz/7_FINAL_DAFBE/actions/workflows/data-watchdog.yml/dispatches` |
 | Method | `POST` |
 | Schedule | mỗi giờ, phút `0`, timezone `UTC` (`hours = [-1]`, `minutes = [0]`) |
 | Header `Authorization` | `Bearer <GitHub fine-grained PAT>` |
 | Header `Accept` | `application/vnd.github+json` |
 | Header `Content-Type` | `application/json` |
-| Body | `{"event_type":"check-freshness","client_payload":{"reason":"cron-job.org watchdog"}}` |
+| Body | `{"ref":"main"}` |
 | Notification | bật khi job fail và khi job bị tự tắt |
 
 GitHub trả `204 No Content` khi nhận dispatch; `401/403` nghĩa là token sai hoặc thiếu quyền, `404` nghĩa là
@@ -75,7 +76,7 @@ Tạo job với đúng bảng cấu hình ở trên, dùng nút **Test run** đ�
 Một run chỉ được coi là đến từ cron ngoài khi **cả hai** điều sau đúng:
 
 1. Lịch sử của cron-job.org có lần chạy `httpStatus = 204` đúng thời điểm.
-2. GitHub có run mới của **`data-watchdog.yml`** với `event = repository_dispatch` (không phải `schedule`),
+2. GitHub có run mới của **`data-watchdog.yml`** với `event = workflow_dispatch` (không phải `schedule`),
    tạo trong vòng vài giây sau lần chạy đó. Nếu snapshot lúc đó cũ hơn 14 giờ, watchdog dispatch thêm một
    run `data-crawl.yml` (`event = workflow_dispatch`) với `force_commit=true`; nếu snapshot còn tươi,
    watchdog kết thúc mà không tạo crawl — đó là hành vi đúng, không phải cron hỏng.

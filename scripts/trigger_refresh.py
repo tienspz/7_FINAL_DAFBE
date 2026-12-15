@@ -9,8 +9,9 @@ the freshness watchdog to check the snapshot, or trigger a crawl directly;
 GitHub runs the dispatched workflow within seconds.
 
 The token is read from ``GITHUB_TOKEN_DISPATCH`` and is never printed. Use a
-fine-grained token with *Actions: read and write* on this repository, or a
-classic token with the ``workflow`` scope.
+fine-grained token with *Actions: read and write* on this repository for
+``workflow_dispatch``, or *Contents: read and write* for ``repository_dispatch``
+(``refresh-snapshot`` / ``check-freshness``).
 
 Usage:
     python -m scripts.trigger_refresh                     # workflow_dispatch
@@ -85,8 +86,9 @@ def dispatch(
 ) -> int:
     """Ask GitHub to run the crawl or watchdog now; 0 when accepted."""
     if event:
-        # Any cron service can POST /repos/{repo}/dispatches with this event type;
-        # the crawl workflow listens for it alongside schedule/workflow_dispatch.
+        # Any cron service can POST /repos/{repo}/dispatches with this event
+        # type; the crawl listens for ``refresh-snapshot`` and the watchdog for
+        # ``check-freshness``.
         url = f"{API_BASE}/repos/{repository}/dispatches"
         payload: dict[str, Any] = {
             "event_type": event,
@@ -150,6 +152,7 @@ def main(argv: list[str] | None = None, opener: Opener | None = None) -> int:
     if not token:
         print(
             f"{TOKEN_ENV} is not set; create a token with Actions: read and write "
+            "(workflow_dispatch) or Contents: read and write (repository_dispatch) "
             "and export it before running this script.",
             file=sys.stderr,
         )

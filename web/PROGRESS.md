@@ -101,8 +101,8 @@ Lệnh kiểm tra: `python -m pytest -q` → **226 passed, 2 skipped**; `python 
 | Việc | Trạng thái | Bằng chứng |
 |---|---|---|
 | Chọn dịch vụ cron miễn phí phù hợp | Xong | cron-job.org: miễn phí, POST + header/body tùy biến, lịch mỗi phút, REST API + lịch sử thực thi |
-| Cấu hình job (URL dispatch, POST, Bearer token, body `check-freshness`, mỗi giờ phút 0 UTC) | Xong trong code, **chờ credential** | `scripts/setup_cron_job.py`, `docs/ops/external-cron.md` |
-| Watchdog nhận trigger ngoài, cảnh báo issue khi snapshot >14h | Xong | `.github/workflows/data-watchdog.yml`; `repository_dispatch` type `check-freshness`; issue label `snapshot-stale` |
+| Cấu hình job (URL dispatch, POST, Bearer token, body `{"ref":"main"}`, mỗi giờ phút 0 UTC) | Xong trong code, **chờ credential** | `scripts/setup_cron_job.py`, `docs/ops/external-cron.md` |
+| Watchdog nhận trigger ngoài, cảnh báo issue khi snapshot >14h | Xong | `.github/workflows/data-watchdog.yml`; `workflow_dispatch` + `repository_dispatch` type `check-freshness`; issue label `snapshot-stale` |
 | Kiểm chứng bằng run thật đến từ cron-job.org | **Chưa** | cần `CRONJOB_API_KEY` + GitHub PAT (tài khoản của bạn) |
 
 `scripts/setup_cron_job.py --verify` tạo/ cập nhật job qua REST API, **chỉ đặt job vào một phút duy nhất trong

@@ -3,10 +3,12 @@
 
 GitHub's own ``schedule`` fires the crawl ~3 times a day and can skip slots
 entirely, so an external cron calls
-``POST /repos/tienspz/7_FINAL_DAFBE/dispatches`` with event type
-``check-freshness`` instead. The watchdog only dispatches a crawl when the
-published snapshot is older than 14 hours, so an hourly job does not start an
-hourly full crawl.
+``POST /repos/tienspz/7_FINAL_DAFBE/actions/workflows/data-watchdog.yml/dispatches``
+(``workflow_dispatch``, ref ``main``) instead. The watchdog only dispatches a
+crawl when the published snapshot is older than 14 hours, so an hourly job does
+not start an hourly full crawl. ``workflow_dispatch`` needs a token with
+*Actions: read and write*; a ``repository_dispatch`` on the same workflow would
+need the broader *Contents: read and write*.
 
 This helper drives the cron-job.org REST API (free tier, 100 API calls/day):
 
@@ -43,7 +45,10 @@ import urllib.request
 from typing import Any, Callable
 
 API = "https://api.cron-job.org"
-DISPATCH_URL = "https://api.github.com/repos/tienspz/7_FINAL_DAFBE/dispatches"
+DISPATCH_URL = (
+    "https://api.github.com/repos/tienspz/7_FINAL_DAFBE"
+    "/actions/workflows/data-watchdog.yml/dispatches"
+)
 JOB_TITLE = "AICOR hourly snapshot refresh"
 API_KEY_ENV = "CRONJOB_API_KEY"
 GITHUB_TOKEN_ENV = "GITHUB_TOKEN_DISPATCH"
@@ -128,12 +133,7 @@ def build_job(github_token: str, *, minute: int | None = None) -> dict[str, Any]
                     "Accept": "application/vnd.github+json",
                     "Content-Type": "application/json",
                 },
-                "body": json.dumps(
-                    {
-                        "event_type": "check-freshness",
-                        "client_payload": {"reason": "cron-job.org watchdog"},
-                    }
-                ),
+                "body": json.dumps({"ref": "main"}),
             },
             "notification": {"onFailure": True, "onDisable": True},
         }
