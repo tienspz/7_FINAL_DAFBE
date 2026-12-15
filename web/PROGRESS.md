@@ -134,6 +134,9 @@ python -m scripts.setup_cron_job --verify
 - Đã chạy `workflow_dispatch` với `force_commit=true` (run `49473349612`) để publish snapshot mới ngay:
   success sau 6,4 phút, commit `b5f152d`, snapshot **v20261214.1** (`generated_at=2026-12-15T05:49:52Z`,
   `data_as_of=2026-12-14`); Vercel live đã cập nhật cùng snapshot.
+- Push code sửa watchdog sau đó kích hoạt crawl bình thường, publish **v20261214.2**
+  (`generated_at=2026-12-15T06:00:24Z`, commit `e21cee7`). Vercel live đã cập nhật; verify-web chạy tay
+  (run `49475803104`) success: snapshot khớp repo, toàn bộ checksum dữ liệu công khai khớp và 4 route trả 200.
 - Watchdog nay nhận trigger ngoài qua `workflow_dispatch` (cron-job.org) và `repository_dispatch` event
   `check-freshness` (tích hợp khác); cron ngoài chỉ cần gọi watchdog mỗi giờ. Khi snapshot >14h watchdog tạo
   issue `snapshot-stale`, dispatch crawl với `force_commit=true`, và tự đóng issue khi snapshot trẻ lại.
