@@ -134,12 +134,15 @@ python -m scripts.setup_cron_job --verify
 - Đã chạy `workflow_dispatch` với `force_commit=true` (run `49473349612`) để publish snapshot mới ngay:
   success sau 6,4 phút, commit `b5f152d`, snapshot **v20261214.1** (`generated_at=2026-12-15T05:49:52Z`,
   `data_as_of=2026-12-14`); Vercel live đã cập nhật cùng snapshot.
-- Watchdog nay nhận `repository_dispatch` event `check-freshness`; cron ngoài chỉ cần gọi watchdog mỗi giờ.
-  Khi snapshot >14h watchdog tạo issue `snapshot-stale`, dispatch crawl với `force_commit=true`, và tự đóng
-  issue khi snapshot trẻ lại. Nhờ vậy cron ngoài không tạo một crawl đầy đủ mỗi giờ.
-- Đã kiểm chứng watchdog bằng dispatch thật (`check-freshness`): run
-  [`49474974848`](https://github.com/tienspz/7_FINAL_DAFBE/actions/runs/49474974848) success; snapshot lúc đó
-  trẻ nên bước dispatch bị skip, bước đóng issue chạy và xác nhận không có issue `snapshot-stale` nào mở.
+- Watchdog nay nhận trigger ngoài qua `workflow_dispatch` (cron-job.org) và `repository_dispatch` event
+  `check-freshness` (tích hợp khác); cron ngoài chỉ cần gọi watchdog mỗi giờ. Khi snapshot >14h watchdog tạo
+  issue `snapshot-stale`, dispatch crawl với `force_commit=true`, và tự đóng issue khi snapshot trẻ lại.
+  Nhờ vậy cron ngoài không tạo một crawl đầy đủ mỗi giờ.
+- Đã kiểm chứng watchdog bằng dispatch thật: run
+  [`49474974848`](https://github.com/tienspz/7_FINAL_DAFBE/actions/runs/49474974848) (`repository_dispatch`)
+  và run [`49475433541`](https://github.com/tienspz/7_FINAL_DAFBE/actions/runs/49475433541)
+  (`workflow_dispatch`, đúng đường cron-job.org dùng) đều success; snapshot lúc đó trẻ nên bước dispatch bị
+  skip, bước đóng issue chạy và xác nhận không có issue `snapshot-stale` nào mở.
 - GitHub **Settings → Actions** đã kiểm tra: Actions enabled, `allowed_actions=all`, cả 5 workflow `active`.
 - Việc còn lại: đặt `CRONJOB_API_KEY` + `GITHUB_TOKEN_DISPATCH` trong `.env.cron` và chạy
   `python -m scripts.setup_cron_job --verify` để bật cron-job.org thật.
