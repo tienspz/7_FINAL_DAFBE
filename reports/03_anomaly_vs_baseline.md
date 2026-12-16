@@ -1,6 +1,6 @@
 # Báo cáo 3 — Bất thường ngày giao dịch vs baseline đơn giản
 
-Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-15` · artifact `v20261215.1` sinh lúc `2026-12-15T16:06:20Z`.
+Nhãn khoá dữ liệu: **`course-v20261204.7`** · dữ liệu tính đến `2026-12-16` · artifact `v20261216.1` sinh lúc `2026-12-16T19:09:00Z`.
 
 Nguồn: `web/public/data/ml_models.json` → `anomalies`.
 Mô hình `IsolationForest` (contamination 0.05, 200 cây, seed 20261108); baseline `top_abs_daily_return`.
@@ -13,9 +13,9 @@ _Tệp này được sinh tự động bằng `python -m scripts.build_reports`;
 | --- | --- | --- |
 | Số sự kiện trúng (±1 phiên) | 5/18 | 6/18 |
 | Tỷ lệ trúng | 27,78% | 33,33% |
-| Kỳ vọng ngẫu nhiên | 2,0397 | 2,4802 |
-| Lift so với ngẫu nhiên | 2,4514 | 2,4192 |
-| p hoán vị | 0,0473 | 0,0303 |
+| Kỳ vọng ngẫu nhiên | 2,0529 | 2,4785 |
+| Lift so với ngẫu nhiên | 2,4356 | 2,4208 |
+| p hoán vị | 0,0465 | 0,0296 |
 
 Hoán vị 10000 lần. Kết luận artifact: `enriched` — Ngày công bố AI rơi vào cửa sổ bất thường nhiều hơn ngẫu nhiên có ý nghĩa thống kê (mẫu nhỏ, tham khảo).
 
@@ -35,8 +35,8 @@ Kết luận: `not_better_than_naive` — Isolation Forest không vượt baseli
 
 | Mã | Số phiên | Ngày bị gắn cờ | Baseline gắn cờ | Tỷ lệ nền | Khoảng dữ liệu |
 | --- | --- | --- | --- | --- | --- |
-| GOOGL | 1512 | 76 | 76 | 5,03% | 2020-12-08 → 2026-12-15 |
-| MSFT | 1512 | 76 | 76 | 5,03% | 2020-12-08 → 2026-12-15 |
+| GOOGL | 1513 | 76 | 76 | 5,02% | 2020-12-08 → 2026-12-16 |
+| MSFT | 1513 | 76 | 76 | 5,02% | 2020-12-08 → 2026-12-16 |
 
 ## 4. Từng sự kiện
 
